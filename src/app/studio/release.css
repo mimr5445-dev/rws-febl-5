@@ -1,0 +1,235 @@
+.workstation .android-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #bcb8b7;
+  border: 1px solid #37363a;
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: #202023;
+}
+.workstation .android-toggle svg {
+  color: #e3a17d;
+}
+.workstation .android-toggle:hover {
+  background: #332821;
+  border-color: #62412f;
+}
+.workstation button.version-tag {
+  background: #31251f;
+  border: 1px solid #5b3c2c;
+  color: #ff9867;
+  font:
+    600 10px/1.4 Consolas,
+    monospace;
+  padding: 2px 6px;
+}
+.android-release {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #644633;
+  border-radius: 8px;
+  background: #2f251e;
+}
+.android-release > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffc399;
+}
+.android-release > div strong {
+  font-size: 15px;
+}
+.release-id {
+  direction: ltr;
+  font:
+    9px Consolas,
+    monospace;
+  letter-spacing: 0.6px;
+  padding: 2px 4px;
+  border: 1px solid #78523d;
+  border-radius: 3px;
+}
+.android-release p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #c6b7ac;
+  margin: 9px 0 12px;
+}
+.android-release small {
+  display: block;
+  font-size: 9px;
+  color: #b8a99f;
+  margin-top: 8px;
+}
+.android-release small a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.director-pack {
+  align-self: center;
+}
+.workstation .button.outline {
+  outline: none;
+}
+.workstation .button.outline:focus-visible {
+  outline: 2px solid var(--accent);
+}
+@media (max-width: 950px) {
+  .workstation .android-toggle span {
+    display: none;
+  }
+  .workstation .android-toggle {
+    padding: 6px;
+  }
+  .header-end {
+    gap: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .workstation button.version-tag {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .workstation .android-toggle span {
+    display: inline;
+  }
+  .workstation .android-toggle {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+  .header-end {
+    gap: 10px;
+  }
+  .header-end .projects-toggle span {
+    display: none;
+  }
+  .header-end .header-sep {
+    display: none;
+  }
+  .workstation .director-pack {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .workstation .mobile-nav button {
+    min-height: 49px;
+  }
+  .workstation .icon-btn.shot-more {
+    min-height: 25px;
+  }
+}
+/* v3: walk affordances in the monitor and shot dialog */
+.hand-panel {
+  padding: 8px 9px 10px;
+  background: #17181b;
+  border-top: 1px solid #3b332c;
+  display: grid;
+  gap: 6px;
+}
+.hand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hand-tip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #e0c8b4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.mark-count {
+  font:
+    10px Consolas,
+    monospace;
+  color: #ff9a64;
+  white-space: nowrap;
+}
+.walk-strip {
+  display: flex;
+  gap: 6px;
+}
+.workstation .walk-btn {
+  background: #ff8045;
+  color: #24150d;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 5px 9px;
+}
+.workstation .mark-clear {
+  border: 1px solid #4a443f;
+  color: #bdb3a9;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+.mark-chips {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mark-chip {
+  white-space: nowrap;
+  font:
+    10px Consolas,
+    monospace;
+  color: #c9c2b8;
+  background: #232427;
+  border: 1px solid #3a3b40;
+  border-radius: 3px;
+  padding: 2px 5px;
+  direction: rtl;
+}
+.hand-idle {
+  color: #918b83;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.walk-helper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  background: #2b2521;
+  border: 1px solid #55402f;
+  border-radius: 7px;
+  padding: 9px 10px;
+}
+.walk-helper strong {
+  font-size: 12px;
+  color: #ffc39c;
+}
+.walk-helper p {
+  font-size: 10px;
+  line-height: 1.55;
+  color: #b7aca2;
+  margin-top: 2px;
+}
+.workstation .walk-helper button {
+  background: #ff8045;
+  color: #24150d;
+  font-weight: 600;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+.quick-form .span-2 {
+  grid-column: span 2;
+}
+.workstation .field[hidden] {
+  display: none;
+}
+.workstation .sound-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* v3.1: the touch editor is a floating sheet so it can never be clipped by the frame */
+.hand-panel{position:fixed;z-index:55;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));max-height:38dvh;overflow-y:auto;background:#191a1ef7;border:1px solid #5b4433;border-radius:10px;box-shadow:0 12px 40px #0009;backdrop-filter:blur(10px)}
+@media(min-width:701px){.hand-panel{left:auto;right:calc(50% - 280px);bottom:16px;width:560px;max-height:42dvh}}

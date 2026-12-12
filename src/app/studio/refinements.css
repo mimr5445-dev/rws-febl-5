@@ -1,0 +1,85 @@
+@media (min-width: 1101px) {
+  .shot-panel .shot-list {
+    max-height: 345px;
+    grid-auto-rows: minmax(69px, 1fr);
+    align-content: stretch;
+  }
+  .shot-row .shot-select {
+    padding: 8px;
+    gap: 12px;
+  }
+  .shot-row .shot-thumb {
+    flex-basis: 84px;
+    aspect-ratio: 1.55;
+  }
+  .shot-row .shot-text strong {
+    font-size: 15px;
+  }
+  .shot-row .shot-text p {
+    font-size: 11px;
+  }
+  .shot-panel .add-shot {
+    margin: 6px 11px 12px;
+    min-height: 33px;
+  }
+  .settings-panel .quick-form {
+    padding-top: 3px;
+    padding-bottom: 15px;
+  }
+  .settings-panel .quick-form label > span {
+    font-size: 11px;
+  }
+  .studio-content {
+    padding-top: 23px;
+  }
+  .workspace-intro {
+    margin-bottom: 20px;
+  }
+}
+@media (min-width: 701px) and (max-height: 820px) {
+  .ws-header {
+    height: 60px;
+  }
+  .studio-content {
+    padding-top: 15px;
+  }
+  .workspace-intro {
+    margin-bottom: 14px;
+  }
+  .title-line h1 {
+    font-size: 29px;
+  }
+  .title-line {
+    margin: 2px 0;
+  }
+  .intro-kicker {
+    font-size: 8px;
+  }
+  .monitor-panel .panel-heading {
+    height: 39px;
+  }
+  .transport-bar {
+    height: 46px;
+  }
+  .inspector .panel-heading {
+    height: 36px;
+  }
+  .shot-row .shot-select {
+    padding: 5px;
+  }
+  .shot-row .shot-thumb {
+    flex-basis: 66px;
+  }
+  .shot-panel .shot-list {
+    grid-auto-rows: minmax(54px, 1fr);
+  }
+  .quick-form {
+    padding-bottom: 9px;
+  }
+  .timeline-panel {
+    margin-top: 12px;
+  }
+  .timeline-panel .panel-heading {
+    height: 37px;
+  }
+}

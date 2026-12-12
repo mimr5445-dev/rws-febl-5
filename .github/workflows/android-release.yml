@@ -1,0 +1,36 @@
+name: Rakan WS Android
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install pinned platform and build tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile, align, sign and verify
+        env:
+          KEYSTORE_B64: ${{ secrets.RAKAN_RELEASE_KEYSTORE_B64 }}
+          RAKAN_KEY_ALIAS: ${{ secrets.RAKAN_KEY_ALIAS }}
+          RAKAN_STORE_PASSWORD: ${{ secrets.RAKAN_STORE_PASSWORD }}
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          export ANDROID_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          if [ -n "$KEYSTORE_B64" ]; then
+            export RAKAN_RELEASE_STORE="$RUNNER_TEMP/rakan-release.p12"
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RAKAN_RELEASE_STORE"
+            chmod 600 "$RAKAN_RELEASE_STORE"
+          fi
+          rm -f public/releases/*.apk public/releases/*.sha256
+          bash android/build-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rakan-WS-Android-2.0
+          path: |
+            public/releases/*.apk
+            public/releases/*.sha256

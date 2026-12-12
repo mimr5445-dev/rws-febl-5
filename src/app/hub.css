@@ -1,0 +1,216 @@
+.hub {
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) 16px 48px;
+  background: #0c0d10;
+  color: #f3efe8;
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", sans-serif;
+}
+.hub > * {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.hub a {
+  color: inherit;
+  text-decoration: none;
+}
+.hub a:focus-visible {
+  outline: 2px solid #f5924d;
+  outline-offset: 3px;
+}
+.hub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hub-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.hub-brand strong {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+}
+.hub-brand small {
+  font-size: 11px;
+  color: #f5924d;
+}
+.hub-toplink {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.14);
+  font-size: 12px;
+  color: #c9c6c0;
+}
+.hub-hero {
+  margin-top: clamp(28px, 6vw, 64px);
+}
+.hub-hero h1 {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(30px, 6.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hub-hero p {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.85;
+  color: #c2bfb8;
+}
+.hub-stats {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(255, 240, 220, 0.12);
+}
+.hub-stats li {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 240, 220, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+.hub-stats strong {
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.1;
+  color: #f5924d;
+}
+.hub-stats span {
+  font-size: 12px;
+  color: #a4a19b;
+}
+.hub-grid {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 240, 220, 0.12);
+  background: #15171c;
+  transition: border-color 0.18s, transform 0.18s;
+}
+.hub-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.hub-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #1d2027;
+  border-bottom: 2px solid var(--accent);
+}
+.hub-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hub-icon {
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #1a1008;
+}
+.hub-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+.hub-body small {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+.hub-body h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+.hub-body p {
+  margin: 0;
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #bdbab3;
+}
+.hub-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.hub-meta span {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.14);
+  font-size: 11px;
+  color: #c9c6c0;
+}
+.hub-enter {
+  margin-top: 10px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1a1008;
+  font-size: 14px;
+  font-weight: 600;
+}
+.hub-legacy {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 240, 220, 0.12);
+}
+.hub-legacy h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #a4a19b;
+}
+.hub-legacy div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hub-legacy a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.14);
+  font-size: 13px;
+  color: #d6d3cc;
+}
+@media (min-width: 760px) {
+  .hub {
+    padding-inline: 32px;
+  }
+  .hub-stats {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .hub-stats li {
+    border-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-card {
+    transition: none;
+  }
+}

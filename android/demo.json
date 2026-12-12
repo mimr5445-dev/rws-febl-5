@@ -1,0 +1,87 @@
+{
+  "format": "rakan.film",
+  "version": 2,
+  "title": "رحلة في الرمال",
+  "fps": 24,
+  "aspect": "scope",
+  "shots": [
+    {
+      "id": "s01",
+      "title": "عبور الكثبان",
+      "stage": "dunes",
+      "duration": 8,
+      "camera": "drift",
+      "lens": 35,
+      "actor": "traveler",
+      "size": 0.58,
+      "marks": [
+        {
+          "t": 0,
+          "x": 0.18,
+          "y": 0.9
+        },
+        {
+          "t": 6,
+          "x": 0.78,
+          "y": 0.86
+        }
+      ],
+      "sound": "wind",
+      "volume": 0.45,
+      "look": "desert",
+      "caption": ""
+    },
+    {
+      "id": "s02",
+      "title": "التاجر في السوق",
+      "stage": "souq",
+      "duration": 8,
+      "camera": "drift",
+      "lens": 35,
+      "actor": "traveler",
+      "size": 0.6,
+      "marks": [
+        {
+          "t": 0,
+          "x": 0.18,
+          "y": 0.9
+        },
+        {
+          "t": 6,
+          "x": 0.78,
+          "y": 0.86
+        }
+      ],
+      "sound": "crowd",
+      "volume": 0.45,
+      "look": "sunset",
+      "caption": ""
+    },
+    {
+      "id": "s03",
+      "title": "تحت النجوم",
+      "stage": "night",
+      "duration": 8,
+      "camera": "drift",
+      "lens": 35,
+      "actor": "traveler",
+      "size": 0.34,
+      "marks": [
+        {
+          "t": 0,
+          "x": 0.18,
+          "y": 0.9
+        },
+        {
+          "t": 6,
+          "x": 0.78,
+          "y": 0.86
+        }
+      ],
+      "sound": "night",
+      "volume": 0.45,
+      "look": "night",
+      "caption": ""
+    }
+  ]
+}
