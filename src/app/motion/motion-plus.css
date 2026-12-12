@@ -1,0 +1,308 @@
+/* v5: per-studio accent, timeline lanes, wider library. Loaded after motion.css. */
+.ms-shell {
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.ms-logo {
+  background: var(--accent);
+  text-decoration: none;
+}
+.ms-brand strong {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.ms-brand small {
+  letter-spacing: 0.08em;
+  font-size: 9px;
+}
+.ms-nav button.active,
+.ms-cam-chip.active,
+.ms-cast-pill.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.ms-hud-chip.rec-on,
+.ms-toast {
+  border-color: var(--accent-line);
+  color: color-mix(in srgb, var(--accent) 70%, white);
+}
+.ms-action-dock {
+  border-color: var(--accent-line);
+}
+.ms-drawer {
+  border-top-color: var(--accent-line);
+}
+.ms-card code,
+.ms-speed-btn {
+  color: color-mix(in srgb, var(--accent) 75%, white);
+}
+.ms-dock-head strong {
+  color: var(--accent);
+}
+
+/* stage */
+.ms-tool-rail button.active.fire {
+  background: var(--danger);
+  color: #fff;
+}
+.ms-cast-strip {
+  max-height: 38%;
+}
+.ms-cast-pill.prop {
+  color: #a9abb3;
+  font-size: 10px;
+}
+.ms-subtitle.raised {
+  bottom: 128px;
+}
+.ms-hud-wide {
+  display: none;
+}
+.ms-dock-tools {
+  display: flex;
+  gap: 2px;
+}
+.ms-dock-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ms-dock-tabs button {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.ms-dock-tabs button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.ms-dock-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #c2c0ba;
+}
+
+/* timeline lanes */
+.ms-lanes {
+  display: grid;
+  gap: 2px;
+}
+.ms-lane {
+  display: grid;
+  grid-template-columns: 0 1fr;
+  align-items: center;
+}
+.ms-lane-label {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 9px;
+  color: var(--muted);
+}
+.ms-lane-track {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.ms-lane-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  border-radius: 2px;
+  opacity: 0.85;
+}
+.ms-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+}
+.ms-lanes .ms-range {
+  height: 18px;
+}
+
+/* library */
+.ms-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+}
+.ms-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.ms-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ms-seg button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 12px;
+  color: #cfd2da;
+}
+.ms-seg button.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ms-card-top {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.ms-card-title {
+  flex: 1;
+  min-width: 0;
+}
+.ms-card-title small {
+  display: block;
+}
+.ms-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ms-card-foot .ms-btn-primary {
+  min-height: 34px;
+}
+.ms-avatar {
+  width: 34px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.ms-veh-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ms-env-swatch {
+  width: 46px;
+  height: 34px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.ms-feat {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* scene settings */
+.ms-field {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ms-field input {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.ms-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ms-stepper button {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+}
+.ms-stepper strong {
+  min-width: 46px;
+  text-align: center;
+  color: var(--text);
+  font-size: 14px;
+}
+.ms-event-list.tall {
+  max-height: 300px;
+}
+.ms-event-jump svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.ms-shell button:focus-visible,
+.ms-shell a:focus-visible,
+.ms-shell input:focus-visible,
+.ms-shell textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 760px) {
+  .ms-lane {
+    grid-template-columns: 96px 1fr;
+  }
+  .ms-lane-track {
+    height: 7px;
+  }
+  .ms-hud-wide {
+    display: inline-flex;
+  }
+  .ms-subtitle.raised {
+    bottom: 140px;
+  }
+}
+
+/* The bottom navigation stays reachable while a drawer is open, so sections switch in one tap. */
+.ms-nav {
+  position: relative;
+  z-index: 60;
+}
+.ms-drawer-backdrop {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px) {
+  .ms-drawer {
+    margin-bottom: 10px;
+  }
+}
