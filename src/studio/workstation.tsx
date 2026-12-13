@@ -1,5 +1,12 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   ArrowUpRight,
   AudioLines,
@@ -62,18 +69,76 @@ const TITLES: Record<Tab, [string, string]> = {
   guide: ["دليل المخرج", "DIRECTOR’S HANDBOOK"],
 };
 const CACHE = "rakan.workspace.v2";
+
+type Cached = { film: Film; id: number | null; synced: boolean };
+
+// يقرأ المسودة المحفوظة على الجهاز. يُستدعى مرة واحدة عند أول عرض في المتصفح.
+function readCache(): Cached | null {
+  try {
+    const raw = localStorage.getItem(CACHE);
+    if (!raw) return null;
+    const d = JSON.parse(raw),
+      v = validateFilm(JSON.stringify(d.film));
+    if (!v.ok) return null;
+    return {
+      film: {
+        ...v.film,
+        aspect:
+          d.film.aspect ??
+          (["scope", "wide", "portrait"].includes(d.size) ? d.size : "scope"),
+      },
+      id: Number.isInteger(d.id) ? d.id : null,
+      synced: !!d.synced,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// حالة نجاح الحفظ المحلي مخزن خارجي صغير، فلا تُحدَّث React state داخل التأثير.
+let localSaveOk = false;
+const localSaveListeners = new Set<() => void>();
+function setLocalSaveOk(ok: boolean) {
+  if (localSaveOk === ok) return;
+  localSaveOk = ok;
+  localSaveListeners.forEach((l) => l());
+}
+function subscribeLocalSave(listener: () => void) {
+  localSaveListeners.add(listener);
+  return () => {
+    localSaveListeners.delete(listener);
+  };
+}
+
+const subscribeNothing = () => () => {};
+
+// المحرر يُعرض في المتصفح فقط، بعد قراءة المسودة، حتى لا يختلف الـ HTML عن الـ hydration.
 export default function Workstation() {
-  const [film, filmSet] = useState<Film>(INITIAL),
+  const mounted = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  return mounted ? <StudioEditor /> : null;
+}
+
+function StudioEditor() {
+  const [cached] = useState(readCache);
+  const [film, filmSet] = useState<Film>(cached?.film ?? INITIAL),
     [tab, setTab] = useState<Tab>("studio"),
     [modal, setModal] = useState<Modal>(null),
     [editIndex, editAt] = useState(0),
-    [id, setId] = useState<number | null>(null),
+    [id, setId] = useState<number | null>(cached?.id ?? null),
     [name, rename] = useState(""),
-    [localReady, setReady] = useState(false),
-    [stored, setStored] = useState(false),
-    [synced, sync] = useState(false),
+    [synced, sync] = useState(cached?.synced ?? false),
     [saving, setSaving] = useState(false),
-    [toast, setToast] = useState("");
+    [toast, setToast] = useState(""),
+    [history, setHistory] = useState({ undo: 0, redo: 0 });
+  const stored = useSyncExternalStore(
+    subscribeLocalSave,
+    () => localSaveOk,
+    () => false,
+  );
   const before = useRef<Film[]>([]),
     after = useRef<Film[]>([]),
     toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -87,41 +152,22 @@ export default function Workstation() {
   const total = duration(film);
   const size: FrameSize = film.aspect ?? "scope";
   const latest = useRef(film);
-  latest.current = film;
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(CACHE);
-      if (raw) {
-        const d = JSON.parse(raw),
-          v = validateFilm(JSON.stringify(d.film));
-        if (v.ok) {
-          filmSet({
-            ...v.film,
-            aspect:
-              d.film.aspect ??
-              (["scope", "wide", "portrait"].includes(d.size)
-                ? d.size
-                : "scope"),
-          });
-          setId(Number.isInteger(d.id) ? d.id : null);
-          sync(!!d.synced);
-        }
-      }
-    } catch {}
-    setReady(true);
+    latest.current = film;
+  }, [film]);
+  useEffect(() => {
     return () => {
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
   }, []);
   useEffect(() => {
-    if (!localReady) return;
     try {
       localStorage.setItem(CACHE, JSON.stringify({ film, id, synced, size }));
-      setStored(true);
+      setLocalSaveOk(true);
     } catch {
-      setStored(false);
+      setLocalSaveOk(false);
     }
-  }, [film, localReady, id, size, synced]);
+  }, [film, id, size, synced]);
   const commit = (next: Film, seekTo?: number) => {
     const v = validateFilm(JSON.stringify(next));
     if (!v.ok) {
@@ -131,6 +177,7 @@ export default function Workstation() {
     p.pause();
     before.current = [...before.current.slice(-29), film];
     after.current = [];
+    setHistory({ undo: before.current.length, redo: 0 });
     filmSet(v.film);
     sync(false);
     if (seekTo !== undefined) p.seek(Math.min(seekTo, total));
@@ -183,6 +230,7 @@ export default function Workstation() {
     if (item) {
       after.current.push(film);
       filmSet(item);
+      setHistory({ undo: before.current.length, redo: after.current.length });
       p.seek(0);
       sync(false);
     }
@@ -192,6 +240,7 @@ export default function Workstation() {
     if (item) {
       before.current.push(film);
       filmSet(item);
+      setHistory({ undo: before.current.length, redo: after.current.length });
       p.seek(0);
       sync(false);
     }
@@ -265,6 +314,7 @@ export default function Workstation() {
     sync(true);
     before.current = [];
     after.current = [];
+    setHistory({ undo: 0, redo: 0 });
     close();
     setTab("studio");
     notify("فُتح المشروع المحفوظ.");
@@ -447,8 +497,8 @@ export default function Workstation() {
               onEdit={edit}
               undo={undo}
               redo={redo}
-              canUndo={!!before.current.length}
-              canRedo={!!after.current.length}
+              canUndo={history.undo > 0}
+              canRedo={history.redo > 0}
             />
           </>
         ) : tab === "library" ? (
@@ -682,9 +732,9 @@ export default function Workstation() {
             <Box size={16} />
             المسرح ثلاثي الأبعاد · الإصدار السابق
           </a>
-          <a href="/read" className="subtle-btn docs-link">
+          <Link href="/read" className="subtle-btn docs-link">
             دستور المشروع <ArrowUpRight size={15} />
-          </a>
+          </Link>
         </Dialog>
       )}
     </main>

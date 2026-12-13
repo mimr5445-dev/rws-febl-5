@@ -32,7 +32,16 @@ export function ScriptPanel({
   };
 
   useEffect(() => {
-    void refresh();
+    let active = true;
+    fetch("/api/scripts", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { scripts: Saved[] } | null) => {
+        if (active && data) setSaved(data.scripts);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const validateNow = () => setResult(validateScript(text));

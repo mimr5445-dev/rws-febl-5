@@ -54,7 +54,9 @@ export function Dialog({
   const ref = useRef<HTMLDivElement>(null),
     closeRef = useRef(close),
     id = useId();
-  closeRef.current = close;
+  useEffect(() => {
+    closeRef.current = close;
+  }, [close]);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement;
     const overflow = document.body.style.overflow;
@@ -574,6 +576,14 @@ export type SavedFilm = {
   film: Film;
   updatedAt: string;
 };
+// يجلب قائمة المشاريع المحفوظة، ويُرمى خطأ عند الفشل.
+async function loadSavedFilms(): Promise<SavedFilm[]> {
+  const r = await fetch("/api/films", { cache: "no-store" });
+  if (!r.ok) throw Error();
+  const data = await r.json();
+  return data.films;
+}
+
 export function ProjectsDialog({
   openFilm,
   newFilm,
@@ -589,16 +599,23 @@ export function ProjectsDialog({
   const refresh = async () => {
     fail("");
     try {
-      const r = await fetch("/api/films", { cache: "no-store" });
-      if (!r.ok) throw Error();
-      const data = await r.json();
-      set(data.films);
+      set(await loadSavedFilms());
     } catch {
       fail("تعذّر جلب المشاريع المحفوظة.");
     }
   };
   useEffect(() => {
-    void refresh();
+    let active = true;
+    loadSavedFilms()
+      .then((films) => {
+        if (active) set(films);
+      })
+      .catch(() => {
+        if (active) fail("تعذّر جلب المشاريع المحفوظة.");
+      });
+    return () => {
+      active = false;
+    };
   }, []);
   return (
     <Dialog title="مشاريعي" kicker="PROJECT ARCHIVE" close={close}>

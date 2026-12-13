@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import {
   ArrowLeft,
@@ -368,7 +369,7 @@ export function Director({ notify }: { notify: (s: string) => void }) {
         <div className="guide-symbol">
           <BookOpen size={28} />
         </div>
-        <p className="dialog-kicker">DIRECTOR'S HANDBOOK / 02</p>
+        <p className="dialog-kicker">DIRECTOR&apos;S HANDBOOK / 02</p>
         <h2>المكتبة نفسها. لغة واحدة للإخراج.</h2>
         <p>
           أرسل هذا الدليل إلى كاتب السيناريو. سيجد أسماء الأصول المتاحة، وكيفية
@@ -445,11 +446,11 @@ export function Director({ notify }: { notify: (s: string) => void }) {
         <Download size={16} />
         حزمة المخرج: الدليل والأصول والمثال · ZIP
       </a>
-      <a href="/read" className="docs-link">
+      <Link href="/read" className="docs-link">
         <BookOpen size={16} />
         دستور المشروع وسجل التصميم
         <ArrowLeft size={15} />
-      </a>
+      </Link>
     </div>
   );
 }

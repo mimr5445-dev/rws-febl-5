@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDown, ArrowUp, BookOpen, Camera, Car, Check, Clapperboard, Code2, Copy, Crosshair, Download, Film, Flame,
@@ -18,6 +18,7 @@ import { MotionEngine, type EngineSnapshot } from "@/motion/engine";
 import { presetsFor } from "@/motion/presets";
 import { validateMotionScenario, type CastMember, type MotionEvent, type MotionScenario } from "@/motion/schema";
 import { STUDIOS, type StudioId } from "@/motion/studios";
+import { createValueStore } from "@/lib/value-store";
 
 type DrawerTab = "none" | "library" | "scene" | "script" | "guide";
 type TouchTool = "move" | "fire" | "place" | "orbit";
@@ -135,7 +136,8 @@ function AssetCard(props: {
   active?: boolean;
   visual?: ReactNode;
   action: string;
-  onAction: () => void;
+  actionValue?: string;
+  onAction: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <article className={`ms-card ${props.active ? "active-card" : ""}`}>
@@ -150,7 +152,7 @@ function AssetCard(props: {
       <p>{props.text}</p>
       <div className="ms-card-foot">
         <code className="latin">{props.code}</code>
-        <button className="ms-btn-primary" onClick={props.onAction}>
+        <button className="ms-btn-primary" data-value={props.actionValue} onClick={props.onAction}>
           {props.action}
         </button>
       </div>
@@ -192,7 +194,8 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
   const [toast, setToast] = useState("");
   const [saving, setSaving] = useState(false);
   const [copiedGuide, setCopiedGuide] = useState(false);
-  const [webglError, setWebglError] = useState("");
+  const [webglStore] = useState(() => createValueStore<string>(""));
+  const webglError = useSyncExternalStore(webglStore.subscribe, webglStore.get, () => "");
 
   const notify = useCallback((msg: string) => setToast(msg), []);
 
@@ -209,7 +212,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
     try {
       engine = new MotionEngine(el, setSnap);
     } catch {
-      setWebglError("تعذّر تشغيل الرسوم ثلاثية الأبعاد (WebGL) على هذا المتصفح. جرّب Chrome محدّثًا.");
+      webglStore.set("تعذّر تشغيل الرسوم ثلاثية الأبعاد (WebGL) على هذا المتصفح. جرّب Chrome محدّثًا.");
       return;
     }
     engineRef.current = engine;
@@ -232,8 +235,19 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
   }, []);
 
   useEffect(() => {
-    void refreshSaved();
-  }, [refreshSaved]);
+    let active = true;
+    fetch("/api/motion-projects", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { projects: SavedProject[] } | null) => {
+        if (active && data) setSavedList(data.projects);
+      })
+      .catch(() => {
+        // The list simply stays as it was while offline.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const applyScenario = useCallback(
     (next: MotionScenario, autoPlay = false) => {
@@ -383,6 +397,20 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
     if (!selectedCast) return;
     appendEvent({ t: snap.time, type: "action", actor: selectedCast.id, anim: "idle", emotion, dur: 1.5 });
     notify(`الشعور: ${EMOTIONS[emotion].name}.`);
+  };
+  const pickEmotion = (event: React.MouseEvent<HTMLButtonElement>) => {
+    feel(event.currentTarget.dataset.emotion as EmotionId);
+  };
+  const pickAnimCard = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const id = event.currentTarget.dataset.value as AnimClipId | undefined;
+    if (!id) return;
+    if (selectedCast?.kind !== "character") return notify("حدّد شخصية من المسرح أولًا.");
+    if ((SPEEDS as string[]).includes(id)) {
+      setMoveSpeed(id as MoveSpeed);
+      setTouchTool("move");
+      notify(`المس الأرض: ${ANIMATIONS[id]?.name ?? id}.`);
+    } else actOn(id);
+    setDrawer("none");
   };
   const cueCamera = (mode: CameraModeId) => {
     const target = selectedCast?.id ?? scenario.cast[0]?.id;
@@ -618,7 +646,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
                 <div className="ms-chip-row">
                   {dockTab === "emotion"
                     ? (Object.keys(EMOTIONS) as EmotionId[]).map((em) => (
-                        <button key={em} className="ms-chip" onClick={() => feel(em)}>
+                        <button key={em} className="ms-chip" data-emotion={em} onClick={pickEmotion}>
                           {EMOTIONS[em].name}
                         </button>
                       ))
@@ -898,15 +926,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
                           .map((a) => (
                             <AssetCard key={a.id} title={a.name} sub={ANIM_CATEGORIES[a.category]} code={a.id} text={a.desc}
                               action={selectedCast?.kind === "character" ? `نفّذها على ${castName(selectedCast)}` : "حدّد شخصية أولًا"}
-                              onAction={() => {
-                                if (selectedCast?.kind !== "character") return notify("حدّد شخصية من المسرح أولًا.");
-                                if ((SPEEDS as string[]).includes(a.id)) {
-                                  setMoveSpeed(a.id as MoveSpeed);
-                                  setTouchTool("move");
-                                  notify(`المس الأرض: ${a.name}.`);
-                                } else actOn(a.id);
-                                setDrawer("none");
-                              }} />
+                              actionValue={a.id} onAction={pickAnimCard} />
                           ))
                       : null}
                     {libCat === "cameras"
