@@ -4,6 +4,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 : "${ANDROID_JAR:?Set ANDROID_JAR to platforms/android-35/android.jar}"
 : "${ANDROID_TOOLS:?Set ANDROID_TOOLS to build-tools/35.0.0}"
+for req in public/icon-192.png public/sound/wind.wav public/frames; do
+  [[ -e "$req" ]] || { echo "Missing required asset: $req" >&2; exit 1; }
+done
+ls public/frames/*.webp >/dev/null 2>&1 || { echo "Missing stage frames in public/frames/*.webp" >&2; exit 1; }
 D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
 mkdir -p "$D"/{classes,dex,assets/frames,assets/sound,res/drawable,java} public/releases
 for f in public/frames/*.webp; do case "$f" in *-poster.webp|*-thumb.webp) ;; *) cp "$f" "$D/assets/frames/";; esac; done;cp public/sound/*.wav "$D/assets/sound/";cp public/icon-192.png "$D/res/drawable/app_icon.png";cp android/demo.json "$D/assets/demo.json";cp public/director-v2.md "$D/assets/director.md"
