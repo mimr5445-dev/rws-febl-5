@@ -1,6 +1,18 @@
 import * as THREE from "three";
 import { ENVIRONMENTS, type EnvironmentId, type TimeOfDayId, type WeatherId } from "./catalog";
 import type { TextureBundle } from "./textures";
+import { cloneModel, loadModel, measure, prepareModel } from "./assets3d";
+import { RENDER } from "./config/physics";
+import { userAssetUrl } from "./user-assets";
+
+/** الملف ثلاثي الأبعاد للأرض أو المباني: من الهاتف أولًا، ثم من `config/environments.ts`. */
+export function environmentModelUrls(env: EnvironmentId): { ground?: string; buildings: string[] } {
+  const spec = ENVIRONMENTS[env];
+  return {
+    ground: userAssetUrl(`model:environment:${env}`) ?? spec.model?.file,
+    buildings: spec.model?.buildings ?? [],
+  };
+}
 
 export interface BuiltEnvironment {
   group: THREE.Group;
@@ -384,7 +396,7 @@ export function buildEnvironment(
   ground.userData.isGround = true;
   group.add(ground);
 
-  const count = { clear: 150, rain: 460, dust: 340, snow: 400, fog: 0 }[wx];
+  const count = Math.round({ clear: 150, rain: 460, dust: 340, snow: 400, fog: 0 }[wx] * RENDER.weatherParticles);
   let particles: THREE.Points | null = null;
   if (count > 0) {
     const positions = new Float32Array(count * 3);
@@ -410,6 +422,12 @@ export function buildEnvironment(
   }
 
   scene.add(group);
+
+  // Real 3D buildings / ground (GLB): replaces the drawn building set when a file exists.
+  const envKeyModel = environmentModelUrls(env);
+  if (envKeyModel.ground || envKeyModel.buildings.length > 0) {
+    void attachRealEnvironment(group, envKeyModel, ground);
+  }
 
   return {
     group,
@@ -454,4 +472,58 @@ export function buildEnvironment(
       });
     },
   };
+}
+
+/**
+ * يركّب أرضية أو مدينة ثلاثية الأبعاد بدل المباني المولَّدة.
+ * لا يُخفى شيء قبل نجاح التحميل، فالمشهد لا يفرغ أبدًا.
+ */
+async function attachRealEnvironment(
+  group: THREE.Group,
+  files: { ground?: string; buildings: string[] },
+  ground: THREE.Mesh,
+) {
+  if (files.ground) {
+    const loaded = await loadModel(files.ground).catch(() => null);
+    if (loaded) {
+      installEnvironmentModel(group, loaded.scene, { fitGround: true });
+      ground.visible = false;
+    }
+  }
+  for (let i = 0; i < files.buildings.length; i++) {
+    const loaded = await loadModel(files.buildings[i]).catch(() => null);
+    if (!loaded) continue;
+    const building = prepareModel(cloneModel(loaded.scene), { yOffset: 0 });
+    const size = measure(building);
+    if (size.minY < -0.01) building.position.y = -size.minY;
+    const angle = (i / Math.max(1, files.buildings.length)) * Math.PI * 2;
+    const radius = 12 + (i % 3) * 4;
+    building.position.x = Math.cos(angle) * radius;
+    building.position.z = Math.sin(angle) * radius;
+    building.rotation.y = -angle + Math.PI;
+    group.add(building);
+  }
+}
+
+/**
+ * يركّب أرضية/مدينة حقيقية ويضبط مقاسها تلقائيًا على مساحة اللعب (58×58 م).
+ * يقرأ المستخدم المقاس من الهاتف فيبدو المبنى بمقياس صحيح دون ضبط يدوي.
+ */
+export function installEnvironmentModel(
+  group: THREE.Group,
+  scene: THREE.Object3D,
+  opts: { fitGround?: boolean } = {},
+): THREE.Group {
+  const model = prepareModel(cloneModel(scene as THREE.Group), { yOffset: 0 });
+  const size = measure(model);
+  if (opts.fitGround && size.width > 0.5) {
+    const k = 58 / Math.max(size.width, size.depth);
+    model.scale.multiplyScalar(THREE.MathUtils.clamp(k, 0.2, 6));
+  } else if (size.height > 0.2) {
+    const k = THREE.MathUtils.clamp(9 / size.height, 0.25, 4);
+    model.scale.multiplyScalar(k);
+  }
+  model.position.y -= measure(model).minY;
+  group.add(model);
+  return model;
 }

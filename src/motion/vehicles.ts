@@ -1,6 +1,20 @@
 import * as THREE from "three";
 import { PROPS, VEHICLES, type PropAssetId, type VehicleAssetId } from "./catalog";
 import { buildExtraProp, buildExtraVehicle } from "./vehicles-extra";
+import { cloneModel, loadModel, measure, prepareModel } from "./assets3d";
+import { userAssetUrl } from "./user-assets";
+
+/** الملف ثلاثي الأبعاد للآلية: من الهاتف أولًا، ثم من `config/vehicles.ts`. */
+export function vehicleModelUrl(assetId: VehicleAssetId): string | undefined {
+  const spec = VEHICLES[assetId];
+  return userAssetUrl(`model:vehicle:${assetId}`) ?? spec.model?.file;
+}
+
+/** الملف ثلاثي الأبعاد للجسم/المبنى: من الهاتف أولًا، ثم من `config/props.ts`. */
+export function propModelUrl(assetId: PropAssetId): string | undefined {
+  const spec = PROPS[assetId];
+  return userAssetUrl(`model:prop:${assetId}`) ?? spec.model?.file;
+}
 
 function makeBadge(text: string): THREE.Sprite {
   const c = document.createElement("canvas");
@@ -52,6 +66,13 @@ export class ArticulatedVehicle {
   private recoil = 0;
   private prevPos = new THREE.Vector3();
   private wheelSpin = 0;
+  private modelReady = false;
+  private modelTurret: THREE.Object3D | null = null;
+  private modelBarrel: THREE.Object3D | null = null;
+  private modelMuzzle: THREE.Object3D | null = null;
+  private modelSpinners: THREE.Object3D[] = [];
+  private modelMuzzleLocal: THREE.Vector3 | null = null;
+  private turretTarget: THREE.Vector3 | null = null;
 
   constructor(
     id: string,
@@ -354,6 +375,7 @@ export class ArticulatedVehicle {
 
     this.group.add(this.body, shadow, this.ring, badge);
     this.group.userData.castId = id;
+    void this.attachRealModel();
   }
 
   setSelected(selected: boolean) {
@@ -361,6 +383,7 @@ export class ArticulatedVehicle {
   }
 
   aimAtWorld(point: THREE.Vector3) {
+    this.turretTarget = point.clone();
     if (!this.turret) return;
     const localTarget = this.group.worldToLocal(point.clone());
     const yaw = Math.atan2(localTarget.x, localTarget.z);
@@ -373,6 +396,10 @@ export class ArticulatedVehicle {
 
   getMuzzleWorld(target = new THREE.Vector3()): THREE.Vector3 {
     this.group.updateMatrixWorld(true);
+    if (this.modelReady && this.modelMuzzle) return this.modelMuzzle.getWorldPosition(target);
+    if (this.modelReady && this.modelMuzzleLocal) {
+      return (this.modelBarrel ?? this.body).localToWorld(target.copy(this.modelMuzzleLocal));
+    }
     const source = this.pod ?? this.turret ?? this.body;
     return source.localToWorld(target.copy(this.muzzleLocal));
   }
@@ -385,6 +412,50 @@ export class ArticulatedVehicle {
     );
   }
 
+
+  /** يُركّب ملف GLB للآلية بدل الهيكل المولَّد ويحافظ على السلوك. */
+  async attachRealModel() {
+    const spec = VEHICLES[this.assetId];
+    const url = vehicleModelUrl(this.assetId);
+    if (!url) return;
+    const loaded = await loadModel(url).catch(() => null);
+    if (!loaded) return;
+    const model = cloneModel(loaded.scene);
+    const prepared = prepareModel(model, {
+      scale: spec.model?.scale,
+      yOffset: spec.model?.yOffset,
+      yaw: 0,
+    });
+    const size = measure(prepared);
+    if (size.minY < -0.01) prepared.position.y = -size.minY;
+    this.modelTurret = spec.model?.turretNode ? model.getObjectByName(spec.model.turretNode) ?? null : null;
+    this.modelBarrel = spec.model?.barrelNode ? model.getObjectByName(spec.model.barrelNode) ?? null : null;
+    this.modelMuzzle = model.getObjectByName("Muzzle") ?? model.getObjectByName("muzzle") ?? null;
+    if (spec.model?.muzzle) this.modelMuzzleLocal = new THREE.Vector3(...spec.model.muzzle);
+    this.modelSpinners = (spec.model?.spinningNodes ?? [])
+      .map((name) => model.getObjectByName(name))
+      .filter((n): n is THREE.Object3D => Boolean(n));
+    prepared.traverse((n) => (n.userData.castId = this.id));
+    this.body.add(prepared);
+    for (const child of [...this.body.children]) {
+      if (child !== prepared) child.visible = false;
+    }
+    this.modelReady = true;
+  }
+
+  private applyModelMotion(speed: number, dt: number) {
+    if (!this.modelReady) return;
+    this.wheelSpin += speed * dt * 2.4;
+    for (const node of this.modelSpinners) node.rotation.x = this.wheelSpin;
+    const target = this.turretTarget;
+    if (target && this.modelTurret) {
+      const local = this.group.worldToLocal(target.clone());
+      this.modelTurret.rotation.y = Math.atan2(local.x, local.z);
+    }
+    if (this.modelBarrel && this.recoil > 0) {
+      this.modelBarrel.position.z = this.barrelBaseZ - Math.sin(this.recoil * Math.PI * 0.5) * 0.42;
+    }
+  }
   update(dt: number, timeSec: number) {
     const dist = this.group.position.distanceTo(this.prevPos);
     const speed = dt > 0.0001 ? dist / dt : 0;
@@ -426,6 +497,7 @@ export class ArticulatedVehicle {
           this.barrelBaseZ - Math.sin(this.recoil * Math.PI * 0.5) * 0.42;
       }
     }
+    this.applyModelMotion(speed, dt);
   }
 }
 
@@ -436,6 +508,8 @@ export class DestructibleProp {
   intact = true;
   private intactMesh: THREE.Group;
   private animators: ((t: number) => void)[] = [];
+  private modelHolder!: THREE.Group;
+  private usingModel = false;
 
   constructor(id: string, assetId: PropAssetId) {
     this.id = id;
@@ -485,7 +559,29 @@ export class DestructibleProp {
 
     this.group.add(this.intactMesh);
     this.group.userData.castId = id;
-    void PROPS[assetId];
+    this.modelHolder = new THREE.Group();
+    this.group.add(this.modelHolder);
+    void this.attachRealModelFile();
+  }
+
+  /** مبنى أو جسم حقيقي من ملف GLB بدل الشكل المولَّد. */
+  private async attachRealModelFile() {
+    const spec = PROPS[this.assetId];
+    const url = propModelUrl(this.assetId);
+    if (!url) return;
+    const loaded = await loadModel(url).catch(() => null);
+    if (!loaded) return;
+    const prepared = prepareModel(cloneModel(loaded.scene), {
+      scale: spec.model?.scale,
+      yOffset: spec.model?.yOffset,
+      yaw: spec.model?.yaw,
+    });
+    const size = measure(prepared);
+    if (size.minY < -0.01) prepared.position.y = -size.minY;
+    prepared.traverse((n) => (n.userData.castId = this.id));
+    this.modelHolder.add(prepared);
+    this.intactMesh.visible = false;
+    this.usingModel = true;
   }
 
   update(timeSec: number) {
@@ -494,6 +590,7 @@ export class DestructibleProp {
 
   setIntact(intact: boolean) {
     this.intact = intact;
-    this.intactMesh.visible = intact;
+    if (this.usingModel) this.modelHolder.visible = intact;
+    else this.intactMesh.visible = intact;
   }
 }

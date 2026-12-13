@@ -1,6 +1,15 @@
 import * as THREE from "three";
-import { CHARACTERS, type AnimClipId, type CharacterAssetId, type EmotionId } from "./catalog";
+import { CHARACTERS, MODEL_CLIPS, type AnimClipId, type CharacterAssetId, type EmotionId } from "./catalog";
 import { buildExtraLooks, extraClipPose } from "./humanoid-extra";
+import { cloneModel, clipMap, findClip, measure, prepareModel, type LoadedModel } from "./assets3d";
+import { physicsNow, renderNow } from "./config/overrides";
+import { userAssetUrl } from "./user-assets";
+
+/** الملف ثلاثي الأبعاد للشخصية: ما اختاره المستخدم من الهاتف، ثم ما في `config/characters.ts`. */
+export function characterModelUrl(assetId: CharacterAssetId): string | undefined {
+  const spec = CHARACTERS[assetId];
+  return userAssetUrl(`model:character:${assetId}`) ?? spec.model?.file;
+}
 
 export interface JointPose {
   pelvisY: number;
@@ -138,6 +147,16 @@ export class ArticulatedHumanoid {
   // Selection ring & name tag
   private ring: THREE.Mesh;
   private label: THREE.Sprite;
+
+  // Real GLB model (optional): replaces the drawn body when a file exists.
+  private generatedBody: THREE.Object3D | null = null;
+  private modelRoot: THREE.Group | null = null;
+  private modelMixer: THREE.AnimationMixer | null = null;
+  private modelActions = new Map<string, THREE.AnimationAction>();
+  private modelClipNames = new Map<string, string>();
+  private activeModelAction: THREE.AnimationAction | null = null;
+  private modelMuzzleNode: THREE.Object3D | null = null;
+  private modelReady = false;
 
   // Motion & blending state
   private currentPose: JointPose = { ...NEUTRAL_POSE };
@@ -580,8 +599,10 @@ export class ArticulatedHumanoid {
     rigRoot.add(this.pelvis);
 
     this.group.add(rigRoot, shadow, this.ring, this.label);
+    this.generatedBody = rigRoot;
     this.group.userData.castId = id;
     this.applyEmotion(this.emotion);
+    void this.attachRealModel();
   }
 
   setSelected(selected: boolean) {
@@ -596,6 +617,7 @@ export class ArticulatedHumanoid {
     if (this.clip !== clip || resetTime) {
       this.clip = clip;
       if (resetTime) this.clipTime = 0;
+      this.playModelClip(clip, resetTime);
     }
   }
 
@@ -614,10 +636,86 @@ export class ArticulatedHumanoid {
 
   getMuzzleWorld(target = new THREE.Vector3()): THREE.Vector3 {
     this.group.updateMatrixWorld(true);
+    if (this.modelReady && this.modelMuzzleNode) {
+      return this.modelMuzzleNode.getWorldPosition(target);
+    }
     if (this.rifleMesh) {
       return this.rifleMesh.localToWorld(target.copy(this.muzzleLocal));
     }
     return this.handR.localToWorld(target.set(0, -0.05, 0.35));
+  }
+
+  /** هل هذه الشخصية تعمل بملف GLB حقيقي؟ */
+  get usingModel() {
+    return this.modelReady;
+  }
+
+  /** يُركّب ملف GLB اختار المستخدم نفسه بدل الجسم المولَّد. */
+  async attachRealModel() {
+    const spec = CHARACTERS[this.assetId];
+    const url = characterModelUrl(this.assetId);
+    if (!url) return;
+    const loaded = await loadCharacterFile(url);
+    if (!loaded) return;
+    const model = cloneModel(loaded.scene);
+    const targetHeight = 1.82 * spec.height;
+    const prepared = prepareModel(model, {
+      scale: spec.model?.scale,
+      yOffset: spec.model?.yOffset,
+      yaw: spec.model?.yaw,
+    });
+    const size = measure(prepared);
+    if (size.height > 0.05) {
+      const k = targetHeight / size.height;
+      prepared.scale.multiplyScalar(k);
+      prepared.position.y = -(size.minY * k);
+    }
+    this.modelMixer = new THREE.AnimationMixer(model);
+    const clips = clipMap(loaded.animations);
+    for (const [anim, names] of Object.entries(MODEL_CLIPS)) {
+      const explicit =
+        anim === "aim" ? spec.model?.aimClip : anim === "fire" ? spec.model?.fireClip : anim === "idle" ? spec.model?.idleClip : undefined;
+      const clip = findClip(clips, explicit, ...names);
+      if (!clip) continue;
+      const action = this.modelMixer.clipAction(clip);
+      this.modelActions.set(anim, action);
+      this.modelClipNames.set(anim, clip.name);
+    }
+    if (this.modelActions.size === 0) {
+      // ملف بلا حركات: يبقى الملف ويُحرَّك الجذع فقط من وقفات الجسم.
+      this.modelActions.clear();
+    }
+    this.modelRoot = prepared;
+    // The model's muzzle may be a named node; fall back to the hand.
+    this.modelMuzzleNode = model.getObjectByName("Muzzle") ?? model.getObjectByName("muzzle") ?? null;
+    this.group.add(prepared);
+    prepared.userData.isModel = true;
+    prepared.traverse((n) => (n.userData.castId = this.id));
+    this.titleLabelHeight = targetHeight + 0.26;
+    this.label.position.y = this.titleLabelHeight;
+    // The drawn body is hidden only after the file is actually in the scene.
+    if (this.generatedBody) this.generatedBody.visible = false;
+    if (this.ring) this.ring.visible = true;
+    this.modelReady = true;
+    this.playModelClip(this.clip, true);
+  }
+
+  private titleLabelHeight = 2.08;
+
+  private playModelClip(clip: AnimClipId, reset = false) {
+    if (!this.modelMixer || this.modelActions.size === 0) return;
+    const next = this.modelActions.get(clip) ?? this.modelActions.get("idle") ?? this.modelActions.values().next().value;
+    if (!next) return;
+    if (next === this.activeModelAction) {
+      if (reset) next.reset().play();
+      return;
+    }
+    next.reset();
+    next.enabled = true;
+    next.setEffectiveWeight(1);
+    next.play();
+    if (this.activeModelAction) this.activeModelAction.crossFadeTo(next, 0.25, false);
+    this.activeModelAction = next;
   }
 
   getFocusPoint(target = new THREE.Vector3()): THREE.Vector3 {
@@ -1024,6 +1122,24 @@ export class ArticulatedHumanoid {
     onFootstep?: (pos: THREE.Vector3, running: boolean) => void,
   ) {
     this.clipTime += dt;
+    if (this.modelReady) {
+      // Real file: animation clips drive the skeleton; feet still report steps.
+      this.modelMixer?.update(dt);
+      if (this.clip === "walk" || this.clip === "run" || this.clip === "sneak" || this.clip === "crawl") {
+        this.gaitPhase += dt * (this.clip === "run" ? physicsNow().runRate : this.clip === "sneak" ? physicsNow().sneakRate : physicsNow().walkRate);
+        const stepIndex = Math.floor(this.gaitPhase / Math.PI);
+        if (stepIndex !== this.lastStepIndex) {
+          this.lastStepIndex = stepIndex;
+          onFootstep?.(this.group.position, this.clip === "run");
+        }
+      }
+      const speed = Math.hypot(this.velocity.x, this.velocity.z);
+      this.label.position.y = this.titleLabelHeight;
+      void speed;
+      if (dt > 0.0001) this.velocity.copy(this.group.position).sub(this.prevPos).divideScalar(dt);
+      this.prevPos.copy(this.group.position);
+      return;
+    }
     this.recoil = Math.max(0, this.recoil - dt * 6);
 
     // Measure actual world velocity for cloth physics & gait sync
@@ -1104,5 +1220,18 @@ export class ArticulatedHumanoid {
       const wave = Math.sin(timeSec * 3.8 - idx * 0.9) * 0.08;
       seg.rotation.x = wind * (0.3 + idx * 0.18) + wave;
     });
+  }
+}
+
+/**
+ * تحميل الملف مرة واحدة لكل مسار والتقاط الأخطاء.
+ * يعيد null إن كان الملف ناقصًا أو تالفًا، فيبقى الجسم المولَّد.
+ */
+async function loadCharacterFile(url: string): Promise<LoadedModel | null> {
+  try {
+    const { loadModel } = await import("./assets3d");
+    return await loadModel(url);
+  } catch {
+    return null;
   }
 }

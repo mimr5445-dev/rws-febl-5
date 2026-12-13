@@ -306,3 +306,106 @@
     margin-bottom: 10px;
   }
 }
+
+/* ───────── تبويب الأصول: استبدال الموديلات والأصوات من الهاتف ───────── */
+.asset-count {
+  margin-inline-start: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--accent, #f5924d);
+  color: #16120e;
+  font-size: 10px;
+  font-weight: 700;
+}
+.asset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.asset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.asset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.asset-info strong {
+  font-size: 13.5px;
+  color: #f6ede1;
+}
+.asset-info small {
+  font-size: 11px;
+  color: #a89e92;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 46vw;
+}
+.asset-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.asset-actions .ms-btn-outline {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.ms-subtabs button svg {
+  vertical-align: -2px;
+  margin-inline-end: 3px;
+}
+@media (max-width: 430px) {
+  .asset-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .asset-actions {
+    justify-content: flex-end;
+  }
+  .asset-info small {
+    max-width: 78vw;
+  }
+}
+
+/* ───────── أرقام الفيزياء: سطر لكل إعداد ───────── */
+.phys-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.phys-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.phys-row b {
+  font-size: 12.5px;
+  color: #f2e8db;
+  font-weight: 600;
+}
+.phys-row small {
+  font-size: 10.5px;
+  color: #9b9186;
+}
+.phys-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent, #f5924d);
+}
+.phys-row i {
+  justify-self: end;
+  font-size: 11px;
+  color: #cbbfae;
+  font-style: normal;
+}

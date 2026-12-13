@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { physicsNow, renderNow } from "./config/overrides";
 import type { TextureBundle } from "./textures";
 
 interface Updatable {
@@ -170,7 +171,7 @@ class PhysicsShard implements Updatable {
       this.dispose(scene);
       return false;
     }
-    this.vel.y -= 14.5 * dt;
+    this.vel.y -= physicsNow().gravity * 1.48 * dt;
     this.mesh.position.addScaledVector(this.vel, dt);
     this.mesh.rotation.x += this.spin.x * dt;
     this.mesh.rotation.y += this.spin.y * dt;
