@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { TextureBundle } from "./textures";
+import { PHYSICS } from "./config/physics";
 
 interface Updatable {
   update(dt: number, scene: THREE.Scene): boolean;
@@ -170,14 +171,14 @@ class PhysicsShard implements Updatable {
       this.dispose(scene);
       return false;
     }
-    this.vel.y -= 14.5 * dt;
+    this.vel.y -= PHYSICS.gravity * dt;
     this.mesh.position.addScaledVector(this.vel, dt);
     this.mesh.rotation.x += this.spin.x * dt;
     this.mesh.rotation.y += this.spin.y * dt;
     this.mesh.rotation.z += this.spin.z * dt;
     if (this.mesh.position.y < 0.06) {
       this.mesh.position.y = 0.06;
-      this.vel.y = Math.abs(this.vel.y) * 0.34;
+      this.vel.y = Math.abs(this.vel.y) * PHYSICS.restitution;
       this.vel.x *= 0.68;
       this.vel.z *= 0.68;
       this.spin.multiplyScalar(0.65);

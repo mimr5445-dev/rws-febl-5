@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CHARACTERS, type AnimClipId, type CharacterAssetId, type EmotionId } from "./catalog";
 import { buildExtraLooks, extraClipPose } from "./humanoid-extra";
+import { PHYSICS } from "./config/physics";
 
 export interface JointPose {
   pelvisY: number;
@@ -162,7 +163,7 @@ export class ArticulatedHumanoid {
     this.assetId = assetId;
     const spec = CHARACTERS[assetId];
     this.emotion = spec.defaultEmotion;
-    this.scaleY = spec.height;
+    this.scaleY = spec.height * PHYSICS.characterScale;
     const bw = spec.build;
 
     const jacketMat = new THREE.MeshStandardMaterial({
@@ -1037,12 +1038,14 @@ export class ArticulatedHumanoid {
 
     const horizontalSpeed = Math.hypot(this.velocity.x, this.velocity.z);
     if (this.clip === "walk" || this.clip === "run" || this.clip === "sneak" || this.clip === "crawl") {
+      const cad = PHYSICS.footstepCadence;
+      const minRate = PHYSICS.footstepMinRate;
       const rate =
         this.clip === "run"
-          ? Math.max(9.5, horizontalSpeed * 2.5)
+          ? Math.max(minRate.run, horizontalSpeed * cad.run)
           : this.clip === "sneak"
-            ? Math.max(4.4, horizontalSpeed * 2.6)
-            : Math.max(6.2, horizontalSpeed * 3.1);
+            ? Math.max(minRate.sneak, horizontalSpeed * cad.sneak)
+            : Math.max(minRate.walk, horizontalSpeed * cad.walk);
       this.gaitPhase += dt * rate;
       const stepIndex = Math.floor(this.gaitPhase / Math.PI);
       if (stepIndex !== this.lastStepIndex) {
@@ -1064,7 +1067,7 @@ export class ArticulatedHumanoid {
 
     // Evaluate target pose & smoothly crossfade every bone
     const target = this.evaluateTargetPose(this.clipTime, timeSec);
-    const blend = 1 - Math.exp(-13 * dt);
+    const blend = 1 - Math.exp(-PHYSICS.blendingRate * dt);
     const cur = this.currentPose;
     (Object.keys(cur) as (keyof JointPose)[]).forEach((k) => {
       cur[k] = THREE.MathUtils.lerp(cur[k], target[k], blend);
@@ -1094,7 +1097,9 @@ export class ArticulatedHumanoid {
     this.mouth.scale.y = 1 + cur.jawOpen * 2.2;
 
     // Secondary Cloth / Scarf spring flutter driven by speed + wind
-    const wind = 0.22 + Math.min(0.9, horizontalSpeed * 0.22);
+    const wind =
+      PHYSICS.clothWindBase +
+      Math.min(PHYSICS.clothWindMax, horizontalSpeed * PHYSICS.clothWindSpeedFactor);
     this.scarfSegs.forEach((seg, idx) => {
       const wave = Math.sin(timeSec * (5.2 + horizontalSpeed) - idx * 1.1) * 0.16;
       seg.rotation.x = wind * (0.45 + idx * 0.25) + wave;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import {
   ArrowDown, ArrowUp, BookOpen, Camera, Car, Check, Clapperboard, Code2, Copy, Crosshair, Download, Film, Flame,
-  FolderOpen, Hand, Layers, LayoutGrid, Loader2, MapPin, Minus, Music, Pause, Plane, Play, Plus, RotateCcw, Save,
+  FolderOpen, Hand, HardDrive, Layers, LayoutGrid, Loader2, MapPin, Minus, Music, Pause, Plane, Play, Plus, RotateCcw, Save,
   Search, Shield, Sparkles, Trash2, Truck, Undo2, Video, Volume2, VolumeX, X,
 } from "lucide-react";
 import {
@@ -18,9 +18,12 @@ import { MotionEngine, type EngineSnapshot } from "@/motion/engine";
 import { presetsFor } from "@/motion/presets";
 import { validateMotionScenario, type CastMember, type MotionEvent, type MotionScenario } from "@/motion/schema";
 import { STUDIOS, type StudioId } from "@/motion/studios";
+import { ConfigFiles } from "./config-files";
+import { loadPhysics } from "@/motion/physics-load";
+import { loadVoiceIndex } from "@/motion/voice";
 import { createValueStore } from "@/lib/value-store";
 
-type DrawerTab = "none" | "library" | "scene" | "script" | "guide";
+type DrawerTab = "none" | "library" | "scene" | "script" | "guide" | "files";
 type TouchTool = "move" | "fire" | "place" | "orbit";
 type LibCat = "characters" | "vehicles" | "envs" | "props" | "cameras" | "music" | "anims";
 type MoveSpeed = "walk" | "run" | "sneak" | "crawl";
@@ -97,6 +100,8 @@ function eventSummary(ev: MotionEvent): string {
       return `صوت · ${MUSIC_TRACKS[ev.track].name}`;
     case "caption":
       return `نص · ${ev.text.slice(0, 22)}`;
+    case "line":
+      return `حوار · ${ev.text ? ev.text.slice(0, 18) : ev.actor}`;
   }
 }
 
@@ -217,6 +222,10 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
     }
     engineRef.current = engine;
     engine.loadScenario(first, true);
+    // أصول قابلة للاستبدال: خريطة الأصوات، فيزياء المستخدم، وفهرس حوار الشخصيات
+    void engine.audio.ready();
+    void loadPhysics().then((physics) => engine.applyPhysics(physics));
+    void loadVoiceIndex();
     return () => {
       engine.dispose();
       engineRef.current = null;
@@ -812,6 +821,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
             ["scene", Film, "المشهد"],
             ["script", Code2, "السيناريو"],
             ["guide", BookOpen, "الدليل"],
+            ["files", HardDrive, "الملفات"],
           ] as const
         ).map(([id, Icon, label]) => (
           <button key={id} className={drawer === id ? "active" : ""} onClick={() => setDrawer(drawer === id ? "none" : id)}>
@@ -825,7 +835,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
         <div className="ms-drawer-backdrop" onClick={() => setDrawer("none")}>
           <section className="ms-drawer" onClick={(e) => e.stopPropagation()}>
             <header className="ms-drawer-head">
-              <h2>{{ library: "المكتبة", scene: "المشهد", script: "السيناريو والمشاريع", guide: "دليل المخرج" }[drawer]}</h2>
+              <h2>{{ library: "المكتبة", scene: "المشهد", script: "السيناريو والمشاريع", guide: "دليل المخرج", files: "ملفات الاستوديو" }[drawer]}</h2>
               <button className="ms-round-btn" onClick={() => setDrawer("none")} aria-label="إغلاق">
                 <X size={16} />
               </button>
@@ -1135,6 +1145,8 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
                   </div>
                 </div>
               ) : null}
+
+              {drawer === "files" ? <ConfigFiles onToast={notify} /> : null}
 
               {drawer === "guide" ? (
                 <div className="ms-stack">

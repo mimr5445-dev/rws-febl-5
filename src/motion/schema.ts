@@ -23,6 +23,7 @@ import {
   type VehicleAssetId,
   type WeaponId,
 } from "./catalog";
+import { VOICE_SLOTS, type VoiceSlot } from "./voice";
 
 export interface CastMember {
   id: string;
@@ -108,6 +109,16 @@ export type MotionEvent =
       type: "caption";
       text: string;
       dur: number;
+    }
+  | {
+      id?: string;
+      t: number;
+      type: "line";
+      actor: string;
+      slot?: VoiceSlot;
+      text?: string;
+      voice?: string;
+      dur?: number;
     };
 
 export interface MotionScenario {
@@ -366,6 +377,29 @@ export function validateMotionScenario(
           track: tr as MusicTrackId,
           volume: Number.isFinite(Number(ev.volume)) ? Math.min(1, Math.max(0, Number(ev.volume))) : 0.45,
           fade: Number.isFinite(Number(ev.fade)) ? Math.max(0.1, Number(ev.fade)) : 1.2,
+        });
+      } else if (type === "line") {
+        const actor = String(ev.actor ?? "");
+        if (!castIds.has(actor)) return { ok: false, error: `${at}: المتحدث "${actor}" غير موجود.` };
+        const slot = String(ev.slot ?? "greeting") as VoiceSlot;
+        if (!VOICE_SLOTS.some((row) => row.id === slot)) {
+          return {
+            ok: false,
+            error: `${at}: خانة الحوار يجب أن تكون greeting أو battle أو sad أو explain أو warning أو crowd.`,
+          };
+        }
+        const text = typeof ev.text === "string" ? ev.text.slice(0, 140) : undefined;
+        const voice = typeof ev.voice === "string" && ev.voice.startsWith("/") ? ev.voice : undefined;
+        const lineDur = Number(ev.dur ?? 2.6);
+        events.push({
+          id,
+          t,
+          type: "line",
+          actor,
+          slot,
+          ...(text ? { text } : {}),
+          ...(voice ? { voice } : {}),
+          dur: Number.isFinite(lineDur) && lineDur > 0 ? lineDur : 2.6,
         });
       } else if (type === "caption") {
         const text = String(ev.text ?? "").slice(0, 140);

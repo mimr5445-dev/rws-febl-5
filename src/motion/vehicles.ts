@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { PROPS, VEHICLES, type PropAssetId, type VehicleAssetId } from "./catalog";
 import { buildExtraProp, buildExtraVehicle } from "./vehicles-extra";
+import { PHYSICS } from "./config/physics";
 
 function makeBadge(text: string): THREE.Sprite {
   const c = document.createElement("canvas");
@@ -398,32 +399,35 @@ export class ArticulatedVehicle {
 
     if (this.flying) {
       // Hover bob & forward flight pitch
-      this.body.position.y = Math.sin(timeSec * 3.2) * 0.14;
-      const targetPitch = Math.min(0.24, speed * 0.045);
+      this.body.position.y = Math.sin(timeSec * PHYSICS.hoverFrequency) * PHYSICS.hoverBob;
+      const targetPitch = Math.min(PHYSICS.maxFlightPitch, speed * 0.045);
       this.body.rotation.x = THREE.MathUtils.lerp(this.body.rotation.x, targetPitch, Math.min(1, dt * 5));
       for (let i = 0; i < this.rotors.length; i++) {
         if (this.assetId === "helicopter" && i === 1) {
-          this.rotors[i].rotation.x += dt * 32;
+          this.rotors[i].rotation.x += dt * PHYSICS.rotorTailRate;
         } else {
-          this.rotors[i].rotation.y += dt * 28;
+          this.rotors[i].rotation.y += dt * PHYSICS.rotorMainRate;
         }
       }
     } else {
       // Diesel idle rumble + driving suspension bounce
-      const bump = speed > 0.1 ? Math.sin(timeSec * 14) * 0.032 : Math.sin(timeSec * 24) * 0.004;
+      const bump =
+        speed > 0.1
+          ? Math.sin(timeSec * PHYSICS.drivingRumbleRate) * PHYSICS.drivingRumble
+          : Math.sin(timeSec * PHYSICS.idleRumbleRate) * PHYSICS.idleRumble;
       this.body.position.y = bump;
       this.body.rotation.x = THREE.MathUtils.lerp(
         this.body.rotation.x,
-        this.recoil > 0 ? -this.recoil * 0.065 : speed > 0.1 ? -0.02 : 0,
+        this.recoil > 0 ? -this.recoil * 0.065 : speed > 0.1 ? PHYSICS.drivingPitch : 0,
         Math.min(1, dt * 9),
       );
     }
 
     if (this.recoil > 0) {
-      this.recoil = Math.max(0, this.recoil - dt * 2.8);
+      this.recoil = Math.max(0, this.recoil - dt * PHYSICS.recoilDecay);
       if (this.barrel) {
         this.barrel.position.z =
-          this.barrelBaseZ - Math.sin(this.recoil * Math.PI * 0.5) * 0.42;
+          this.barrelBaseZ - Math.sin(this.recoil * Math.PI * 0.5) * PHYSICS.recoilTravel;
       }
     }
   }

@@ -4,6 +4,8 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { MotionAudio } from "./audio";
+import { voiceUrl } from "./voice";
+import { PHYSICS, type PhysicsSettings } from "./config/physics";
 import {
   ENVIRONMENTS,
   PROPS,
@@ -67,6 +69,9 @@ export class MotionEngine {
   private tex: TextureBundle;
   private vfx: VfxSystem;
   readonly audio = new MotionAudio();
+
+  /** كل أرقام الحركة من src/motion/config/physics.ts. */
+  private phys: PhysicsSettings = PHYSICS;
 
   private env: BuiltEnvironment | null = null;
   private envKey = "";
@@ -157,7 +162,7 @@ export class MotionEngine {
     const tick = () => {
       if (this.disposed) return;
       const now = performance.now();
-      const dt = Math.min(0.05, (now - this.lastRender) / 1000);
+      const dt = Math.min(this.phys.maxFrameDt, (now - this.lastRender) / 1000);
       this.lastRender = now;
       this.step(dt, now / 1000);
       this.composer.render();
@@ -168,6 +173,15 @@ export class MotionEngine {
       this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);
+  }
+
+  /** يطبّق physics.json المقروء قبل تحميل أي مشهد. */
+  applyPhysics(next: PhysicsSettings) {
+    this.phys = next;
+  }
+
+  getPhysics(): PhysicsSettings {
+    return this.phys;
   }
 
   getCanvas(): HTMLCanvasElement {
@@ -328,7 +342,7 @@ export class MotionEngine {
     this.audio.stopMusic(0.15);
     this.resetTimelineState();
     const clamped = THREE.MathUtils.clamp(targetTime, 0, this.duration);
-    const dt = 1 / 30;
+    const dt = this.phys.seekStep;
     let sim = 0;
     while (sim < clamped) {
       const stepDt = Math.min(dt, clamped - sim);
@@ -359,8 +373,12 @@ export class MotionEngine {
       this.enterFreeOrbit();
       this.cameraMode = "free_orbit";
     }
-    this.orbitYaw -= dx * 0.008;
-    this.orbitPitch = THREE.MathUtils.clamp(this.orbitPitch + dy * 0.006, 0.1, 1.38);
+    this.orbitYaw -= dx * this.phys.orbitDragYaw;
+    this.orbitPitch = THREE.MathUtils.clamp(
+      this.orbitPitch + dy * this.phys.orbitDragPitch,
+      this.phys.orbitMinPitch,
+      this.phys.orbitMaxPitch,
+    );
   }
 
   /** Free orbit continues from the current cinematic view instead of jumping to a fixed angle. */
@@ -368,13 +386,21 @@ export class MotionEngine {
     this.orbitCenter.copy(this.getTargetFocus());
     const off = this.camera.position.clone().sub(this.orbitCenter);
     const len = Math.max(0.01, off.length());
-    this.orbitDist = THREE.MathUtils.clamp(len, 4.5, 28);
+    this.orbitDist = THREE.MathUtils.clamp(len, this.phys.orbitMinDistance, this.phys.orbitMaxDistance);
     this.orbitYaw = Math.atan2(off.x, off.z);
-    this.orbitPitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(off.y / len, -1, 1)), 0.1, 1.38);
+    this.orbitPitch = THREE.MathUtils.clamp(
+      Math.asin(THREE.MathUtils.clamp(off.y / len, -1, 1)),
+      this.phys.orbitMinPitch,
+      this.phys.orbitMaxPitch,
+    );
   }
 
   orbitZoom(delta: number) {
-    this.orbitDist = THREE.MathUtils.clamp(this.orbitDist + delta * 0.012, 4.5, 28);
+    this.orbitDist = THREE.MathUtils.clamp(
+      this.orbitDist + delta * 0.012,
+      this.phys.orbitMinDistance,
+      this.phys.orbitMaxDistance,
+    );
   }
 
   selectCast(id: string | null) {
@@ -413,8 +439,12 @@ export class MotionEngine {
         return {
           castId: null,
           groundPoint: {
-            x: Number(THREE.MathUtils.clamp(pt.x, -14, 14).toFixed(2)),
-            z: Number(THREE.MathUtils.clamp(pt.z, -14, 14).toFixed(2)),
+            x: Number(
+              THREE.MathUtils.clamp(pt.x, -this.phys.groundHalfSize, this.phys.groundHalfSize).toFixed(2),
+            ),
+            z: Number(
+              THREE.MathUtils.clamp(pt.z, -this.phys.groundHalfSize, this.phys.groundHalfSize).toFixed(2),
+            ),
           },
         };
       }
@@ -643,14 +673,14 @@ export class MotionEngine {
             }
           } else if (weapon === "missile") {
             this.audio.playMissileLaunch(ev.dur ?? 1.25);
-            this.shake = Math.max(this.shake, 0.18);
+            this.shake = Math.max(this.shake, this.phys.missileShake);
             this.vfx.spawnMissile(muzzle, target, ev.dur ?? 1.25, vh.flying ? 0.6 : 3.2, (pos) => {
               this.triggerExplosionAt(pos);
             });
           } else {
             // Tank cannon shell
             this.audio.playCannon();
-            this.shake = Math.max(this.shake, 0.28);
+            this.shake = Math.max(this.shake, this.phys.cannonShake);
             this.vfx.spawnMissile(muzzle, target, ev.dur ?? 0.9, 1.4, (pos) => {
               this.triggerExplosionAt(pos);
             });
@@ -694,6 +724,14 @@ export class MotionEngine {
       if (withAudioAndVfx) {
         this.audio.setMusic(ev.track, ev.volume ?? 0.45, ev.fade ?? 1.2);
       }
+    } else if (ev.type === "line") {
+      // حوار: نص على الشاشة + صوت الشخصية المرفوع إن وُجد
+      if (ev.text) this.captions.push({ text: ev.text, until: this.time + (ev.dur ?? 2.6) });
+      const url = ev.voice ?? voiceUrl(ev.actor, ev.slot ?? "greeting");
+      if (withAudioAndVfx) {
+        // الفهرس يُحمّل مسبقًا من MotionStudio؛ صوت مفقود يعني خانة غير مسجّلة
+        if (url) this.audio.playFile(url, 0.9);
+      }
     } else if (ev.type === "caption") {
       this.captions.push({ text: ev.text, until: this.time + ev.dur });
     }
@@ -702,7 +740,7 @@ export class MotionEngine {
   private triggerExplosionAt(pos: THREE.Vector3) {
     this.audio.playExplosion();
     this.vfx.spawnExplosion(pos);
-    this.shake = Math.max(this.shake, 0.62);
+    this.shake = Math.max(this.shake, this.phys.explosionShake);
     // Destroy any fuel barrel / glass / crate near blast radius!
     for (const p of this.props.values()) {
       if (p.intact && PROPS[p.assetId].destructible && p.group.position.distanceTo(pos) < 3.4) {
@@ -742,7 +780,7 @@ export class MotionEngine {
             let diff = targetYaw - ch.group.rotation.y;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            ch.group.rotation.y += diff * Math.min(1, dt * 8);
+            ch.group.rotation.y += diff * Math.min(1, dt * this.phys.characterTurnRate);
           }
           if (u >= 1) {
             this.moves.delete(id);
@@ -760,11 +798,11 @@ export class MotionEngine {
             let diff = targetYaw - vh.group.rotation.y;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            vh.group.rotation.y += diff * Math.min(1, dt * 5);
+            vh.group.rotation.y += diff * Math.min(1, dt * this.phys.vehicleTurnRate);
           }
-          if (emitVfx && !vh.flying && Math.random() < dt * 9) {
+          if (emitVfx && !vh.flying && Math.random() < dt * this.phys.terrainDustCadence) {
             this.vfx.spawnSmoke(
-              vh.group.position.clone().setY(0.28),
+              vh.group.position.clone().setY(this.phys.exhaustHeight),
               0xbca98e,
               0.85,
               1.1,
@@ -790,7 +828,7 @@ export class MotionEngine {
           let diff = targetYaw - ch.group.rotation.y;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          ch.group.rotation.y += diff * Math.min(1, dt * 8);
+          ch.group.rotation.y += diff * Math.min(1, dt * this.phys.characterTurnRate);
         }
       }
       if (this.time >= act.until && act.anim !== "fall" && act.anim !== "crouch") {
@@ -992,7 +1030,7 @@ export class MotionEngine {
     if (instant || this.cameraMode === "free_orbit") {
       this.camera.position.copy(desiredPos);
     } else {
-      this.camera.position.lerp(desiredPos, 1 - Math.exp(-4.5 * dt));
+      this.camera.position.lerp(desiredPos, 1 - Math.exp(-this.phys.cameraLerp * dt));
     }
     this.camera.lookAt(desiredLook);
     if (roll !== 0) this.camera.rotation.z += roll;
@@ -1003,7 +1041,7 @@ export class MotionEngine {
   }
 
   private step(dt: number, wallTime: number) {
-    this.shake = Math.max(0, this.shake - dt * 1.15);
+    this.shake = Math.max(0, this.shake - dt * this.phys.shakeDecay);
     this.env?.update(dt, wallTime);
 
     if (this.playing && this.scenario) {

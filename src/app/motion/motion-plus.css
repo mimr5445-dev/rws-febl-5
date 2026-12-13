@@ -306,3 +306,257 @@
     margin-bottom: 10px;
   }
 }
+
+/* ── شاشة «الملفات»: فهرس الإعدادات والأصوات والفيزياء ── */
+.cf-root {
+  display: grid;
+  gap: 10px;
+}
+.cf-explainer p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 146, 77, 0.08);
+  border: 1px solid rgba(245, 146, 77, 0.25);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #e8dfd2;
+}
+.cf-explainer code,
+.cf-file code {
+  font-size: 11px;
+  color: #f5b37a;
+  word-break: break-all;
+}
+.cf-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding: 2px 0 6px;
+}
+.cf-file {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+.cf-file-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: start;
+  width: 100%;
+}
+.cf-file-title {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.cf-file-title strong {
+  font-size: 13.5px;
+}
+.cf-file-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cf-live {
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(79, 209, 197, 0.14);
+  color: #6fe0d2;
+  font-size: 10px;
+}
+.cf-live.cf-static {
+  background: rgba(120, 140, 180, 0.16);
+  color: #a9bde0;
+}
+.cf-file-role {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #cfd2da;
+}
+.cf-file-body {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.cf-file-body h4 {
+  margin: 0 0 3px;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.cf-file-body p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #cfd2da;
+}
+.cf-file-body .cf-file {
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.cf-sound {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 10px 12px;
+  display: grid;
+  gap: 7px;
+}
+.cf-sound-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cf-sound-line strong {
+  font-size: 13.5px;
+}
+.cf-sound p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.cf-chip {
+  font-style: normal;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(179, 157, 219, 0.16);
+  color: #c9b8f2;
+}
+.cf-sound-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cf-sound-tools .ms-btn-primary,
+.cf-sound-tools .ms-btn-outline {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cf-muted {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.cf-voice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+.cf-voice {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.cf-voice.active {
+  border-color: var(--accent);
+  background: rgba(245, 146, 77, 0.1);
+}
+.cf-voice strong {
+  font-size: 12.5px;
+}
+.cf-voice small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.cf-voice-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.cf-voice-slot > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.cf-voice-slot strong {
+  font-size: 12.5px;
+}
+.cf-voice-slot small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.cf-physics-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cf-physics-actions button {
+  padding: 7px 11px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cf-physics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+@media (min-width: 700px) {
+  .cf-physics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cf-physics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.cf-physics-row > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cf-physics-row small {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.cf-physics-row input {
+  width: 92px;
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: center;
+}
+.cf-physics-row input:focus {
+  border-color: var(--accent);
+  outline: none;
+}

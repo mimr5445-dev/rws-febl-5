@@ -1,4 +1,6 @@
 import type { MusicTrackId } from "./catalog";
+import { MUSIC_SOUND_MAP, type SoundAssetId } from "./config/sounds";
+import { loadAudioMap, type AudioOverrides } from "./audio-assets";
 
 /**
  * Zero-latency procedural Web Audio engine for Rakan Motion Studio.
@@ -16,6 +18,87 @@ export class MotionAudio {
   private musicTimer: number | null = null;
   private currentTrack: MusicTrackId | null = null;
   private muted = false;
+
+  /* ── طبقة الأصوات الخارجية ─────────────────────────────────────────────
+   * كل حقل له مفتاح صوت في config/sounds.ts. إن وُجدت للمفتاح ملف في
+   * audio-map.json يُشغَّل الملف بدل المولّد. الموسيقى تتكرر حتى تبديل المسار. */
+  private overrides: AudioOverrides = {};
+  private buffers = new Map<string, AudioBuffer>();
+  private bufferLoading = new Set<string>();
+  private musicSource: AudioBufferSourceNode | null = null;
+
+  /** يقرأ خريطة التجاوزات قبل أول تشغيل صوتي. */
+  async ready() {
+    this.overrides = await loadAudioMap();
+    return this;
+  }
+
+  setOverrides(map: AudioOverrides) {
+    this.overrides = map;
+    this.buffers.clear();
+    this.bufferLoading.clear();
+  }
+
+  private fileFor(key: SoundAssetId): string | null {
+    const custom = this.overrides[key];
+    return custom && typeof custom === "string" && custom.trim() ? custom : null;
+  }
+
+  private getBuffer(url: string): AudioBuffer | null {
+    return this.buffers.get(url) ?? null;
+  }
+
+  /** ينزّل الملف ويفكّ ترميزه مرة واحدة؛ الملف المكسور يعود للمولّد بصمت. */
+  private fetchBuffer(url: string) {
+    if (this.buffers.has(url) || this.bufferLoading.has(url)) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    this.bufferLoading.add(url);
+    fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => this.buffers.set(url, buffer))
+      .catch(() => {
+        // تبقى الأصوات المولّدة تعمل
+      })
+      .finally(() => this.bufferLoading.delete(url));
+  }
+
+  /** يشغّل ملفًا خارجيًا مرة واحدة، أو يحجز الموضع ليعمل فور اكتمال التنزيل. */
+  private playFileOnce(key: SoundAssetId): boolean {
+    const url = this.fileFor(key);
+    if (!url) return false;
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return false;
+    const buffer = this.getBuffer(url);
+    if (!buffer) {
+      this.fetchBuffer(url);
+      return true;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const g = ctx.createGain();
+    src.connect(g).connect(this.master);
+    src.start(ctx.currentTime);
+    return true;
+  }
+
+  /** يشغّل أي ملف صوتي من مساره (لحوار الشخصيات أو المؤثرات). */
+  playFile(url: string, volume = 1) {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
+    const buffer = this.getBuffer(url);
+    if (!buffer) {
+      this.fetchBuffer(url);
+      return;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const g = ctx.createGain();
+    g.gain.value = volume;
+    src.connect(g).connect(this.master);
+    src.start(ctx.currentTime);
+  }
 
   ensure(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -73,6 +156,7 @@ export class MotionAudio {
   }
 
   playFootstep(running = false) {
+    if (this.playFileOnce(running ? "footstep_run" : "footstep")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -93,6 +177,7 @@ export class MotionAudio {
   }
 
   playPunchOrKick(heavy = false) {
+    if (this.playFileOnce(heavy ? "punch_heavy" : "punch_light")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -122,6 +207,7 @@ export class MotionAudio {
   }
 
   playGunshot(heavy = false) {
+    if (this.playFileOnce(heavy ? "gunshot_heavy" : "gunshot_rifle")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -151,6 +237,7 @@ export class MotionAudio {
   }
 
   playCannon() {
+    if (this.playFileOnce("cannon_blast")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -181,6 +268,7 @@ export class MotionAudio {
   }
 
   playMissileLaunch(dur = 1.2) {
+    if (this.playFileOnce("missile_launch")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -204,6 +292,7 @@ export class MotionAudio {
   }
 
   playExplosion() {
+    if (this.playFileOnce("explosion_large")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -234,6 +323,7 @@ export class MotionAudio {
   }
 
   playGlassShatter() {
+    if (this.playFileOnce("glass_shatter")) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -277,6 +367,33 @@ export class MotionAudio {
     }
     this.stopMusic(0.35);
     this.currentTrack = track;
+
+    // موسيقى بملف خارجي تتكرر حتى يبدّل حدث music المسار
+    const musicKey = MUSIC_SOUND_MAP[track];
+    const musicFile = musicKey ? this.fileFor(musicKey as SoundAssetId) : null;
+    if (musicFile) {
+      const t0 = ctx.currentTime;
+      const bus = ctx.createGain();
+      bus.gain.setValueAtTime(0.0001, t0);
+      bus.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), t0 + Math.max(0.15, fade));
+      bus.connect(this.master);
+      this.musicGain = bus;
+      const buffer = this.getBuffer(musicFile);
+      if (buffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.connect(bus);
+        src.start(t0);
+        this.musicSource = src;
+        this.musicNodes = [src, bus];
+      } else {
+        this.fetchBuffer(musicFile);
+        this.musicNodes = [bus];
+      }
+      return;
+    }
+
     const t = ctx.currentTime;
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0.0001, t);
@@ -484,6 +601,14 @@ export class MotionAudio {
 
   stopMusic(fade = 0.4) {
     this.currentTrack = null;
+    if (this.musicSource) {
+      try {
+        this.musicSource.stop();
+      } catch {
+        // متوقف أصلًا
+      }
+      this.musicSource = null;
+    }
     if (this.musicTimer !== null) {
       window.clearInterval(this.musicTimer);
       this.musicTimer = null;
