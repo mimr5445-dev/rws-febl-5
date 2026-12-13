@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Captions,
   Camera,
@@ -16,6 +16,7 @@ import { POSITIONS } from "@/engine/assets";
 import { StudioWorld, type FrameInfo } from "@/engine/world";
 import type { RakanScript } from "@/engine/validate";
 import { EXAMPLE_SCRIPT } from "@/engine/assets";
+import { createValueStore } from "@/lib/value-store";
 
 export type TimelineEvent = { t: number; label: string; key: string };
 
@@ -42,6 +43,15 @@ const CAMERA_CHIPS = [
   ["static_wide", "واسعة ثابتة"],
 ] as const;
 
+// عنوان المثال الثابت يُقرأ مرة واحدة من الملف، ولا يحتاج حالة.
+const EXAMPLE_TITLE: string | null = (() => {
+  try {
+    return (JSON.parse(EXAMPLE_SCRIPT) as RakanScript).title;
+  } catch {
+    return null;
+  }
+})();
+
 export function StageView({
   run,
   events,
@@ -61,13 +71,19 @@ export function StageView({
     ended: false,
     running: false,
   });
-  const [sceneTitle, setSceneTitle] = useState("بانتظار ملف السيناريو");
   const [hand, setHand] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [fatal, setFatal] = useState<string | null>(null);
+  const [fatalStore] = useState(() => createValueStore<string | null>(null));
+  const fatal = useSyncExternalStore(fatalStore.subscribe, fatalStore.get, () => null);
   const lastPaint = useRef(0);
   const timeRef = useRef(0);
+  const selectedRef = useRef<string | null>(null);
+  const hereRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -76,6 +92,12 @@ export function StageView({
     try {
       world = new StudioWorld(container, (info) => {
       timeRef.current = info.progress;
+      const sel = selectedRef.current;
+      const at = sel ? world.nearestPosition(sel) : null;
+      if (at !== hereRef.current) {
+        hereRef.current = at;
+        setHere(at);
+      }
       const now = performance.now();
       setFrame((previous) => {
         const important =
@@ -91,7 +113,7 @@ export function StageView({
       });
       });
     } catch {
-      setFatal("تعذّر تشغيل WebGL على هذا الجهاز. المحرك يحتاج متصفحاً يدعم الرسوم ثلاثية الأبعاد.");
+      fatalStore.set("تعذّر تشغيل WebGL على هذا الجهاز. المحرك يحتاج متصفحاً يدعم الرسوم ثلاثية الأبعاد.");
       return;
     }
     worldRef.current = world;
@@ -99,7 +121,6 @@ export function StageView({
       try {
         const example = JSON.parse(EXAMPLE_SCRIPT) as RakanScript;
         world.load(example);
-        setSceneTitle(example.title);
       } catch {
         // المثال ثابت داخل المستودع.
       }
@@ -116,7 +137,6 @@ export function StageView({
     if (run && worldRef.current) {
       worldRef.current.load(run.script);
       worldRef.current.play();
-      setSceneTitle(run.script.title);
     }
   }, [run]);
 
@@ -141,8 +161,10 @@ export function StageView({
   };
 
   const progress = frame.duration > 0 ? frame.progress / frame.duration : 0;
-  const now = timeRef.current;
-  const currentEvent = [...events].reverse().find((event) => event.t <= now + 0.001);
+  const sceneTitle = run ? run.script.title : (EXAMPLE_TITLE ?? "بانتظار ملف السيناريو");
+  const currentEvent = [...events]
+    .reverse()
+    .find((event) => event.t <= frame.progress + 0.001);
 
   if (fatal) {
     return (
@@ -225,7 +247,7 @@ export function StageView({
             <Target size={13} />
             {selected ? (
               <span>
-                المحدد: <strong>{selected}</strong> عند <code dir="ltr" className="text-[#d8cdbb]">{worldRef.current?.nearestPosition(selected) ?? "center"}</code> · تسجيل عند {now.toFixed(1)}ث
+                المحدد: <strong>{selected}</strong> عند <code dir="ltr" className="text-[#d8cdbb]">{here ?? "center"}</code> · تسجيل عند {frame.progress.toFixed(1)}ث
               </span>
             ) : (
               <span className="text-[#a89a86]">المس شخصية أو آلية على الخشبة لتسجيل حركتها كسيناريو</span>
@@ -243,8 +265,8 @@ export function StageView({
                       insert(
                         [
                           selected === "breaker"
-                            ? { t: Number(now.toFixed(2)), do: "vehicle", id: selected, action: "drive", from: worldRef.current?.nearestPosition(selected), to: pos, dur: 2.6 }
-                            : { t: Number(now.toFixed(2)), do: "actor", id: selected, action: "walk", from: worldRef.current?.nearestPosition(selected), to: pos, dur: 2.2, mood: "focused" },
+                            ? { t: Number(timeRef.current.toFixed(2)), do: "vehicle", id: selected, action: "drive", from: worldRef.current?.nearestPosition(selected), to: pos, dur: 2.6 }
+                            : { t: Number(timeRef.current.toFixed(2)), do: "actor", id: selected, action: "walk", from: worldRef.current?.nearestPosition(selected), to: pos, dur: 2.2, mood: "focused" },
                         ],
                         `${POSITION_LABELS[pos] ?? pos}`,
                       )
@@ -264,9 +286,9 @@ export function StageView({
                       onClick={() =>
                         insert(
                           [
-                            { t: Number(now.toFixed(2)), do: "vehicle", id: selected, action: "fire", target: "ground_center", dur: 1.7 },
-                            { t: Number(now.toFixed(2)), do: "sound", asset: "cannon_report", gain: 0.95 },
-                            { t: Number((now + 0.3).toFixed(2)), do: "sound", asset: "impact_ground", gain: 0.8 },
+                            { t: Number(timeRef.current.toFixed(2)), do: "vehicle", id: selected, action: "fire", target: "ground_center", dur: 1.7 },
+                            { t: Number(timeRef.current.toFixed(2)), do: "sound", asset: "cannon_report", gain: 0.95 },
+                            { t: Number((timeRef.current + 0.3).toFixed(2)), do: "sound", asset: "impact_ground", gain: 0.8 },
                           ],
                           "إطلاق مع صوت متزامن",
                         )
@@ -276,7 +298,7 @@ export function StageView({
                       أطلق + صوت
                     </button>
                     <button
-                      onClick={() => insert([{ t: Number(now.toFixed(2)), do: "sound", asset: "vehicle_idle", gain: 0.42, dur: 5 }], "خرير محرك")}
+                      onClick={() => insert([{ t: Number(timeRef.current.toFixed(2)), do: "sound", asset: "vehicle_idle", gain: 0.42, dur: 5 }], "خرير محرك")}
                       className="min-h-9 shrink-0 rounded-full border border-white/12 px-3 text-[11px] text-[#d8cdbb] active:scale-95"
                     >
                       خرير محرك
@@ -294,7 +316,7 @@ export function StageView({
                       key={action}
                       onClick={() =>
                         insert(
-                          [{ t: Number(now.toFixed(2)), do: "actor", id: selected, action, dur: 1.5, at: worldRef.current?.nearestPosition(selected), mood: "focused" }],
+                          [{ t: Number(timeRef.current.toFixed(2)), do: "actor", id: selected, action, dur: 1.5, at: here ?? undefined, mood: "focused" }],
                           label,
                         )
                       }
@@ -313,7 +335,7 @@ export function StageView({
                 {CAMERA_CHIPS.map(([move, label]) => (
                   <button
                     key={move}
-                    onClick={() => insert([{ t: Number(now.toFixed(2)), do: "camera", move, target: selected, dur: 3.2 }], `كاميرا: ${label}`)}
+                    onClick={() => insert([{ t: Number(timeRef.current.toFixed(2)), do: "camera", move, target: selected, dur: 3.2 }], `كاميرا: ${label}`)}
                     className="min-h-9 shrink-0 rounded-full border border-[#e0c17a]/30 bg-[#e0c17a]/10 px-3 text-[11px] text-[#e0c17a] active:scale-95"
                   >
                     {label}
