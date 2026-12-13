@@ -13,3 +13,7 @@ android/build/
 .DS_Store
 playwright-report/
 test-results/
+
+# Generated engine bundle (rebuilt by npm run build)
+public/assets-preview/
+next-env.d.ts

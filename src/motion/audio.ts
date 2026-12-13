@@ -1,4 +1,5 @@
-import type { MusicTrackId } from "./catalog";
+import { masterVolume, musicFileFor, type MusicTrackId } from "./catalog";
+import { resolveSoundUrl, userAssetUrl } from "./user-assets";
 
 /**
  * Zero-latency procedural Web Audio engine for Rakan Motion Studio.
@@ -16,6 +17,9 @@ export class MotionAudio {
   private musicTimer: number | null = null;
   private currentTrack: MusicTrackId | null = null;
   private muted = false;
+  private buffers = new Map<string, AudioBuffer | null>();
+  private pending = new Map<string, Promise<AudioBuffer | null>>();
+  private activeFileSource: AudioBufferSourceNode | null = null;
 
   ensure(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -27,7 +31,7 @@ export class MotionAudio {
       if (!Ctx) return null;
       this.ctx = new Ctx();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.85;
+      this.master.gain.value = masterVolume();
 
       this.monitor = this.ctx.createGain();
       this.monitor.gain.value = this.muted ? 0 : 1;
@@ -72,7 +76,64 @@ export class MotionAudio {
     return this.noiseBuf;
   }
 
+  /**
+   * يقرأ ملفًا صوتيًا حقيقيًا (من الهاتف أو من `public/audio`) كـ AudioBuffer.
+   * يعيد null إن لم يوجد الملف أو تعذّر فكّه — فيُستخدم الصوت المولَّد بدلًا منه.
+   */
+  private async loadFile(url: string | undefined): Promise<AudioBuffer | null> {
+    const ctx = this.ensure();
+    if (!ctx || !url) return null;
+    if (this.buffers.has(url)) return this.buffers.get(url) ?? null;
+    const existing = this.pending.get(url);
+    if (existing) return existing;
+    const task = (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.arrayBuffer();
+        const buffer = await ctx.decodeAudioData(data);
+        this.buffers.set(url, buffer);
+        return buffer;
+      } catch {
+        this.buffers.set(url, null);
+        return null;
+      } finally {
+        this.pending.delete(url);
+      }
+    })();
+    this.pending.set(url, task);
+    return task;
+  }
+
+  private fileUrlFor(sfx: string): string | undefined {
+    return resolveSoundUrl(`sound:sfx:${sfx}`);
+  }
+
+  /** يشغّل مؤثرًا حقيقيًا إن وُجد ملفه، وإلا يعيد false ليُشغَّل المولَّد. */
+  private playFile(sfx: string, gain = 1, pitch = 1): boolean {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return false;
+    const url = this.fileUrlFor(sfx);
+    if (!url) return false;
+    void this.loadFile(url).then((buffer) => {
+      if (!buffer || !this.ctx || !this.master) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = pitch;
+      const g = this.ctx.createGain();
+      g.gain.value = gain;
+      src.connect(g).connect(this.master);
+      src.start();
+    });
+    return true;
+  }
+
   playFootstep(running = false) {
+    if (this.playFile(running ? "footstep_run" : "footstep", running ? 0.7 : 0.5, 0.92 + Math.random() * 0.16)) return;
+    this.playFootstepSynth(running);
+  }
+
+  private playFootstepSynth(running = false) {
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -93,6 +154,7 @@ export class MotionAudio {
   }
 
   playPunchOrKick(heavy = false) {
+    if (this.playFile(heavy ? "kick" : "punch", heavy ? 0.9 : 0.75, 0.94 + Math.random() * 0.12)) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -122,6 +184,7 @@ export class MotionAudio {
   }
 
   playGunshot(heavy = false) {
+    if (this.playFile(heavy ? "gunshot_heavy" : "gunshot", heavy ? 0.9 : 0.8, 0.9 + Math.random() * 0.2)) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -151,6 +214,7 @@ export class MotionAudio {
   }
 
   playCannon() {
+    if (this.playFile("cannon", 1)) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -181,6 +245,7 @@ export class MotionAudio {
   }
 
   playMissileLaunch(dur = 1.2) {
+    if (this.playFile("missile", 0.95)) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -204,6 +269,7 @@ export class MotionAudio {
   }
 
   playExplosion() {
+    if (this.playFile("explosion", 1)) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -234,6 +300,7 @@ export class MotionAudio {
   }
 
   playGlassShatter() {
+    if (this.playFile("glass", 0.9)) return;
     const ctx = this.ensure();
     const noise = this.getNoise();
     if (!ctx || !noise || !this.master) return;
@@ -277,6 +344,37 @@ export class MotionAudio {
     }
     this.stopMusic(0.35);
     this.currentTrack = track;
+    // A real music file for this track wins over the generated bed.
+    const musicUrl = userAssetUrl(`sound:music:${track}`) ?? musicFileFor(track);
+    if (musicUrl) {
+      const t0 = ctx.currentTime;
+      const bus0 = ctx.createGain();
+      bus0.gain.setValueAtTime(0.0001, t0);
+      bus0.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), t0 + Math.max(0.15, fade));
+      bus0.connect(this.master);
+      this.musicGain = bus0;
+      this.musicNodes = [bus0];
+      void this.loadFile(musicUrl).then((buffer) => {
+        if (!buffer || !this.ctx || !this.master) {
+          // File failed to decode: fall back to the generated track.
+          if (this.currentTrack === track) {
+            this.musicGain = null;
+            this.musicNodes = [];
+            this.currentTrack = null;
+            this.setMusic(track, volume, fade);
+          }
+          return;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.connect(bus0);
+        src.start();
+        this.activeFileSource = src;
+        this.musicNodes = [bus0, src];
+      });
+      return;
+    }
     const t = ctx.currentTime;
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0.0001, t);
@@ -484,6 +582,14 @@ export class MotionAudio {
 
   stopMusic(fade = 0.4) {
     this.currentTrack = null;
+    if (this.activeFileSource) {
+      try {
+        this.activeFileSource.stop();
+      } catch {
+        // already stopped
+      }
+      this.activeFileSource = null;
+    }
     if (this.musicTimer !== null) {
       window.clearInterval(this.musicTimer);
       this.musicTimer = null;

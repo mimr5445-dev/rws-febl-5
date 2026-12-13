@@ -16,12 +16,13 @@ import {
   type VehicleAssetId,
   type WeaponId,
 } from "./catalog";
-import { buildEnvironment, type BuiltEnvironment } from "./environments";
+import { buildEnvironment, installEnvironmentModel, type BuiltEnvironment } from "./environments";
 import { ArticulatedHumanoid } from "./humanoid";
 import type { CastMember, MotionEvent, MotionScenario } from "./schema";
 import { createTextureBundle, type TextureBundle } from "./textures";
 import { ArticulatedVehicle, DestructibleProp } from "./vehicles";
 import { VfxSystem } from "./vfx";
+import { physicsNow, renderNow } from "./config/overrides";
 
 export interface EngineSnapshot {
   time: number;
@@ -62,7 +63,7 @@ interface ActiveAction {
 export class MotionEngine {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 180);
+  private camera = new THREE.PerspectiveCamera(renderNow().fov, 16 / 9, 0.1, 180);
   private composer: EffectComposer;
   private tex: TextureBundle;
   private vfx: VfxSystem;
@@ -121,12 +122,12 @@ export class MotionEngine {
       powerPreference: "high-performance",
       preserveDrawingBuffer: true,
     });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setPixelRatio(Math.min(renderNow().pixelRatio, window.devicePixelRatio || 1));
+    this.renderer.shadowMap.enabled = renderNow().shadows;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMappingExposure = renderNow().exposure;
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
     this.renderer.domElement.style.display = "block";
@@ -137,8 +138,10 @@ export class MotionEngine {
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.6, 0.96);
-    this.composer.addPass(bloom);
+    if (renderNow().bloom) {
+      const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), renderNow().bloomStrength, 0.6, 0.96);
+      this.composer.addPass(bloom);
+    }
     this.composer.addPass(new OutputPass());
 
     const handleResize = () => {
@@ -172,6 +175,17 @@ export class MotionEngine {
 
   getCanvas(): HTMLCanvasElement {
     return this.renderer.domElement;
+  }
+
+  /**
+   * يُركّب أرضية أو مبانٍ حقيقية (GLB) في المشهد المفتوح الآن.
+   * تُستدعى من صفحة «تركيب الأرضية» ومن تبويب الأصول.
+   */
+  attachEnvironmentModel(scene: THREE.Object3D, opts: { fitGround?: boolean } = {}) {
+    if (!this.env) return null;
+    const model = installEnvironmentModel(this.env.group, scene, opts);
+    if (opts.fitGround) this.env.ground.visible = false;
+    return model;
   }
 
   loadScenario(scenario: MotionScenario, autoPlay = false) {
@@ -231,7 +245,7 @@ export class MotionEngine {
         this.tex.metal,
         this.tex.shadow,
       );
-      const y = member.y ?? (VEHICLES[asset].flying ? 5.2 : 0);
+      const y = member.y ?? (VEHICLES[asset].flying ? physicsNow().defaultAltitude : 0);
       veh.group.position.set(member.x, y, member.z);
       veh.group.rotation.y = yawRad;
       this.vehicles.set(member.id, veh);
@@ -276,7 +290,7 @@ export class MotionEngine {
       }
       const vh = this.vehicles.get(m.id);
       if (vh) {
-        const y = m.y ?? (vh.flying ? 5.2 : 0);
+        const y = m.y ?? (vh.flying ? physicsNow().defaultAltitude : 0);
         vh.group.position.set(m.x, y, m.z);
         vh.group.rotation.y = yaw;
       }
@@ -413,8 +427,8 @@ export class MotionEngine {
         return {
           castId: null,
           groundPoint: {
-            x: Number(THREE.MathUtils.clamp(pt.x, -14, 14).toFixed(2)),
-            z: Number(THREE.MathUtils.clamp(pt.z, -14, 14).toFixed(2)),
+            x: Number(THREE.MathUtils.clamp(pt.x, -physicsNow().groundLimit, physicsNow().groundLimit).toFixed(2)),
+            z: Number(THREE.MathUtils.clamp(pt.z, -physicsNow().groundLimit, physicsNow().groundLimit).toFixed(2)),
           },
         };
       }
@@ -643,14 +657,14 @@ export class MotionEngine {
             }
           } else if (weapon === "missile") {
             this.audio.playMissileLaunch(ev.dur ?? 1.25);
-            this.shake = Math.max(this.shake, 0.18);
+            this.shake = Math.max(this.shake, physicsNow().missileShake);
             this.vfx.spawnMissile(muzzle, target, ev.dur ?? 1.25, vh.flying ? 0.6 : 3.2, (pos) => {
               this.triggerExplosionAt(pos);
             });
           } else {
             // Tank cannon shell
             this.audio.playCannon();
-            this.shake = Math.max(this.shake, 0.28);
+            this.shake = Math.max(this.shake, physicsNow().cannonShake);
             this.vfx.spawnMissile(muzzle, target, ev.dur ?? 0.9, 1.4, (pos) => {
               this.triggerExplosionAt(pos);
             });
@@ -702,10 +716,10 @@ export class MotionEngine {
   private triggerExplosionAt(pos: THREE.Vector3) {
     this.audio.playExplosion();
     this.vfx.spawnExplosion(pos);
-    this.shake = Math.max(this.shake, 0.62);
+    this.shake = Math.max(this.shake, physicsNow().blastShake);
     // Destroy any fuel barrel / glass / crate near blast radius!
     for (const p of this.props.values()) {
-      if (p.intact && PROPS[p.assetId].destructible && p.group.position.distanceTo(pos) < 3.4) {
+      if (p.intact && PROPS[p.assetId].destructible && p.group.position.distanceTo(pos) < physicsNow().blastRadius) {
         p.setIntact(false);
         if (p.assetId === "glass_wall") {
           this.audio.playGlassShatter();
@@ -730,7 +744,9 @@ export class MotionEngine {
     for (const [id, mv] of [...this.moves.entries()]) {
       const u = THREE.MathUtils.clamp((this.time - mv.start) / Math.max(0.05, mv.dur), 0, 1);
       // Smooth ease-in-out
-      const e = u < 0.15 ? (u / 0.15) * (u / 0.15) * 0.15 : u > 0.85 ? 1 - ((1 - u) / 0.15) ** 2 * 0.15 : u;
+      const w = Math.max(0.02, Math.min(0.45, physicsNow().moveEaseWindow));
+      const raw = u < w ? (u / w) * (u / w) * w : u > 1 - w ? 1 - ((1 - u) / w) ** 2 * w : u;
+      const e = THREE.MathUtils.lerp(u, raw, THREE.MathUtils.clamp(physicsNow().moveEase, 0, 1));
       if (mv.kind === "character") {
         const ch = this.characters.get(id);
         if (ch) {
@@ -742,7 +758,7 @@ export class MotionEngine {
             let diff = targetYaw - ch.group.rotation.y;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            ch.group.rotation.y += diff * Math.min(1, dt * 8);
+            ch.group.rotation.y += diff * Math.min(1, dt * physicsNow().turnSmoothing);
           }
           if (u >= 1) {
             this.moves.delete(id);
@@ -760,7 +776,7 @@ export class MotionEngine {
             let diff = targetYaw - vh.group.rotation.y;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            vh.group.rotation.y += diff * Math.min(1, dt * 5);
+            vh.group.rotation.y += diff * Math.min(1, dt * physicsNow().vehicleTurnSmoothing);
           }
           if (emitVfx && !vh.flying && Math.random() < dt * 9) {
             this.vfx.spawnSmoke(
@@ -992,7 +1008,7 @@ export class MotionEngine {
     if (instant || this.cameraMode === "free_orbit") {
       this.camera.position.copy(desiredPos);
     } else {
-      this.camera.position.lerp(desiredPos, 1 - Math.exp(-4.5 * dt));
+      this.camera.position.lerp(desiredPos, 1 - Math.exp(-physicsNow().cameraSmoothing * dt));
     }
     this.camera.lookAt(desiredLook);
     if (roll !== 0) this.camera.rotation.z += roll;
@@ -1003,7 +1019,7 @@ export class MotionEngine {
   }
 
   private step(dt: number, wallTime: number) {
-    this.shake = Math.max(0, this.shake - dt * 1.15);
+    this.shake = Math.max(0, this.shake - dt * physicsNow().shakeDecay);
     this.env?.update(dt, wallTime);
 
     if (this.playing && this.scenario) {

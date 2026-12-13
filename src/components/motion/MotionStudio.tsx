@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import {
   ArrowDown, ArrowUp, BookOpen, Camera, Car, Check, Clapperboard, Code2, Copy, Crosshair, Download, Film, Flame,
-  FolderOpen, Hand, Layers, LayoutGrid, Loader2, MapPin, Minus, Music, Pause, Plane, Play, Plus, RotateCcw, Save,
+  Boxes, FolderOpen, Hand, Layers, LayoutGrid, Loader2, MapPin, Minus, Music, Pause, Plane, Play, Plus, RotateCcw, Save,
   Search, Shield, Sparkles, Trash2, Truck, Undo2, Video, Volume2, VolumeX, X,
 } from "lucide-react";
 import {
   ANIMATIONS, ANIM_CATEGORIES, buildMotionDirectorGuide, CAMERA_MODES, CHARACTERS, CHARACTER_GROUPS, EMOTIONS,
-  ENVIRONMENTS, LIBRARY_COUNTS, MOTION_VERSION, MUSIC_TRACKS, PROPS, TIMES_OF_DAY, VEHICLES, VFX_EFFECTS, WEATHERS,
+  ENVIRONMENTS, LIBRARY_COUNTS, MOTION_VERSION, MUSIC_TRACKS, PHYSICS, PROPS, TIMES_OF_DAY, VEHICLES, VFX_EFFECTS, WEATHERS,
   type AnimCategory, type AnimClipId, type CameraModeId, type CharacterAssetId, type CharacterGroup,
   type CharacterSpec, type EmotionId, type EnvironmentId, type MusicTrackId, type PropAssetId, type TimeOfDayId,
   type VehicleAssetId, type VehicleClass, type VfxEffectId, type WeatherId,
@@ -18,9 +18,12 @@ import { MotionEngine, type EngineSnapshot } from "@/motion/engine";
 import { presetsFor } from "@/motion/presets";
 import { validateMotionScenario, type CastMember, type MotionEvent, type MotionScenario } from "@/motion/schema";
 import { STUDIOS, type StudioId } from "@/motion/studios";
+import { hydrateUserAssets } from "@/motion/user-assets";
+import { AssetsPanel } from "./AssetsPanel";
+import { PhysicsPanel } from "./PhysicsPanel";
 import { createValueStore } from "@/lib/value-store";
 
-type DrawerTab = "none" | "library" | "scene" | "script" | "guide";
+type DrawerTab = "none" | "library" | "scene" | "script" | "guide" | "assets";
 type TouchTool = "move" | "fire" | "place" | "orbit";
 type LibCat = "characters" | "vehicles" | "envs" | "props" | "cameras" | "music" | "anims";
 type MoveSpeed = "walk" | "run" | "sneak" | "crawl";
@@ -194,6 +197,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
   const [toast, setToast] = useState("");
   const [saving, setSaving] = useState(false);
   const [copiedGuide, setCopiedGuide] = useState(false);
+  const [tuneTab, setTuneTab] = useState<"presets" | "physics">("presets");
   const [webglStore] = useState(() => createValueStore<string>(""));
   const webglError = useSyncExternalStore(webglStore.subscribe, webglStore.get, () => "");
 
@@ -224,6 +228,15 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
     // The engine is created once per mounted studio; later scenarios go through applyScenario.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    void hydrateUserAssets();
+  }, []);
+
+  /** بعد استبدال نموذج أو صوت من الهاتف: يُعاد بناء المشهد ليظهر الملف الجديد. */
+  const reloadScenario = useCallback(() => {
+    engineRef.current?.loadScenario(scenario, false);
+  }, [scenario]);
 
   const refreshSaved = useCallback(async () => {
     try {
@@ -366,7 +379,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
       x: Number((Math.cos(angle) * radius).toFixed(1)),
       z: Number((Math.sin(angle) * radius).toFixed(1)),
       facing: 0,
-      ...(kind === "vehicle" && VEHICLES[asset as VehicleAssetId].flying ? { y: 5.2 } : {}),
+      ...(kind === "vehicle" && VEHICLES[asset as VehicleAssetId].flying ? { y: PHYSICS.defaultAltitude } : {}),
       ...(kind === "character" ? { emotion: CHARACTERS[asset as CharacterAssetId].defaultEmotion } : {}),
     };
     applyScenario({ ...scenario, cast: [...scenario.cast, member] });
@@ -433,7 +446,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
     if (!selectedCast) return;
     const pos = engineRef.current?.getActorPosition(selectedCast.id);
     if (!pos) return;
-    const toY = Math.min(11, Math.max(1.2, pos.y + delta));
+    const toY = Math.min(PHYSICS.maxAltitude, Math.max(1.2, pos.y + delta));
     appendEvent({ t: snap.time, type: "vehicle_move", actor: selectedCast.id, toX: Number(pos.x.toFixed(1)), toZ: Number(pos.z.toFixed(1)), toY: Number(toY.toFixed(1)), dur: 1.6 });
     notify(`الارتفاع ${toY.toFixed(1)} م.`);
   };
@@ -811,6 +824,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
             ["library", Layers, "المكتبة"],
             ["scene", Film, "المشهد"],
             ["script", Code2, "السيناريو"],
+            ["assets", Boxes, "الأصول"],
             ["guide", BookOpen, "الدليل"],
           ] as const
         ).map(([id, Icon, label]) => (
@@ -825,7 +839,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
         <div className="ms-drawer-backdrop" onClick={() => setDrawer("none")}>
           <section className="ms-drawer" onClick={(e) => e.stopPropagation()}>
             <header className="ms-drawer-head">
-              <h2>{{ library: "المكتبة", scene: "المشهد", script: "السيناريو والمشاريع", guide: "دليل المخرج" }[drawer]}</h2>
+              <h2>{{ library: "المكتبة", scene: "المشهد", script: "السيناريو والمشاريع", guide: "دليل المخرج", assets: "الأصول — استبدال الشخصيات والأصوات" }[drawer]}</h2>
               <button className="ms-round-btn" onClick={() => setDrawer("none")} aria-label="إغلاق">
                 <X size={16} />
               </button>
@@ -1000,6 +1014,28 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
                   </div>
 
                   <div className="ms-box">
+                    <h3>الحركة والفيزياء والجودة</h3>
+                    <div className="ms-seg">
+                      <button className={tuneTab === "presets" ? "active" : ""} onClick={() => setTuneTab("presets")}>
+                        المشاهد الجاهزة والمؤثرات
+                      </button>
+                      <button className={tuneTab === "physics" ? "active" : ""} onClick={() => setTuneTab("physics")}>
+                        أرقام الفيزياء
+                      </button>
+                    </div>
+                    {tuneTab === "physics" ? (
+                      <PhysicsPanel
+                        onApplied={() => {
+                          // يُعاد بناء المشهد ليطبّق السلوك الجديد من بدايته.
+                          engineRef.current?.loadScenario(scenario, false);
+                        }}
+                      />
+                    ) : (
+                      <p className="ms-hint">المشاهد الجاهزة والمؤثرات في الأقسام أسفل هذه البطاقة.</p>
+                    )}
+                  </div>
+
+                  <div className="ms-box">
                     <h3>مشاهد جاهزة</h3>
                     <div className="ms-event-list tall">
                       {presets.map((p) => (
@@ -1135,6 +1171,8 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
                   </div>
                 </div>
               ) : null}
+
+              {drawer === "assets" ? <AssetsPanel onChanged={reloadScenario} /> : null}
 
               {drawer === "guide" ? (
                 <div className="ms-stack">
