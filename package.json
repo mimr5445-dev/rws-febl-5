@@ -10,7 +10,8 @@
     "build:engine": "node scripts/build-engine-bundle.mjs",
     "check:assets": "node scripts/check-assets-config.mjs",
     "test:asset-system": "node scripts/asset-system-smoke.mjs",
-    "test:character-system": "node scripts/character-animation-smoke.mjs"
+    "test:character-system": "node scripts/character-animation-smoke.mjs",
+    "test:scene-assets": "node scripts/scene-assets-smoke.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
