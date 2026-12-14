@@ -539,6 +539,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
           </div>
         </div>
         <div className="ms-header-actions">
+          <Link className="ms-pill ms-pill-accent" href="/motion/anime"><Sparkles size={14} /><span>مشهد النموذج</span></Link>
           <button className="ms-pill" onClick={() => void saveProject()} disabled={saving}>
             {saving ? <Loader2 size={14} className="ms-spin" /> : <Save size={14} />}
             <span>حفظ</span>
