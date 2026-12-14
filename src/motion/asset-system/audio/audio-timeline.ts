@@ -2,11 +2,12 @@ import { AssetError } from "../asset-errors";
 import { AudioManager, type AudioHandle } from "./audio-manager";
 import type { AudioTimelineClip, AudioTimelineResolver } from "./types";
 
-type ScheduledClip = { signature: string; handle: AudioHandle };
+type ScheduledClip = { signature: string; sceneRate: number; handle: AudioHandle };
 
 /** Scene-clock to AudioContext-clock adapter; sync it from the motion engine's timeline tick. */
 export class AudioTimeline {
   private clips = new Map<string, ScheduledClip>();
+  private resumeOffsets = new Map<string, number>();
   private completed = new Map<string, string>();
   private failed = new Map<string, string>();
   private pending = new Map<string, { signature: string; generation: number }>();
@@ -35,8 +36,14 @@ export class AudioTimeline {
       } else if (!clip || old.signature !== signature) {
         old.handle.stop(clip?.fadeOut ?? 0.05);
         this.clips.delete(id);
+        this.resumeOffsets.delete(id);
         this.completed.delete(id);
         this.failed.delete(id);
+      } else if (old.sceneRate !== sceneRate) {
+        this.resumeOffsets.set(id, old.handle.playback.currentTime);
+        old.handle.stop(0);
+        this.clips.delete(id);
+        this.completed.delete(id);
       }
     }
     for (const id of [...this.completed.keys(), ...this.failed.keys()]) {
@@ -56,7 +63,7 @@ export class AudioTimeline {
       const lateBy = Math.max(0, sceneTimeSec - clip.startTime);
       const rate = clip.playbackRate ?? 1;
       const remainingFadeIn = clip.fadeIn === undefined ? undefined : Math.max(0, clip.fadeIn - lateBy) / sceneRate;
-      const sourceOffset = (clip.startOffset ?? 0) + lateBy * rate;
+      const sourceOffset = this.resumeOffsets.get(clip.id) ?? ((clip.startOffset ?? 0) + lateBy * rate);
       const stopAt = context.currentTime + (clip.endTime - sceneTimeSec) / sceneRate;
       const characterSource = clip.characterId ? this.resolver.resolveCharacter?.(clip.characterId) : undefined;
       if (clip.characterId && !characterSource) {
@@ -83,7 +90,8 @@ export class AudioTimeline {
           ...(spatial ? { spatial } : {}),
         });
         if (generation !== this.generation || this.desired.get(clip.id) !== signature) { handle.stop(0); continue; }
-        this.clips.set(clip.id, { signature, handle });
+        this.clips.set(clip.id, { signature, sceneRate, handle });
+        this.resumeOffsets.delete(clip.id);
         this.failed.delete(clip.id);
         scheduled++;
       } catch (error) {

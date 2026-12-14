@@ -412,7 +412,10 @@ export function validateMotionScenario(
         const fadeOut = optionalNumber("fadeOut", 0, 0, duration);
         const playbackRate = optionalNumber("playbackRate", 1, 0.01, 4);
         const priority = optionalNumber("priority", 0, -100, 100);
-        if ([volume, startOffset, fadeIn, fadeOut, playbackRate, priority].some((value) => value !== undefined && !Number.isFinite(value))) return { ok: false, error: `audioTimeline #${i + 1}: قيمة تحكم صوتية خارج النطاق.` };
+        const maxDistance = optionalNumber("maxDistance", 30, 0.01, 10000);
+        const refDistance = optionalNumber("refDistance", 1, 0.01, 10000);
+        if ([volume, startOffset, fadeIn, fadeOut, playbackRate, priority, maxDistance, refDistance].some((value) => value !== undefined && !Number.isFinite(value))) return { ok: false, error: `audioTimeline #${i + 1}: قيمة تحكم صوتية خارج النطاق.` };
+        if (row.loop !== undefined && typeof row.loop !== "boolean") return { ok: false, error: `audioTimeline #${i + 1}: loop يجب أن تكون قيمة منطقية.` };
         const characterId = row.characterId === undefined ? undefined : String(row.characterId);
         if (characterId && !castIds.has(characterId)) return { ok: false, error: `audioTimeline #${i + 1}: الشخصية المرتبطة غير موجودة في cast.` };
         let position: [number, number, number] | undefined;
@@ -421,8 +424,9 @@ export function validateMotionScenario(
           position = row.position.map(Number) as [number, number, number];
         }
         if (characterId && position) return { ok: false, error: `audioTimeline #${i + 1}: اختر characterId أو position للصوت المكاني، لا كليهما.` };
+        if (bus === "music" && (characterId || position)) return { ok: false, error: `audioTimeline #${i + 1}: لا يدعم مسار الموسيقى الصوت المكاني.` };
         audioIds.add(id);
-        audioTimeline.push({ id, assetId, bus, startTime, endTime, ...(volume !== undefined ? { volume } : {}), ...(startOffset !== undefined ? { startOffset } : {}), ...(typeof row.loop === "boolean" ? { loop: row.loop } : {}), ...(fadeIn !== undefined ? { fadeIn } : {}), ...(fadeOut !== undefined ? { fadeOut } : {}), ...(playbackRate !== undefined ? { playbackRate } : {}), ...(priority !== undefined ? { priority } : {}), ...(characterId ? { characterId } : {}), ...(position ? { position } : {}) });
+        audioTimeline.push({ id, assetId, bus, startTime, endTime, ...(volume !== undefined ? { volume } : {}), ...(startOffset !== undefined ? { startOffset } : {}), ...(row.loop !== undefined ? { loop: row.loop } : {}), ...(fadeIn !== undefined ? { fadeIn } : {}), ...(fadeOut !== undefined ? { fadeOut } : {}), ...(playbackRate !== undefined ? { playbackRate } : {}), ...(priority !== undefined ? { priority } : {}), ...(characterId ? { characterId } : {}), ...(position ? { position } : {}), ...(maxDistance !== undefined ? { maxDistance } : {}), ...(refDistance !== undefined ? { refDistance } : {}) });
       }
     }
 

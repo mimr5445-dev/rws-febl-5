@@ -4,6 +4,9 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { MotionAudio } from "./audio";
+import { AssetLoader } from "./asset-system/asset-loader";
+import { AudioTimeline } from "./asset-system/audio/audio-timeline";
+import { createAudioManagers } from "./asset-system/audio/audio-manager";
 import {
   ENVIRONMENTS,
   PROPS,
@@ -68,6 +71,9 @@ export class MotionEngine {
   private tex: TextureBundle;
   private vfx: VfxSystem;
   readonly audio = new MotionAudio();
+  private readonly assetLoader = new AssetLoader();
+  private sceneAudio: ReturnType<typeof createAudioManagers> | null = null;
+  private audioTimeline: AudioTimeline | null = null;
   private env: BuiltEnvironment | null = null;
   private envKey = "";
   private characters = new Map<string, ArticulatedHumanoid>();
@@ -187,7 +193,32 @@ export class MotionEngine {
     return model;
   }
 
+  private ensureSceneAudio() {
+    if (!this.sceneAudio) {
+      this.sceneAudio = createAudioManagers(this.assetLoader, {
+        recordAudio: true,
+        resolveCharacter: (id) => this.characters.get(id)?.group ?? this.vehicles.get(id)?.group,
+      });
+      this.audioTimeline = new AudioTimeline(this.sceneAudio.audioManager, {
+        resolveCharacter: (id) => this.characters.get(id)?.group ?? this.vehicles.get(id)?.group,
+      });
+    }
+    return this.sceneAudio;
+  }
+
+  private syncAudioTimeline() {
+    const clips = this.scenario?.audioTimeline;
+    if (!this.audioTimeline || !clips?.length || !this.playing) return;
+    void this.audioTimeline.sync(clips, this.time, this.speed).then(({ failures }) => {
+      for (const failure of failures) console.warn(`[audio timeline] ${failure.id}: ${failure.error}`);
+    }).catch((error: unknown) => {
+      console.warn("[audio timeline] synchronization failed", error);
+    });
+  }
+
   loadScenario(scenario: MotionScenario, autoPlay = false) {
+    this.audioTimeline?.stopAll(0);
+    this.audio.setEnabled(!scenario.audioTimeline?.length);
     this.scenario = scenario;
     this.duration = scenario.duration;
     this.playing = false;
@@ -305,21 +336,31 @@ export class MotionEngine {
     if (this.time >= this.duration - 0.05) {
       this.resetTimelineState();
     }
-    this.audio.ensure();
-    if (this.time < 0.25) {
-      this.audio.setMusic(
-        this.scenario.music.track,
-        this.scenario.music.volume,
-        this.scenario.music.fadeIn,
-      );
+    const hasRealTimeline = Boolean(this.scenario.audioTimeline?.length);
+    if (hasRealTimeline) {
+      const { audioManager } = this.ensureSceneAudio();
+      this.playing = true;
+      void audioManager.unlock().then(() => this.syncAudioTimeline()).catch((error: unknown) => {
+        console.warn("[audio timeline] audio unlock failed", error);
+      });
+    } else {
+      this.audio.ensure();
+      if (this.time < 0.25) {
+        this.audio.setMusic(
+          this.scenario.music.track,
+          this.scenario.music.volume,
+          this.scenario.music.fadeIn,
+        );
+      }
+      this.playing = true;
     }
-    this.playing = true;
     this.emit();
   }
 
   pause() {
     this.playing = false;
     this.audio.stopMusic(0.3);
+    this.audioTimeline?.stopAll(0.05);
     this.emit();
   }
 
@@ -339,6 +380,7 @@ export class MotionEngine {
     const wasPlaying = this.playing;
     this.playing = false;
     this.audio.stopMusic(0.15);
+    this.audioTimeline?.stopAll(0);
     this.resetTimelineState();
     const clamped = THREE.MathUtils.clamp(targetTime, 0, this.duration);
     const dt = 1 / 30;
@@ -463,11 +505,18 @@ export class MotionEngine {
       ) ?? "";
     if (!mime) throw new Error("لا يوجد مرمّز فيديو مدعوم على هذا الجهاز.");
 
+    let timelineAudioStream: MediaStream | null = null;
+    if (this.scenario.audioTimeline?.length) {
+      const { audioManager } = this.ensureSceneAudio();
+      await audioManager.unlock();
+      timelineAudioStream = audioManager.getRecordStream();
+    }
     const canvasStream = this.renderer.domElement.captureStream(30);
-    const audioStream = this.audio.getRecordStream();
+    const legacyAudioStream = this.audio.getRecordStream();
     const combined = new MediaStream([
       ...canvasStream.getVideoTracks(),
-      ...(audioStream ? audioStream.getAudioTracks() : []),
+      ...(legacyAudioStream ? legacyAudioStream.getAudioTracks() : []),
+      ...(timelineAudioStream ? timelineAudioStream.getAudioTracks() : []),
     ]);
 
     this.recordChunks = [];
@@ -1030,10 +1079,12 @@ export class MotionEngine {
         this.executeEvent(this.scenario.events[this.nextEventIdx], true);
         this.nextEventIdx++;
       }
+      this.syncAudioTimeline();
       if (this.time >= this.duration) {
         this.time = this.duration;
         this.playing = false;
         this.audio.stopMusic(0.6);
+        this.audioTimeline?.stopAll(0.15);
         if (this.recordingVideo && this.recorder && this.recorder.state === "recording") {
           this.recorder.stop();
         }
@@ -1068,6 +1119,9 @@ export class MotionEngine {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
+    this.audioTimeline?.dispose();
+    if (this.sceneAudio) void this.sceneAudio.audioManager.dispose();
+    this.assetLoader.clear();
     this.audio.dispose();
     this.clearStage();
     this.env?.dispose();
