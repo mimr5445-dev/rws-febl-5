@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { AssetError } from "../asset-errors";
 import type { AssetLoader } from "../asset-loader";
+import { CharacterLoader } from "../characters/character-loader";
+import { CharacterManager } from "../characters/character-manager";
+import { AnimationLoader } from "../animations/animation-loader";
 import type { AssetRecord } from "../asset-types";
 import { ENVIRONMENT_ASSET_IDS, PROP_ASSET_IDS, VEHICLE_ASSET_IDS, type EnvironmentComposition, type EnvironmentModelId, type PropModelId, type SceneModelInstance, type VehicleModelId } from "./types";
 import { SceneModelPool } from "./model-pool";
@@ -273,10 +276,15 @@ export function createSceneAssetManagers(assets: AssetLoader) {
   const vehicles = new VehicleLoader(pool);
   const environments = new EnvironmentLoader(pool);
   const props = new PropLoader(pool);
+  const characterLoader = new CharacterLoader(assets);
+  const characterManager = new CharacterManager(characterLoader);
+  const animationLoader = new AnimationLoader(assets);
   return {
     pool, vehicleLoader: vehicles, vehicleManager: new VehicleManager(vehicles),
     environmentLoader: environments, environmentManager: new EnvironmentManager(environments),
     propLoader: props, propManager: new PropManager(props), materialManager: new MaterialManager(pool),
     collisionManager: new CollisionManager(),
+    // Stage-3 loaders/managers share this same central AssetLoader; AnimationManager is instantiated per character instance.
+    characterLoader, characterManager, animationLoader,
   };
 }

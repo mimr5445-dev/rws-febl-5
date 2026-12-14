@@ -8,7 +8,7 @@
 
 ### المرحلة الرابعة: إدارة الآليات والبيئات والأجسام (opt-in)
 
-- الواجهات: `VehicleLoader/VehicleManager/VehicleInstance`، `EnvironmentLoader/EnvironmentManager/EnvironmentInstance`، `PropLoader/PropManager/PropInstance`، `MaterialManager` و`CollisionManager` في `src/motion/asset-system/scene-assets/`. تُنشأ معًا عبر `createSceneAssetManagers(assetLoader)` كي تتشارك تحميلًا مركزيًا ومرجعًا مشتركًا.
+- الواجهات: `VehicleLoader/VehicleManager/VehicleInstance`، `EnvironmentLoader/EnvironmentManager/EnvironmentInstance`، `PropLoader/PropManager/PropInstance`، `MaterialManager` و`CollisionManager` في `src/motion/asset-system/scene-assets/`. تُنشأ معًا عبر `createSceneAssetManagers(assetLoader)` كي تتشارك تحميلًا مركزيًا ومرجعًا مشتركًا. يعيد المصنع أيضًا `CharacterLoader/CharacterManager/AnimationLoader` من المرحلة الثالثة عبر AssetLoader نفسه؛ يُنشأ `AnimationManager` لكل شخصية بعد تحميلها.
 - المعرفات محفوظة كما هي في `scene-assets/types.ts`: 12 آلية، 12 بيئة، و14 جسمًا. عدم وجود سجل أصل للمعرف يعيد `missing`/`ASSET_NOT_FOUND` ولا ينشئ نموذجًا بديلًا.
 - أضف سجلًا إلى `public/assets/manifest.json` بالنوع `vehicle` أو `environment` أو `prop`، ومصدر وترخيص مؤكدين. `parts` تسجل أسماء العقد الحقيقية فقط (مثل `wheels`, `tracks`, `rotors`, `steering`, `doors`, `turret`, `barrels`, `interactive`, `pivots`). غياب العقدة المشار إليها أو خريطة خامة مطلوبة يفشل التحقق.
 - `controls` يحدد محوري اتجاه الحركة والدوران (`forward_axis`, `turn_axis`) ومحاور الأجزاء الفعلية (ويمكنه تحديد `wheel_radius` و`door_open_radians`). `VehicleInstance.update(dt, command, timelineTimeSec)` يحرك root ويدير العقد المسجلة فقط؛ من دون وصف محور/عقدة لا يخترع النظام مكوّنًا أو يحرك أجزاء متخيلة.

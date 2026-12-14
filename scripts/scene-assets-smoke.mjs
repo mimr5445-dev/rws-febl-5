@@ -12,7 +12,7 @@ try {
   const bundle = join(temp, "scene-assets.cjs");
   buildSync({ entryPoints: [resolve("src/motion/asset-system/index.ts")], bundle: true, platform: "node", format: "cjs", outfile: bundle, external: ["three", "three/addons/loaders/GLTFLoader.js"] });
   const THREE = require("three");
-  const { AssetError, SceneModelPool, VehicleLoader, VehicleManager, EnvironmentLoader, EnvironmentManager, PropLoader, PropManager, CollisionManager, MaterialManager } = require(bundle);
+  const { AssetError, SceneModelPool, VehicleLoader, VehicleManager, EnvironmentLoader, EnvironmentManager, PropLoader, PropManager, CollisionManager, MaterialManager, createSceneAssetManagers } = require(bundle);
   const makeModel = (id, type, overrides = {}) => {
     const scene = new THREE.Group(); scene.name = id;
     const texture = new THREE.Texture(); texture.name = "albedo"; texture.image = { data: new Uint8Array([1, 2, 3]) };
@@ -39,6 +39,8 @@ try {
     async load(id) { loadCounts.set(id, (loadCounts.get(id) ?? 0) + 1); const loaded = records.get(id); if (!loaded) throw new AssetError({ code: "ASSET_NOT_FOUND", reason: "missing test fixture", asset: { id } }); return loaded; },
     release(id) { releaseCounts.set(id, (releaseCounts.get(id) ?? 0) + 1); },
   };
+  const integrated = createSceneAssetManagers(assets);
+  assert.ok(integrated.characterLoader && integrated.characterManager && integrated.animationLoader, "stage 3 character/animation managers are exposed against the shared AssetLoader");
   const pool = new SceneModelPool(assets);
   const vehicleManager = new VehicleManager(new VehicleLoader(pool));
   const environmentManager = new EnvironmentManager(new EnvironmentLoader(pool));
