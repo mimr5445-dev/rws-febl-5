@@ -1,5 +1,6 @@
 import { ASSET_TYPES, type AssetManifest, type AssetRecord, type AssetType, type AssetValidationOptions } from "./asset-types";
 import { AssetError } from "./asset-errors";
+import { EMOTIONS } from "../config/emotions";
 
 const ID_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 const HASH_PATTERN = /^[a-f0-9]{64}$/i;
@@ -40,6 +41,19 @@ export function validateManifest(input: unknown): AssetManifest {
     if (typeof row.name_ar !== "string" || !row.name_ar.trim()) schemaError("name_ar is required", candidate);
     if (row.bytes !== undefined && (!Number.isSafeInteger(row.bytes) || (row.bytes as number) <= 0)) schemaError("bytes must be a positive safe integer", candidate);
     if (row.sha256 !== undefined && (typeof row.sha256 !== "string" || !HASH_PATTERN.test(row.sha256))) schemaError("sha256 must be 64 hexadecimal characters", candidate);
+    if (row.source !== undefined && (typeof row.source !== "string" || !row.source.trim())) schemaError("source must be a non-empty string", candidate);
+    if (row.license !== undefined && (typeof row.license !== "string" || !row.license.trim())) schemaError("license must be a non-empty string", candidate);
+    if (row.scale !== undefined && (typeof row.scale !== "number" || !Number.isFinite(row.scale) || row.scale <= 0)) schemaError("scale must be a positive finite number", candidate);
+    if (row.yaw_degrees !== undefined && (typeof row.yaw_degrees !== "number" || !Number.isFinite(row.yaw_degrees))) schemaError("yaw_degrees must be finite", candidate);
+    if (row.origin_offset !== undefined && (!Array.isArray(row.origin_offset) || row.origin_offset.length !== 3 || !row.origin_offset.every((n) => typeof n === "number" && Number.isFinite(n)))) schemaError("origin_offset must be a finite [x, y, z] tuple", candidate);
+    if (row.clip_name !== undefined && (typeof row.clip_name !== "string" || !row.clip_name.trim())) schemaError("clip_name must be a non-empty string", candidate);
+    if (row.required_pivots !== undefined && (!Array.isArray(row.required_pivots) || !row.required_pivots.every((pivot) => typeof pivot === "string" && pivot.trim()))) schemaError("required_pivots must be a string array", candidate);
+    if (row.emotion_map !== undefined) {
+      if (!row.emotion_map || typeof row.emotion_map !== "object" || Array.isArray(row.emotion_map)) schemaError("emotion_map must be an object", candidate);
+      for (const [emotion, shape] of Object.entries(row.emotion_map)) {
+        if (!Object.hasOwn(EMOTIONS, emotion) || typeof shape !== "string" || !shape.trim()) schemaError(`invalid emotion_map entry: ${emotion}`, candidate);
+      }
+    }
     return {
       id: row.id,
       type: row.type as AssetType,
@@ -47,6 +61,14 @@ export function validateManifest(input: unknown): AssetManifest {
       name_ar: row.name_ar,
       ...(row.bytes !== undefined ? { bytes: row.bytes as number } : {}),
       ...(row.sha256 !== undefined ? { sha256: (row.sha256 as string).toLowerCase() } : {}),
+      ...(row.source !== undefined ? { source: row.source as string } : {}),
+      ...(row.license !== undefined ? { license: row.license as string } : {}),
+      ...(row.scale !== undefined ? { scale: row.scale as number } : {}),
+      ...(row.yaw_degrees !== undefined ? { yaw_degrees: row.yaw_degrees as number } : {}),
+      ...(row.origin_offset !== undefined ? { origin_offset: row.origin_offset as [number, number, number] } : {}),
+      ...(row.clip_name !== undefined ? { clip_name: row.clip_name as string } : {}),
+      ...(row.required_pivots !== undefined ? { required_pivots: row.required_pivots as string[] } : {}),
+      ...(row.emotion_map !== undefined ? { emotion_map: row.emotion_map as AssetRecord["emotion_map"] } : {}),
     };
   });
   return { schema_version: 1, assets };
