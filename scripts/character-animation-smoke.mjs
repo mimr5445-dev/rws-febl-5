@@ -69,10 +69,14 @@ try {
   const unrigged = inspectRig(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
   assert.equal(unrigged.profile, null); assert.equal(unrigged.skinnedMeshCount, 0);
 
-  // Real user-supplied GLTF technical inspection only; it has no source/license metadata and is not registered or mapped to a roster identity.
+  // Real user-created GLTF technical inspection; manifest-backed as a generic asset, not mapped to a roster identity.
   globalThis.ProgressEvent ??= class extends Event { constructor(type, init = {}) { super(type); Object.assign(this, init); } };
-  const userSampleText = readFileSync(resolve("public/models/new-project.gltf"), "utf8");
-  const userSample = await new GLTFLoader().parseAsync(userSampleText, "/models/");
+  const manifestAsset = JSON.parse(readFileSync(resolve("public/assets/manifest.json"), "utf8")).assets.find((asset) => asset.id === "user_created_prisma_character");
+  assert.ok(manifestAsset, "confirmed user-created character asset is registered in the manifest");
+  assert.equal(manifestAsset.source.includes("المستخدم"), true);
+  assert.equal(manifestAsset.license.includes("أذن المستخدم"), true);
+  const userSampleText = readFileSync(resolve("public/assets/characters/user-created-prisma.gltf"), "utf8");
+  const userSample = await new GLTFLoader().parseAsync(userSampleText, "/assets/characters/");
   const userSampleRig = inspectRig(userSample.scene);
   assert.equal(userSampleRig.skinnedMeshCount, 1);
   assert.equal(userSampleRig.profile?.boneNames.length, 31);
@@ -122,7 +126,7 @@ try {
   assert.throws(() => manager.unload("rashid"), (e) => e.code === "ASSET_LOAD_FAILED");
   a.release(); b.release(); manager.unload("rashid"); assert.equal(releases, 1);
 
-  console.log("PASS character-animation: 28/32 inventory statuses, no-fallback missing errors, rig names/hierarchy/pivots, no-skin rejection, playback controls/range/crossfade/loop, incompatible rig rejection, unsupported expressions, multi-instance refs/releases. Parsed user GLTF: 1 skinned mesh, 31 bones, 1 x 19.87s clip; technically played in test only, not manifest-registered because license/source are absent. Extra generated clips are test-only fixtures.");
+  console.log("PASS character-animation: 28/32 inventory statuses, no-fallback missing errors, rig names/hierarchy/pivots, no-skin rejection, playback controls/range/crossfade/loop, incompatible rig rejection, unsupported expressions, multi-instance refs/releases. Parsed registered user-created GLTF: 1 skinned mesh, 31 bones, 1 x 19.87s clip; technically played in test only, not mapped to a roster identity. Extra generated clips are test-only fixtures.");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
