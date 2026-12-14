@@ -30,5 +30,12 @@ export type {
   SceneAssetKind, SceneBounds, SceneModelInstance, SpawnPoint, VehicleModelId,
 } from "./scene-assets/types";
 export type { PropPlacement, SceneAssetStatus, VehicleMotionCommand } from "./scene-assets/managers";
+export { AudioLoader } from "./audio/audio-loader";
+export { AudioMixer } from "./audio/audio-mixer";
+export { AudioPlayback } from "./audio/audio-playback";
+export { AudioManager, MusicManager, SFXManager, VoiceManager, AmbienceManager, createAudioManagers } from "./audio/audio-manager";
+export type { AudioHandle, SfxAssetId } from "./audio/audio-manager";
+export { AudioTimeline } from "./audio/audio-timeline";
+export type { AudioAssetKind, AudioAssetLease, AudioAssetSource, AudioBusId, AudioPlayOptions, AudioSpatialOptions, AudioTimelineClip, AudioTimelineResolver } from "./audio/types";
 export type { CharacterAssetStatus, CharacterDefinition, CharacterInstance, CharacterPivot, SkeletonProfile } from "./characters/types";
 export type { AnimationAssetStatus, AnimationDefinition, LoadedAnimation, PlayAnimationOptions } from "./animations/types";

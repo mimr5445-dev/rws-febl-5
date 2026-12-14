@@ -111,6 +111,16 @@ if (!existsSync(manifestFile)) {
       const missing = ids.filter((id) => !registered.has(id));
       notes.push(`scene assets ${section}: ${ids.length - missing.length}/${ids.length} مسجل؛ مفقود: ${missing.length ? missing.join(", ") : "لا شيء"}`);
     }
+    const audioCatalog = {
+      music: ["epic_tension", "war_drums", "heroic_brass", "heartbeat", "mystery_drone", "emotional_piano", "sad_strings", "oud_melody", "tech_pulse", "desert_wind", "city_rain", "market_ambience", "night_crickets"],
+      sfx: ["footstep", "footstep_run", "punch", "kick", "gunshot", "gunshot_heavy", "cannon", "missile", "explosion", "glass", "recoil", "flare"],
+    };
+    for (const [type, ids] of Object.entries(audioCatalog)) {
+      const registered = new Set((manifest.assets ?? []).filter((asset) => asset.type === type).map((asset) => asset.id));
+      const missing = ids.filter((id) => !registered.has(id));
+      notes.push(`audio ${type}: ${ids.length - missing.length}/${ids.length} ملفًا مسجلًا؛ مفقود: ${missing.length ? missing.join(", ") : "لا شيء"}`);
+    }
+    notes.push(`audio voice: ${(manifest.assets ?? []).filter((asset) => asset.type === "voice").length} مسجل؛ ambience: ${(manifest.assets ?? []).filter((asset) => asset.type === "ambience").length} مسجل؛ silence مسار تحكم لا يحتاج ملفًا.`);
   } catch (error) { failures.push(`manifest غير صالح: ${error instanceof Error ? error.message : String(error)}`); }
 }
 

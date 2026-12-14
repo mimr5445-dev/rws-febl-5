@@ -20,6 +20,19 @@
 
 **جرد المرحلة الرابعة:** لا يوجد حاليًا أي أصل `vehicle` أو `environment` أو `prop` صالح ومسجل في manifest. لذا لا توجد آلية أو بيئة أو جسم إنتاجي اختُبر فعليًا، ولا يتغير المشهد القديم. أصل المستخدم المسجل شخصية فقط. اختبر الأصول الجديدة على متصفح وهاتف حقيقيين قبل ربطها بالمحرك.
 
+### المرحلة الخامسة: الصوت الحقيقي من Asset System
+
+- الواجهات في `src/motion/asset-system/audio/`: `AudioLoader` يكتسب ملفًا مفكوكًا من `AssetLoader` المركزي مع مرجع تحرير؛ `AudioManager` ينشئ السياق عند الحاجة ويطبق حدًّا للأصوات ذات الأولوية؛ `AudioMixer` يمزج `music/sfx/voice/ambience` إلى master؛ والمدراء المتخصصة لا تختار ملفات بديلة.
+- `createAudioManagers(assetLoader)` هو مدخل الاستخدام؛ يستعمل AudioLoader مركزيًا، ويفضح `MusicManager`, `SFXManager`, `VoiceManager`, `AmbienceManager`. `AudioManager.unlock()` يجب استدعاؤه من gesture للمستخدم عند منع المتصفح تشغيل الصوت.
+- اربط الملف الفعلي بسجل `manifest.json` من النوع `music`, `sfx`, `voice`, أو `ambience`، بمسار مثل `audio/music/epic_tension.mp3`، ومع `source/license` حقيقيين. المعرف وحده لا ينشئ صوتًا. AssetLoader يفك الترميز عبر WebAudio؛ أي فشل يعاد كخطأ ولا يطلق بديلًا مولدًا. الصيغ المقبولة في schema: WAV/MP3/OGG/M4A/AAC/FLAC؛ الدعم الفعلي يعتمد على نجاح المتصفح في فك الملف، ولم تُختبر كل صيغة على أجهزة مختلفة. لا يُهيأ KTX2 هنا لأنه غير متعلق بالصوت.
+- معرفات الموسيقى الـ14 محفوظة، ومعرفات المؤثرات الـ12 محفوظة. `silence` أمر توقف ولا يحتاج ملفًا. الحوار والأجواء يقبلان معرفات manifest ديناميكية من نوع `voice` و`ambience`.
+- التلاعب: التشغيل/الإيقاف/التوقف المؤقت/الاستكمال/seek، معدل التشغيل (0.01–4)، البان، loop، fades، crossfade للموسيقى، الأولوية، وتحرير ذاكرة AudioBuffer بعد آخر مستهلك. المكان يمر عبر PannerNode؛ الموسيقى غير مكانية افتراضيًا. `VoiceManager` يقبل `characterId` مع resolver، و`AudioManager.updateSpatialSources()` يحدّث عقد Three.js المتحركة.
+- مزامنة المشهد: `AudioTimeline.sync(clips, sceneTimeSeconds)` يربط قائمة clips قابلة للتحرير بساعة المشهد، ويعالج بداية/نهاية/offset/مدة/volume/loop/fades/speed/character/position. استدعِه من tick الخط الزمني؛ `seek`, `pause`, `resume`, `stopAll` لإدارة النقل. سجل `rakan.motion` v4 القديم لم يتغير؛ لا تخلط تعريف clips الاختياري مع أحداثه إلا بعد فحص الملف والموافقة على ترحيل مستقل.
+- مثال استدعاء: `await managers.sfxManager.play("explosion", { volume: 0.8, priority: 5, spatial: { position: [2, 0, -3], maxDistance: 25 } })`. يجب وجود أصل `explosion` من النوع sfx في manifest كي ينجح؛ غير المسجل يبقى خطأ، لا صمت مولد ولا بديل.
+- شغّل `npm run test:audio-system` للاختبارات الوحدوية بأصول وسياق WebAudio وهميين، و`npm run check:assets` لجرد المعرفات المتاحة/المفقودة. الاختبار الوهمي لا يثبت فك أو جودة ملف صوتي حقيقي.
+
+**جرد المرحلة الخامسة:** لا يوجد ملف موسيقى أو SFX أو voice أو ambience مسجل في manifest. لذلك لم يُختبر ملف صوت حقيقي ولا توافق الهاتف. ملفات `src/motion/audio.ts` الإجرائية القديمة باقية للتوافق مع المشاهد المحفوظة، ولم تُحذف قبل اختبار بديل حقيقي. فشل الملف الذي عُيّن صراحة لمسار موسيقى قديم لم يعد يعيد تشغيل المولد، أما المشاهد القديمة التي لا تعيّن ملفًا فما زالت على مسار التوليد القديم إلى حين ترحيل آمن واختبار ملفات فعلية. منظومة Asset System الجديدة لا تولّد أو تستبدل صوتًا مطلقًا.
+
 ### أصل وارد من المستخدم
 
 - `public/assets/characters/user-created-prisma.gltf` — من `اصول اوليه.zip`، حجمه 1,875,958 بايت. أكد المستخدم أنه من إنشائه وأذن بإضافته للتطبيق بتاريخ 2026-12-14.

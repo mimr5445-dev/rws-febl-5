@@ -68,7 +68,6 @@ export class MotionEngine {
   private tex: TextureBundle;
   private vfx: VfxSystem;
   readonly audio = new MotionAudio();
-
   private env: BuiltEnvironment | null = null;
   private envKey = "";
   private characters = new Map<string, ArticulatedHumanoid>();
