@@ -100,6 +100,17 @@ if (!existsSync(manifestFile)) {
       }
     }
     notes.push(`manifest: ${Array.isArray(manifest.assets) ? manifest.assets.length : 0} أصل مسجل`);
+    const sceneRosters = {
+      vehicles: ["tank", "apc", "launcher", "artillery", "helicopter", "fighter_jet", "drone", "jeep", "truck", "ambulance", "sedan", "motorcycle"],
+      environments: ["aleppo_street", "desert_front", "city_plaza", "harbor_docks", "studio_stage", "war_map", "mountain_pass", "green_village", "palace_hall", "airbase", "forest_dawn", "tech_lab"],
+      props: ["glass_wall", "fuel_barrel", "wooden_crate", "sandbags", "barrier", "street_lamp", "palm_tree", "tent", "campfire", "flag", "podium", "screen", "market_stall", "watchtower"],
+    };
+    for (const [section, ids] of Object.entries(sceneRosters)) {
+      const type = section === "vehicles" ? "vehicle" : section === "environments" ? "environment" : "prop";
+      const registered = new Set((manifest.assets ?? []).filter((asset) => asset.type === type).map((asset) => asset.id));
+      const missing = ids.filter((id) => !registered.has(id));
+      notes.push(`scene assets ${section}: ${ids.length - missing.length}/${ids.length} مسجل؛ مفقود: ${missing.length ? missing.join(", ") : "لا شيء"}`);
+    }
   } catch (error) { failures.push(`manifest غير صالح: ${error instanceof Error ? error.message : String(error)}`); }
 }
 

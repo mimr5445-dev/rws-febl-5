@@ -23,6 +23,29 @@ export interface AssetRecord {
   clip_name?: string;
   required_pivots?: string[];
   emotion_map?: Partial<Record<EmotionId, string>>;
+  /** Exact model node names used by vehicle controls and interaction adapters. */
+  parts?: {
+    wheels?: string[]; tracks?: string[]; rotors?: string[]; steering?: string[]; doors?: string[];
+    pivots?: string[]; turret?: string[]; barrels?: string[]; interactive?: string[];
+  };
+  /** Optional expected material texture slots, e.g. ["map", "normalMap"]. */
+  required_textures?: string[];
+  /** Reusable environment composition metadata; referenced assets must exist and have allowed types. */
+  controls?: {
+    forward_axis?: [number, number, number]; turn_axis?: [number, number, number];
+    wheel_axis?: [number, number, number]; track_axis?: [number, number, number]; rotor_axis?: [number, number, number];
+    steering_axis?: [number, number, number]; door_axis?: [number, number, number];
+    wheel_radius?: number; door_open_radians?: number;
+  };
+  composition?: {
+    ground_asset_id?: string; building_asset_ids?: string[]; prop_asset_ids?: string[];
+    placements?: { asset_id: string; position: [number, number, number]; rotation?: [number, number, number]; scale?: number | [number, number, number] }[];
+    character_spawn_points?: { name: string; position: [number, number, number]; yaw_degrees?: number }[];
+    vehicle_spawn_points?: { name: string; position: [number, number, number]; yaw_degrees?: number }[];
+    bounds?: { min: [number, number, number]; max: [number, number, number] };
+    collision_asset_ids?: string[];
+    lighting?: { key_color?: string; ambient_color?: string; key_intensity?: number };
+  };
 }
 
 export interface AssetManifest {

@@ -20,5 +20,15 @@ export { checkSkeletonCompatibility, inspectRig, requireSkinnedRig } from "./cha
 export { ANIMATION_REGISTRY, getAnimationDefinition } from "./animations/registry";
 export { AnimationLoader, animationRequirement } from "./animations/animation-loader";
 export { AnimationManager, assertAnimationCompatible } from "./animations/animation-manager";
+export { SceneModelPool } from "./scene-assets/model-pool";
+export {
+  VehicleLoader, VehicleManager, VehicleInstance, EnvironmentLoader, EnvironmentManager, EnvironmentInstance,
+  PropLoader, PropManager, PropInstance, MaterialManager, CollisionManager, createSceneAssetManagers,
+} from "./scene-assets/managers";
+export type {
+  EnvironmentComposition, EnvironmentModelId, MaterialAudit, ModelParts, PropModelId,
+  SceneAssetKind, SceneBounds, SceneModelInstance, SpawnPoint, VehicleModelId,
+} from "./scene-assets/types";
+export type { PropPlacement, SceneAssetStatus, VehicleMotionCommand } from "./scene-assets/managers";
 export type { CharacterAssetStatus, CharacterDefinition, CharacterInstance, CharacterPivot, SkeletonProfile } from "./characters/types";
 export type { AnimationAssetStatus, AnimationDefinition, LoadedAnimation, PlayAnimationOptions } from "./animations/types";

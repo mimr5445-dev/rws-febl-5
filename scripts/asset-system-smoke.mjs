@@ -22,6 +22,9 @@ try {
   expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, path: "../escape.json" }] }), "ASSET_UNSAFE_PATH");
   expectCode(() => validateManifest({ schema_version: 7, assets: [] }), "ASSET_SCHEMA_INVALID");
   expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, path: "scenes/test.glb" }] }), "ASSET_FORMAT_INVALID");
+  expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, controls: { wheel_axis: [0, 0, 0] } }] }), "ASSET_SCHEMA_INVALID");
+  expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, parts: { wheels: [""] } }] }), "ASSET_SCHEMA_INVALID");
+  expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, composition: { placements: [{ asset_id: "../escape", position: [0, 0, 0] }] } }] }), "ASSET_SCHEMA_INVALID");
 
   const payload = new TextEncoder().encode('{"title":"verified"}');
   const hash = createHash("sha256").update(payload).digest("hex");

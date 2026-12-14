@@ -54,6 +54,59 @@ export function validateManifest(input: unknown): AssetManifest {
         if (!Object.hasOwn(EMOTIONS, emotion) || typeof shape !== "string" || !shape.trim()) schemaError(`invalid emotion_map entry: ${emotion}`, candidate);
       }
     }
+    const nodeGroups = ["wheels", "tracks", "rotors", "steering", "doors", "pivots", "turret", "barrels", "interactive"] as const;
+    if (row.parts !== undefined) {
+      if (!row.parts || typeof row.parts !== "object" || Array.isArray(row.parts)) schemaError("parts must be an object", candidate);
+      for (const key of nodeGroups) {
+        const value = (row.parts as Record<string, unknown>)[key];
+        if (value !== undefined && (!Array.isArray(value) || !value.every((item) => typeof item === "string" && item.trim()))) schemaError(`parts.${key} must be a string array`, candidate);
+      }
+    }
+    if (row.required_textures !== undefined && (!Array.isArray(row.required_textures) || !row.required_textures.every((slot) => typeof slot === "string" && slot.trim()))) schemaError("required_textures must be a string array", candidate);
+    if (row.controls !== undefined) {
+      if (!row.controls || typeof row.controls !== "object" || Array.isArray(row.controls)) schemaError("controls must be an object", candidate);
+      const controls = row.controls as Record<string, unknown>;
+      const validAxis = (value: unknown) => Array.isArray(value) && value.length === 3 && value.every((n) => typeof n === "number" && Number.isFinite(n)) && (value as number[]).some((n) => n !== 0);
+      for (const key of ["forward_axis", "turn_axis", "wheel_axis", "track_axis", "rotor_axis", "steering_axis", "door_axis"] as const) if (controls[key] !== undefined && !validAxis(controls[key])) schemaError(`controls.${key} must be a non-zero finite axis`, candidate);
+      for (const key of ["wheel_radius", "door_open_radians"] as const) if (controls[key] !== undefined && (typeof controls[key] !== "number" || !Number.isFinite(controls[key]) || (key === "wheel_radius" && controls[key] <= 0))) schemaError(`controls.${key} must be finite${key === "wheel_radius" ? " and positive" : ""}`, candidate);
+    }
+    if (row.composition !== undefined) {
+      if (!row.composition || typeof row.composition !== "object" || Array.isArray(row.composition)) schemaError("composition must be an object", candidate);
+      const comp = row.composition as Record<string, unknown>;
+      for (const key of ["building_asset_ids", "prop_asset_ids", "collision_asset_ids"] as const) {
+        const value = comp[key];
+        if (value !== undefined && (!Array.isArray(value) || !value.every((item) => typeof item === "string" && ID_PATTERN.test(item)))) schemaError(`composition.${key} must contain asset identifiers`, candidate);
+      }
+      for (const key of ["ground_asset_id"] as const) if (comp[key] !== undefined && (typeof comp[key] !== "string" || !ID_PATTERN.test(comp[key] as string))) schemaError(`composition.${key} must be an asset identifier`, candidate);
+      if (comp.placements !== undefined) {
+        const tuple = (value: unknown) => Array.isArray(value) && value.length === 3 && value.every((n) => typeof n === "number" && Number.isFinite(n));
+        if (!Array.isArray(comp.placements) || !comp.placements.every((placement) => {
+          if (!placement || typeof placement !== "object") return false;
+          const item = placement as Record<string, unknown>;
+          return typeof item.asset_id === "string" && ID_PATTERN.test(item.asset_id) && tuple(item.position) && (item.rotation === undefined || tuple(item.rotation)) && (item.scale === undefined || (typeof item.scale === "number" && Number.isFinite(item.scale) && item.scale > 0) || (Array.isArray(item.scale) && item.scale.length === 3 && item.scale.every((n) => typeof n === "number" && Number.isFinite(n) && n > 0)));
+        })) schemaError("composition.placements contains an invalid asset transform", candidate);
+      }
+      for (const key of ["character_spawn_points", "vehicle_spawn_points"] as const) {
+        const points = comp[key];
+        if (points !== undefined && (!Array.isArray(points) || !points.every((point) => {
+          if (!point || typeof point !== "object") return false;
+          const item = point as Record<string, unknown>;
+          return typeof item.name === "string" && Boolean(item.name.trim()) && Array.isArray(item.position) && item.position.length === 3 && item.position.every((n) => typeof n === "number" && Number.isFinite(n)) && (item.yaw_degrees === undefined || (typeof item.yaw_degrees === "number" && Number.isFinite(item.yaw_degrees)));
+        }))) schemaError(`composition.${key} contains an invalid spawn point`, candidate);
+      }
+      if (comp.lighting !== undefined) {
+        if (!comp.lighting || typeof comp.lighting !== "object" || Array.isArray(comp.lighting)) schemaError("composition.lighting must be an object", candidate);
+        const lighting = comp.lighting as Record<string, unknown>;
+        for (const key of ["key_color", "ambient_color"] as const) if (lighting[key] !== undefined && (typeof lighting[key] !== "string" || !/^#[0-9a-f]{6}$/i.test(lighting[key] as string))) schemaError(`composition.lighting.${key} must be a #RRGGBB color`, candidate);
+        if (lighting.key_intensity !== undefined && (typeof lighting.key_intensity !== "number" || !Number.isFinite(lighting.key_intensity) || lighting.key_intensity < 0)) schemaError("composition.lighting.key_intensity must be a non-negative finite number", candidate);
+      }
+      if (comp.bounds !== undefined) {
+        const bounds = comp.bounds as Record<string, unknown>;
+        const validTuple = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+        if (!bounds || typeof bounds !== "object" || !validTuple(bounds.min) || !validTuple(bounds.max)) schemaError("composition.bounds requires finite min/max tuples", candidate);
+        for (let i = 0; i < 3; i++) if ((bounds.min as number[])[i] >= (bounds.max as number[])[i]) schemaError("composition.bounds min must be lower than max", candidate);
+      }
+    }
     return {
       id: row.id,
       type: row.type as AssetType,
@@ -69,6 +122,10 @@ export function validateManifest(input: unknown): AssetManifest {
       ...(row.clip_name !== undefined ? { clip_name: row.clip_name as string } : {}),
       ...(row.required_pivots !== undefined ? { required_pivots: row.required_pivots as string[] } : {}),
       ...(row.emotion_map !== undefined ? { emotion_map: row.emotion_map as AssetRecord["emotion_map"] } : {}),
+      ...(row.parts !== undefined ? { parts: row.parts as AssetRecord["parts"] } : {}),
+      ...(row.required_textures !== undefined ? { required_textures: row.required_textures as string[] } : {}),
+      ...(row.controls !== undefined ? { controls: row.controls as AssetRecord["controls"] } : {}),
+      ...(row.composition !== undefined ? { composition: row.composition as AssetRecord["composition"] } : {}),
     };
   });
   return { schema_version: 1, assets };
