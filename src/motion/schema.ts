@@ -23,6 +23,7 @@ import {
   type VehicleAssetId,
   type WeaponId,
 } from "./catalog";
+import type { AudioBusId, AudioTimelineClip } from "./asset-system/audio/types";
 
 export interface CastMember {
   id: string;
@@ -126,6 +127,8 @@ export interface MotionScenario {
   };
   cast: CastMember[];
   events: MotionEvent[];
+  /** Optional real-file audio lanes; legacy v4 projects remain unchanged when absent. */
+  audioTimeline?: AudioTimelineClip[];
 }
 
 export function inferAssetKind(
@@ -382,6 +385,47 @@ export function validateMotionScenario(
       }
     }
 
+    let audioTimeline: AudioTimelineClip[] | undefined;
+    if (parsed.audioTimeline !== undefined) {
+      if (!Array.isArray(parsed.audioTimeline) || parsed.audioTimeline.length > 300) return { ok: false, error: "audioTimeline يجب أن يكون مصفوفة لا تتجاوز 300 مقطع." };
+      const audioIds = new Set<string>();
+      audioTimeline = [];
+      for (let i = 0; i < parsed.audioTimeline.length; i++) {
+        const row = parsed.audioTimeline[i] as Record<string, unknown>;
+        const id = typeof row?.id === "string" ? row.id.trim() : "";
+        const assetId = typeof row?.assetId === "string" ? row.assetId.trim() : "";
+        const bus = String(row?.bus ?? "") as AudioBusId;
+        const startTime = Number(row?.startTime);
+        const endTime = Number(row?.endTime);
+        if (!id || audioIds.has(id)) return { ok: false, error: `audioTimeline #${i + 1}: معرّف مفقود أو مكرر.` };
+        if (!/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(assetId)) return { ok: false, error: `audioTimeline #${i + 1}: assetId غير صالح.` };
+        if (!["music", "sfx", "voice", "ambience"].includes(bus)) return { ok: false, error: `audioTimeline #${i + 1}: bus غير معروف.` };
+        if (!Number.isFinite(startTime) || !Number.isFinite(endTime) || startTime < 0 || endTime <= startTime || endTime > duration) return { ok: false, error: `audioTimeline #${i + 1}: النطاق الزمني خارج مدة المشهد.` };
+        const optionalNumber = (key: string, fallback: number, min: number, max: number): number | undefined => {
+          if (row[key] === undefined) return undefined;
+          const value = Number(row[key]);
+          return Number.isFinite(value) && value >= min && value <= max ? value : NaN;
+        };
+        const volume = optionalNumber("volume", 1, 0, 1);
+        const startOffset = optionalNumber("startOffset", 0, 0, Number.MAX_SAFE_INTEGER);
+        const fadeIn = optionalNumber("fadeIn", 0, 0, duration);
+        const fadeOut = optionalNumber("fadeOut", 0, 0, duration);
+        const playbackRate = optionalNumber("playbackRate", 1, 0.01, 4);
+        const priority = optionalNumber("priority", 0, -100, 100);
+        if ([volume, startOffset, fadeIn, fadeOut, playbackRate, priority].some((value) => value !== undefined && !Number.isFinite(value))) return { ok: false, error: `audioTimeline #${i + 1}: قيمة تحكم صوتية خارج النطاق.` };
+        const characterId = row.characterId === undefined ? undefined : String(row.characterId);
+        if (characterId && !castIds.has(characterId)) return { ok: false, error: `audioTimeline #${i + 1}: الشخصية المرتبطة غير موجودة في cast.` };
+        let position: [number, number, number] | undefined;
+        if (row.position !== undefined) {
+          if (!Array.isArray(row.position) || row.position.length !== 3 || !row.position.every((value) => Number.isFinite(Number(value)))) return { ok: false, error: `audioTimeline #${i + 1}: position يجب أن تكون [x, y, z].` };
+          position = row.position.map(Number) as [number, number, number];
+        }
+        if (characterId && position) return { ok: false, error: `audioTimeline #${i + 1}: اختر characterId أو position للصوت المكاني، لا كليهما.` };
+        audioIds.add(id);
+        audioTimeline.push({ id, assetId, bus, startTime, endTime, ...(volume !== undefined ? { volume } : {}), ...(startOffset !== undefined ? { startOffset } : {}), ...(typeof row.loop === "boolean" ? { loop: row.loop } : {}), ...(fadeIn !== undefined ? { fadeIn } : {}), ...(fadeOut !== undefined ? { fadeOut } : {}), ...(playbackRate !== undefined ? { playbackRate } : {}), ...(priority !== undefined ? { priority } : {}), ...(characterId ? { characterId } : {}), ...(position ? { position } : {}) });
+      }
+    }
+
     const timeRaw = parsed.timeOfDay === undefined ? undefined : String(parsed.timeOfDay);
     if (timeRaw !== undefined && !Object.hasOwn(TIMES_OF_DAY, timeRaw)) {
       return { ok: false, error: `وقت اليوم "${timeRaw}" غير معرّف. المتاح: ${Object.keys(TIMES_OF_DAY).join("، ")}` };
@@ -410,6 +454,7 @@ export function validateMotionScenario(
         },
         cast,
         events,
+        ...(audioTimeline ? { audioTimeline } : {}),
       },
     };
   } catch (err) {

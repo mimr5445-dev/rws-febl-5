@@ -20,6 +20,10 @@ export class MotionAudio {
   private buffers = new Map<string, AudioBuffer | null>();
   private pending = new Map<string, Promise<AudioBuffer | null>>();
   private activeFileSource: AudioBufferSourceNode | null = null;
+  private enabled = true;
+
+  /** Legacy playback compatibility switch; disabling it suppresses both generator and legacy file playback. */
+  setEnabled(enabled: boolean) { this.enabled = enabled; if (!enabled) this.stopMusic(0); }
 
   ensure(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -78,7 +82,7 @@ export class MotionAudio {
 
   /**
    * يقرأ ملفًا صوتيًا حقيقيًا (من الهاتف أو من `public/audio`) كـ AudioBuffer.
-   * يعيد null إن لم يوجد الملف أو تعذّر فكّه — فيُستخدم الصوت المولَّد بدلًا منه.
+   * يعيد null إن لم يوجد الملف أو تعذّر فكّه. هذا المسار legacy؛ نظام Asset System الجديد لا يستخدمه ولا يولّد بديلًا عند الفشل.
    */
   private async loadFile(url: string | undefined): Promise<AudioBuffer | null> {
     const ctx = this.ensure();
@@ -111,6 +115,7 @@ export class MotionAudio {
 
   /** يشغّل مؤثرًا حقيقيًا إن وُجد ملفه، وإلا يعيد false ليُشغَّل المولَّد. */
   private playFile(sfx: string, gain = 1, pitch = 1): boolean {
+    if (!this.enabled) return true;
     const ctx = this.ensure();
     if (!ctx || !this.master) return false;
     const url = this.fileUrlFor(sfx);
@@ -129,6 +134,7 @@ export class MotionAudio {
   }
 
   playFootstep(running = false) {
+    if (!this.enabled) return;
     if (this.playFile(running ? "footstep_run" : "footstep", running ? 0.7 : 0.5, 0.92 + Math.random() * 0.16)) return;
     this.playFootstepSynth(running);
   }
@@ -332,6 +338,7 @@ export class MotionAudio {
   }
 
   setMusic(track: MusicTrackId, volume = 0.45, fade = 1.2) {
+    if (!this.enabled) return;
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
     if (track === "silence") {
@@ -356,12 +363,12 @@ export class MotionAudio {
       this.musicNodes = [bus0];
       void this.loadFile(musicUrl).then((buffer) => {
         if (!buffer || !this.ctx || !this.master) {
-          // File failed to decode: fall back to the generated track.
-          if (this.currentTrack === track) {
+          // A configured real file failed: stop this track silently; never synthesize a substitute for that failure.
+          if (this.currentTrack === track && this.musicGain === bus0) {
             this.musicGain = null;
             this.musicNodes = [];
             this.currentTrack = null;
-            this.setMusic(track, volume, fade);
+            bus0.disconnect();
           }
           return;
         }

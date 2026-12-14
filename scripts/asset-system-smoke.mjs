@@ -25,6 +25,7 @@ try {
   expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, controls: { wheel_axis: [0, 0, 0] } }] }), "ASSET_SCHEMA_INVALID");
   expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, parts: { wheels: [""] } }] }), "ASSET_SCHEMA_INVALID");
   expectCode(() => validateManifest({ schema_version: 1, assets: [{ ...record, composition: { placements: [{ asset_id: "../escape", position: [0, 0, 0] }] } }] }), "ASSET_SCHEMA_INVALID");
+  expectCode(() => validateManifest({ schema_version: 1, assets: [{ id: "unknown_codec", type: "sfx", path: "audio/sfx/unknown_codec.xyz", name_ar: "ترميز غير مدعوم" }] }), "ASSET_FORMAT_INVALID");
 
   const payload = new TextEncoder().encode('{"title":"verified"}');
   const hash = createHash("sha256").update(payload).digest("hex");
