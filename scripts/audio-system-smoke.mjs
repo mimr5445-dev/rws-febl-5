@@ -62,6 +62,17 @@ try {
   buildSync({ entryPoints: [resolve("src/motion/asset-system/index.ts")], bundle: true, platform: "node", format: "cjs", outfile: bundle, external: ["three", "three/addons/loaders/GLTFLoader.js"] });
   const THREE = require("three");
   const { AssetError, createAudioManagers, AudioTimeline, validateManifest } = require(bundle);
+  const schemaBundle = join(temp, "motion-schema.cjs");
+  buildSync({ entryPoints: [resolve("src/motion/schema.ts")], bundle: true, platform: "node", format: "cjs", outfile: schemaBundle, external: ["three"] });
+  const { validateMotionScenario, PRESET_SCENARIOS } = require(schemaBundle);
+  const legacyScenario = JSON.parse(JSON.stringify(PRESET_SCENARIOS[0]));
+  assert.equal(validateMotionScenario(JSON.stringify(legacyScenario)).ok, true, "legacy projects without an audio timeline remain valid");
+  const validTimelineScenario = { ...legacyScenario, audioTimeline: [{ id: "clip_1", assetId: "test_music", bus: "music", startTime: 0, endTime: 2, volume: 0.8, fadeIn: 0.2 }] };
+  const parsedTimeline = validateMotionScenario(JSON.stringify(validTimelineScenario));
+  assert.equal(parsedTimeline.ok, true, "validated real-file timeline clips parse");
+  assert.equal(parsedTimeline.scenario.audioTimeline[0].assetId, "test_music");
+  assert.equal(validateMotionScenario(JSON.stringify({ ...legacyScenario, audioTimeline: [{ ...validTimelineScenario.audioTimeline[0], position: [1, 2, 3] }] })).ok, false, "music cannot be spatialized");
+  assert.equal(validateMotionScenario(JSON.stringify({ ...legacyScenario, audioTimeline: [{ ...validTimelineScenario.audioTimeline[0], loop: "yes" }] })).ok, false, "loop must be boolean");
   const catalog = new Map();
   const bufferFor = (duration = 10) => ({ duration, numberOfChannels: 2, sampleRate: 48000 });
   const add = (id, type, duration = 10, extra = {}) => catalog.set(id, { kind: "audio", id, asset: { id, type, path: `audio/${type}/${id}.wav`, name_ar: id, source: "test fixture", license: "test only", ...extra }, buffer: bufferFor(duration) });
@@ -132,6 +143,11 @@ try {
   assert.equal(seekHandle.playback.currentTime, 4, "seek advances within the source file by elapsed timeline time");
   timeline.pause(); assert.equal(seekHandle.playback.state, "paused"); timeline.resume();
   assert.equal(seekHandle.playback.state, "playing");
+  const rateUpdate = await timeline.sync(clips, 5, 2);
+  assert.equal(rateUpdate.scheduled, 1, "scene speed changes reschedule the active clip");
+  const rateHandle = timeline["clips"].get("timeline-dialogue").handle;
+  assert.equal(rateHandle.playback["playbackRate"], 2);
+  assert.equal(rateHandle.playback["offset"], 4, "speed change preserves the current source position");
   timeline.stopAll(0);
   assert.equal(timeline.activeClipCount, 0);
 
