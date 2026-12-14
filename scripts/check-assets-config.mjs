@@ -5,7 +5,8 @@
 //
 // التشغيل: node scripts/check-assets-config.mjs   (يفشل عند أي مرجع مكسور)
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { createHash } from "node:crypto";
+import { join, relative, resolve, sep } from "node:path";
 
 const root = process.cwd();
 const failures = [];
@@ -54,7 +55,55 @@ const animIds = [...read("src/motion/config/animations.ts").matchAll(/^ {2}([a-z
 const clipIds = new Set([...read("src/motion/config/model-clips.ts").matchAll(/^ {2}([a-z_]+): \[/gm)].map((m) => m[1]));
 for (const id of animIds) if (!clipIds.has(id)) failures.push(`لا أسماء GLB للحركة "${id}" في config/model-clips.ts`);
 
-// 4) أقسام تبويب الأصول يجب أن تغطي كل المكتبة
+// 4) تحقق من الفهرس المركزي وملفات الأصول المسجلة (لا تُسجّل الأصول القديمة تلقائيًا).
+const manifestFile = join(root, "public/assets/manifest.json");
+const requiredAssetDirs = [
+  "characters", "animations", "environments", "props", "vehicles", "audio/music", "audio/sfx", "audio/voice",
+  "audio/ambience", "cameras", "lights", "scenes", "scenarios", "vfx",
+];
+for (const dir of requiredAssetDirs) if (!existsSync(join(root, "public/assets", dir))) failures.push(`مجلد الأصول المطلوب مفقود: public/assets/${dir}`);
+if (!existsSync(manifestFile)) {
+  failures.push("public/assets/manifest.json مفقود");
+} else {
+  try {
+    const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+    const allowedTypes = new Set(["character", "vehicle", "environment", "prop", "animation", "music", "sfx", "voice", "ambience", "camera", "light", "scene", "scenario", "vfx"]);
+    const extensions = {
+      character: ["glb", "gltf"], vehicle: ["glb", "gltf"], environment: ["glb", "gltf"], prop: ["glb", "gltf"], animation: ["glb", "gltf"], vfx: ["glb", "gltf", "json"],
+      music: ["mp3", "wav", "ogg", "m4a", "aac", "flac"], sfx: ["mp3", "wav", "ogg", "m4a", "aac", "flac"], voice: ["mp3", "wav", "ogg", "m4a", "aac", "flac"], ambience: ["mp3", "wav", "ogg", "m4a", "aac", "flac"],
+      camera: ["json"], light: ["json"], scene: ["json"], scenario: ["json"],
+    };
+    if (manifest.schema_version !== 1 || !Array.isArray(manifest.assets)) failures.push("manifest يجب أن يحتوي schema_version=1 و assets[]");
+    const ids = new Set(); const assetPaths = new Set();
+    for (const a of Array.isArray(manifest.assets) ? manifest.assets : []) {
+      const label = `asset ${a?.id ?? "(بدون id)"}`;
+      if (!a || typeof a !== "object") { failures.push(`${label}: السجل ليس كائنًا`); continue; }
+      if (typeof a.id !== "string" || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(a.id)) failures.push(`${label}: id ليس snake_case صالحًا`);
+      if (ids.has(a.id)) failures.push(`${label}: معرّف مكرر`); ids.add(a.id);
+      if (!allowedTypes.has(a.type)) failures.push(`${label}: نوع أصل غير مدعوم (${a.type})`);
+      if (typeof a.name_ar !== "string" || !a.name_ar.trim()) failures.push(`${label}: name_ar مطلوب`);
+      if (typeof a.path !== "string" || !a.path || a.path.startsWith("/") || a.path.includes("\\") || a.path.includes(":") || a.path.split("/").some((part) => !part || part === "." || part === "..")) { failures.push(`${label}: مسار غير آمن`); continue; }
+      let decoded = a.path; try { decoded = decodeURIComponent(a.path); } catch { failures.push(`${label}: ترميز مسار غير صالح`); continue; }
+      if (decoded.split("/").some((part) => !part || part === "." || part === "..") || decoded.startsWith("/")) { failures.push(`${label}: مسار مشفر غير آمن`); continue; }
+      if (assetPaths.has(decoded)) failures.push(`${label}: مسار مكرر (${a.path})`); assetPaths.add(decoded);
+      if (allowedTypes.has(a.type) && !extensions[a.type].includes(a.path.split(".").pop()?.toLowerCase())) failures.push(`${label}: امتداد غير متوافق مع النوع ${a.type}`);
+      const file = resolve(root, "public/assets", ...decoded.split("/"));
+      const assetRoot = resolve(root, "public/assets") + sep;
+      if (!file.startsWith(assetRoot)) { failures.push(`${label}: المسار يخرج من مجلد الأصول`); continue; }
+      if (!existsSync(file) || !statSync(file).isFile()) { failures.push(`${label}: الملف غير موجود: public/assets/${a.path}`); continue; }
+      const actualBytes = statSync(file).size;
+      if (actualBytes === 0) failures.push(`${label}: لا يمكن تسجيل أصل فارغ`);
+      if (a.bytes !== undefined && (!Number.isSafeInteger(a.bytes) || a.bytes <= 0 || a.bytes !== actualBytes)) failures.push(`${label}: الحجم غير مطابق (manifest=${a.bytes}, actual=${actualBytes})`);
+      if (a.sha256 !== undefined) {
+        if (typeof a.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(a.sha256)) failures.push(`${label}: sha256 غير صالح`);
+        else { const actual = createHash("sha256").update(readFileSync(file)).digest("hex"); if (actual !== a.sha256.toLowerCase()) failures.push(`${label}: SHA-256 غير مطابق`); }
+      }
+    }
+    notes.push(`manifest: ${Array.isArray(manifest.assets) ? manifest.assets.length : 0} أصل مسجل`);
+  } catch (error) { failures.push(`manifest غير صالح: ${error instanceof Error ? error.message : String(error)}`); }
+}
+
+// 5) أقسام تبويب الأصول يجب أن تغطي كل المكتبة
 const slots = read("src/motion/user-assets.ts");
 for (const group of ["CHARACTERS", "VEHICLES", "PROPS", "ENVIRONMENTS", "MUSIC_TRACKS", "AUDIO_SFX_SLOTS"]) {
   if (!slots.includes(group)) failures.push(`تبويب الأصول لا يغطي ${group}`);
