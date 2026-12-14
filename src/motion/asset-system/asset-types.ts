@@ -1,3 +1,5 @@
+import type { EmotionId } from "../config/emotions";
+
 export const ASSET_TYPES = [
   "character", "vehicle", "environment", "prop", "animation", "music", "sfx", "voice", "ambience",
   "camera", "light", "scene", "scenario", "vfx",
@@ -13,6 +15,14 @@ export interface AssetRecord {
   name_ar: string;
   bytes?: number;
   sha256?: string;
+  source?: string;
+  license?: string;
+  scale?: number;
+  yaw_degrees?: number;
+  origin_offset?: [number, number, number];
+  clip_name?: string;
+  required_pivots?: string[];
+  emotion_map?: Partial<Record<EmotionId, string>>;
 }
 
 export interface AssetManifest {

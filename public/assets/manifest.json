@@ -1,4 +1,15 @@
 {
   "schema_version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "user_created_prisma_character",
+      "type": "character",
+      "path": "characters/user-created-prisma.gltf",
+      "name_ar": "شخصية من إنشاء المستخدم",
+      "bytes": 1875958,
+      "sha256": "c30fe7c24617697f58029f127eaa3a978e764642793ce4318daa812ced0f7f2f",
+      "source": "أنشأه المستخدم؛ أكد المستخدم ملكيته في المحادثة بتاريخ 2026-12-14.",
+      "license": "مملوك للمستخدم؛ أذن المستخدم بإضافته إلى هذا التطبيق."
+    }
+  ]
 }
