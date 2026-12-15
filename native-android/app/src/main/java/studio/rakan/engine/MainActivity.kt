@@ -21,10 +21,15 @@ import java.util.zip.ZipInputStream
 
 class MainActivity : Activity() {
     private data class ImportedAsset(val model: File, val root: File)
+    private data class AudioSource(val key: String, val label: String, val assetPath: String? = null, val filePath: String? = null)
 
     private lateinit var surface: GLSurfaceView
     private lateinit var status: TextView
     private var player: MediaPlayer? = null
+    private var audioSources: List<AudioSource> = emptyList()
+    private var selectedAudio: AudioSource? = null
+    private lateinit var soundButton: Button
+    private lateinit var sourceButton: Button
     private val handler = Handler(Looper.getMainLooper())
     private val updateStatus = object : Runnable {
         override fun run() {
@@ -46,10 +51,12 @@ class MainActivity : Activity() {
     companion object {
         init { System.loadLibrary("rakan_engine") }
         private const val PICK_MODEL = 21
+        private const val PICK_AUDIO = 22
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        refreshAudioSources()
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 
@@ -100,7 +107,9 @@ class MainActivity : Activity() {
         val actions = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.VERTICAL }
         val fileAndSound = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
         val importButton = Button(this).apply { text = "استيراد أصل 3D"; setOnClickListener { pickModel() } }
-        val sound = Button(this).apply { text = "تشغيل صوت الرياح"; setOnClickListener { toggleSound(this) } }
+        soundButton = Button(this).apply { text = "تشغيل الصوت"; setOnClickListener { toggleSound(this) } }
+        sourceButton = Button(this).apply { text = "الصوت: ${selectedAudio?.label ?: "رياح"}"; setOnClickListener { chooseAudioSource() } }
+        val importSound = Button(this).apply { text = "استيراد ملف صوت"; setOnClickListener { pickAudio() } }
         val animationButton = Button(this)
         animationButton.text = "إيقاف الحركة"
         animationButton.setOnClickListener {
@@ -110,8 +119,10 @@ class MainActivity : Activity() {
             }
         }
         fileAndSound.addView(importButton)
-        fileAndSound.addView(sound)
+        fileAndSound.addView(soundButton)
         actions.addView(fileAndSound)
+        actions.addView(sourceButton)
+        actions.addView(importSound)
         actions.addView(animationButton)
         panel.addView(status)
         panel.addView(actions)
@@ -132,11 +143,24 @@ class MainActivity : Activity() {
         startActivityForResult(intent, PICK_MODEL)
     }
 
+    private fun pickAudio() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "audio/*"
+        }
+        startActivityForResult(intent, PICK_AUDIO)
+    }
+
     @Deprecated("Activity result API kept minimal for this native prototype")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != PICK_MODEL || resultCode != RESULT_OK) return
+        if (resultCode != RESULT_OK) return
         val uri: Uri = data?.data ?: return
+        if (requestCode == PICK_AUDIO) {
+            importAudio(uri)
+            return
+        }
+        if (requestCode != PICK_MODEL) return
         try {
             val name = (contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst()) it.getString(0) else null
@@ -210,30 +234,128 @@ class MainActivity : Activity() {
         return directory
     }
 
+    private fun refreshAudioSources() {
+        val labels = mapOf(
+            "wind.wav" to "الرياح", "rain.wav" to "المطر", "city.wav" to "المدينة", "night.wav" to "أجواء الليل",
+            "war_drums.wav" to "طبول مشهد خيالي", "epic_tension.wav" to "تشويق سينمائي",
+            "desert_wind.wav" to "رياح الصحراء", "city_rain.wav" to "مطر المدينة",
+            "market_ambience.wav" to "أجواء السوق", "night_crickets.wav" to "صراصير الليل"
+        )
+        val builtIn = listOf("audio/ambience", "audio/music").flatMap { folder ->
+            assets.list(folder).orEmpty().filter { it.endsWith(".wav", true) }.map { name ->
+                val path = "$folder/$name"
+                AudioSource("asset:$path", "${labels[name] ?: name.substringBeforeLast('.')} (عينة)", assetPath = path)
+            }
+        }
+        val imported = File(filesDir, "audio-imports").listFiles().orEmpty().filter { it.isFile }.map { file ->
+            AudioSource("file:${file.absolutePath}", file.name.substringAfter('-', file.name), filePath = file.absolutePath)
+        }
+        audioSources = builtIn + imported
+        val savedKey = getPreferences(MODE_PRIVATE).getString("selected_audio_source", null)
+        selectedAudio = audioSources.firstOrNull { it.key == savedKey }
+            ?: audioSources.firstOrNull { it.assetPath == "audio/ambience/wind.wav" }
+            ?: audioSources.firstOrNull()
+    }
+
+    private fun chooseAudioSource() {
+        if (audioSources.isEmpty()) return
+        val selectedIndex = audioSources.indexOfFirst { it.key == selectedAudio?.key }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("اختر مصدر الصوت")
+            .setSingleChoiceItems(audioSources.map { it.label }.toTypedArray(), selectedIndex) { dialog, index ->
+                selectedAudio = audioSources[index]
+                getPreferences(MODE_PRIVATE).edit().putString("selected_audio_source", selectedAudio?.key).apply()
+                player?.release()
+                player = null
+                sourceButton.text = "الصوت: ${selectedAudio?.label}"
+                soundButton.text = "تشغيل الصوت"
+                dialog.dismiss()
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+
+    private fun importAudio(uri: Uri) {
+        status.text = "جارٍ نسخ ملف الصوت إلى المكتبة…"
+        Thread {
+            var target: File? = null
+            try {
+                val displayName = contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                } ?: "audio.wav"
+                val extension = displayName.substringAfterLast('.', "").lowercase()
+                if (extension !in setOf("wav", "mp3", "m4a", "ogg", "aac", "flac")) {
+                    runOnUiThread { status.text = "الصيغ المدعومة: WAV وMP3 وM4A وOGG وAAC وFLAC" }
+                    return@Thread
+                }
+                val directory = File(filesDir, "audio-imports")
+                if (!directory.mkdirs() && !directory.isDirectory) throw IllegalStateException("تعذر تجهيز مكتبة الصوت")
+                val existing = directory.listFiles().orEmpty().filter { it.isFile }
+                if (existing.size >= 20) throw IllegalStateException("المكتبة محدودة بعشرين ملفًا صوتيًا")
+                val existingBytes = existing.sumOf { it.length() }
+                val safeName = displayName.replace(Regex("[^A-Za-z0-9._-]"), "_").takeLast(100)
+                target = File(directory, "${System.currentTimeMillis()}-$safeName")
+                val input = contentResolver.openInputStream(uri) ?: throw IllegalStateException("تعذر فتح ملف الصوت")
+                input.use { source -> target!!.outputStream().use { output ->
+                    val buffer = ByteArray(32 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val count = source.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > 100L * 1024L * 1024L) throw IllegalStateException("حجم الصوت يتجاوز 100 ميغابايت")
+                        if (existingBytes + total > 250L * 1024L * 1024L) throw IllegalStateException("مكتبة الصوت تتجاوز 250 ميغابايت")
+                        output.write(buffer, 0, count)
+                    }
+                } }
+                val importedPath = target!!.absolutePath
+                val importedName = target!!.name
+                runOnUiThread {
+                    refreshAudioSources()
+                    selectedAudio = audioSources.firstOrNull { it.filePath == importedPath }
+                    getPreferences(MODE_PRIVATE).edit().putString("selected_audio_source", selectedAudio?.key).apply()
+                    player?.release()
+                    player = null
+                    sourceButton.text = "الصوت: ${selectedAudio?.label}"
+                    soundButton.text = "تشغيل الصوت"
+                    status.text = "أُضيف الملف الصوتي $importedName إلى المكتبة"
+                }
+            } catch (error: Exception) {
+                target?.delete()
+                runOnUiThread { status.text = "تعذر استيراد الصوت: ${error.localizedMessage ?: "خطأ غير معروف"}" }
+            }
+        }.start()
+    }
+
     private fun toggleSound(button: Button) {
         if (player?.isPlaying == true) {
             player?.pause()
-            button.text = "تشغيل صوت الرياح"
+            button.text = "استئناف الصوت"
             return
         }
         try {
             if (player == null) {
-                val descriptor = assets.openFd("audio/ambience/wind.wav")
+                val source = selectedAudio ?: throw IllegalStateException("اختر ملفًا صوتيًا أولًا")
                 player = MediaPlayer().apply {
-                    setDataSource(descriptor.fileDescriptor, descriptor.startOffset, descriptor.length)
+                    if (source.assetPath != null) {
+                        val descriptor = assets.openFd(source.assetPath)
+                        setDataSource(descriptor.fileDescriptor, descriptor.startOffset, descriptor.length)
+                        descriptor.close()
+                    } else {
+                        setDataSource(source.filePath ?: throw IllegalStateException("مسار الصوت غير صالح"))
+                    }
                     isLooping = true
                     prepare()
                 }
-                descriptor.close()
             }
             player?.start()
-            button.text = "إيقاف صوت الرياح"
+            button.text = "إيقاف الصوت"
         } catch (error: Exception) {
             status.text = "تعذر تشغيل ملف الصوت: ${error.localizedMessage}"
         }
     }
 
-    override fun onPause() { super.onPause(); surface.onPause(); player?.pause() }
+    override fun onPause() { super.onPause(); surface.onPause(); player?.pause(); if (::soundButton.isInitialized) soundButton.text = "استئناف الصوت" }
     override fun onResume() { super.onResume(); if (::surface.isInitialized) surface.onResume() }
     override fun onDestroy() { handler.removeCallbacks(updateStatus); player?.release(); player = null; super.onDestroy() }
 }
