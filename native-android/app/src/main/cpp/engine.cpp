@@ -31,6 +31,8 @@ struct DrawMesh {
     float metallic = 0.0f;
     float roughness = 1.0f;
     float normalScale = 1.0f;
+    float alphaCutoff = 0.5f;
+    cgltf_alpha_mode alphaMode = cgltf_alpha_mode_opaque;
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
 };
@@ -49,6 +51,7 @@ GLint nodeLocation = -1, fitLocation = -1, jointsLocation = -1;
 GLint hasTextureLocation = -1, textureLocation = -1;
 GLint hasMetalRoughTextureLocation = -1, metalRoughTextureLocation = -1;
 GLint hasNormalTextureLocation = -1, normalTextureLocation = -1, normalScaleLocation = -1;
+GLint alphaModeLocation = -1, alphaCutoffLocation = -1;
 GLint zoomLocation = -1;
 GLint materialLocation = -1;
 int viewportWidth = 1, viewportHeight = 1;
@@ -166,6 +169,8 @@ bool ensureProgram() {
         uniform sampler2D uNormalTexture;
         uniform int uHasNormalTexture;
         uniform float uNormalScale;
+        uniform int uAlphaMode;
+        uniform float uAlphaCutoff;
         uniform vec2 uMaterial;
         out vec4 fragColor;
         void main() {
@@ -187,6 +192,8 @@ bool ensureProgram() {
             vec4 texel = uHasTexture == 1 ? texture(uTexture, vUV) : vec4(1.0);
             vec3 albedo = pow(max(texel.rgb, vec3(0.0)), vec3(2.2)) * uColor.rgb;
             float alpha = texel.a * uColor.a;
+            if (uAlphaMode == 1 && alpha < uAlphaCutoff) discard;
+            if (uAlphaMode == 0) alpha = 1.0;
             vec4 metalRough = uHasMetalRoughTexture == 1 ? texture(uMetalRoughTexture, vUV) : vec4(1.0);
             float metallic = clamp(uMaterial.x * metalRough.b, 0.0, 1.0);
             float roughness = clamp(uMaterial.y * metalRough.g, 0.045, 1.0);
@@ -243,6 +250,8 @@ bool ensureProgram() {
     hasNormalTextureLocation = glGetUniformLocation(program, "uHasNormalTexture");
     normalTextureLocation = glGetUniformLocation(program, "uNormalTexture");
     normalScaleLocation = glGetUniformLocation(program, "uNormalScale");
+    alphaModeLocation = glGetUniformLocation(program, "uAlphaMode");
+    alphaCutoffLocation = glGetUniformLocation(program, "uAlphaCutoff");
     zoomLocation = glGetUniformLocation(program, "uZoom");
     materialLocation = glGetUniformLocation(program, "uMaterial");
     return true;
@@ -416,6 +425,8 @@ struct PendingMesh {
     float metallic = 0.0f;
     float roughness = 1.0f;
     float normalScale = 1.0f;
+    float alphaCutoff = 0.5f;
+    cgltf_alpha_mode alphaMode = cgltf_alpha_mode_opaque;
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
     cgltf_image* image = nullptr;
@@ -593,6 +604,8 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
                     item.metallicRoughnessImage = materialView->texture->image;
             }
             if (primitive->material) {
+                item.alphaMode = primitive->material->alpha_mode;
+                item.alphaCutoff = primitive->material->alpha_cutoff;
                 auto* normalView = &primitive->material->normal_texture;
                 if (normalView->texture && normalView->texcoord == 0) {
                     item.normalImage = normalView->texture->image;
@@ -730,6 +743,8 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
         mesh.metallic = item.metallic;
         mesh.roughness = item.roughness;
         mesh.normalScale = item.normalScale;
+        mesh.alphaMode = item.alphaMode;
+        mesh.alphaCutoff = item.alphaCutoff;
         std::copy(item.color, item.color + 4, mesh.color);
         mesh.indexCount = static_cast<GLsizei>(item.indices.size());
         glGenBuffers(1, &mesh.vertices);
@@ -740,6 +755,9 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, item.indices.size()*sizeof(uint32_t), item.indices.data(), GL_STATIC_DRAW);
         meshes.push_back(mesh);
     }
+    std::stable_sort(meshes.begin(), meshes.end(), [](const DrawMesh& a, const DrawMesh& b) {
+        return a.alphaMode != cgltf_alpha_mode_blend && b.alphaMode == cgltf_alpha_mode_blend;
+    });
     previousFrame = std::chrono::steady_clock::now();
     const auto textureCount = std::count_if(meshes.begin(), meshes.end(), [](const DrawMesh& mesh) {
         return mesh.texture != 0;
@@ -824,6 +842,15 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
     glUniformMatrix4fv(fitLocation,1,GL_FALSE,fitMatrix.data());
     const Matrix identity=identityMatrix();
     for (const auto& mesh : meshes) {
+        const bool transparent = mesh.alphaMode == cgltf_alpha_mode_blend;
+        if (transparent) {
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glDepthMask(GL_FALSE);
+        } else {
+            glDisable(GL_BLEND);
+            glDepthMask(GL_TRUE);
+        }
         Matrix nodeWorld=world[nodeIndex(mesh.node)];
         Matrix inverseNode=identity;
         inverse(nodeWorld,inverseNode);
@@ -840,6 +867,8 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
         }
         glUniform4fv(colorLocation, 1, mesh.color);
         glUniform2f(materialLocation, mesh.metallic, mesh.roughness);
+        glUniform1i(alphaModeLocation, static_cast<GLint>(mesh.alphaMode));
+        glUniform1f(alphaCutoffLocation, mesh.alphaCutoff);
         glUniform1i(hasTextureLocation, mesh.texture ? 1 : 0);
         glUniform1i(textureLocation, 0);
         glActiveTexture(GL_TEXTURE0);
@@ -868,6 +897,8 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
         glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(14*sizeof(float)));
         glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
     }
+    glDisable(GL_BLEND);
+    glDepthMask(GL_TRUE);
 }
 
 extern "C" JNIEXPORT jstring JNICALL
