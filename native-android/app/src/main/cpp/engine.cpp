@@ -663,6 +663,7 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
     fitMatrix[13] = -center[1]*scale;
     fitMatrix[14] = -center[2]*scale;
     activeAnimation = modelData->animations_count > 0 ? &modelData->animations[0] : nullptr;
+    animationPlaying = true;
     animationDuration = 0.0f;
     animationTime = 0.0f;
     if (activeAnimation) {

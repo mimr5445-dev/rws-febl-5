@@ -37,6 +37,7 @@ class MainActivity : Activity() {
     private var selectedAudio: AudioSource? = null
     private lateinit var soundButton: Button
     private lateinit var sourceButton: Button
+    private lateinit var animationButton: Button
     private val handler = Handler(Looper.getMainLooper())
     private val updateStatus = object : Runnable {
         override fun run() {
@@ -44,6 +45,7 @@ class MainActivity : Activity() {
                 val message = nativeStatus()
                 if (message.isNotBlank()) {
                     status.text = message
+                    if (message.startsWith("تم تحميل") && ::animationButton.isInitialized) refreshAnimationControl(message)
                     if (message.startsWith("تم تحميل") || message.startsWith("تعذر")) nativeStatusPinned = true
                 }
             }
@@ -163,7 +165,7 @@ class MainActivity : Activity() {
         sourceButton = Button(this).apply { text = "الصوت: ${selectedAudio?.label ?: "رياح"}"; setOnClickListener { chooseAudioSource() } }
         val importSound = Button(this).apply { text = "استيراد ملف صوت"; setOnClickListener { pickAudio() } }
         val samplesButton = Button(this).apply { text = "نماذج جاهزة"; setOnClickListener { chooseBuiltInModel() } }
-        val animationButton = Button(this)
+        animationButton = Button(this)
         animationButton.text = "إيقاف الحركة"
         animationButton.setOnClickListener {
             surface.queueEvent {
@@ -327,10 +329,19 @@ class MainActivity : Activity() {
                         .putString("last_model_root", imported.root.absolutePath)
                         .apply()
                 }
-                status.text = if (loaded) "تم تحميل $label — اسحب لتدوير العرض" else nativeStatus()
+                val engineMessage = nativeStatus()
+                status.text = if (loaded) "$engineMessage — اسحب لتدوير العرض" else engineMessage
+                if (loaded) refreshAnimationControl(engineMessage)
                 nativeStatusPinned = true
             }
         }
+    }
+
+    private fun refreshAnimationControl(message: String) {
+        if (!::animationButton.isInitialized) return
+        val available = message.contains("، حركة ")
+        animationButton.isEnabled = available
+        animationButton.text = if (available) "إيقاف الحركة" else "لا توجد حركة"
     }
 
     private fun refreshAudioSources() {
