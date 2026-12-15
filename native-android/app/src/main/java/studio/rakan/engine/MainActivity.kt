@@ -172,13 +172,7 @@ class MainActivity : Activity() {
             val root = newImportDirectory("sample-${model.key}")
             val file = File(root, "model.gltf")
             assets.open(model.assetPath).use { input -> file.outputStream().use { output -> input.copyTo(output) } }
-            status.text = "جارٍ تحميل ${model.label}…"
-            surface.queueEvent {
-                val loaded = nativeLoadModel(file.absolutePath, root.absolutePath)
-                runOnUiThread {
-                    status.text = if (loaded) "تم تحميل ${model.label}" else nativeStatus()
-                }
-            }
+            loadImportedModel(ImportedAsset(file, root), model.label)
         } catch (error: Exception) {
             status.text = "تعذر تحميل الأصل: ${error.localizedMessage ?: "خطأ غير معروف"}"
         }
@@ -202,24 +196,31 @@ class MainActivity : Activity() {
                 status.text = "اختر GLB أو glTF أو حزمة ZIP كاملة"
                 return
             }
-            val imported = if (name.endsWith(".zip", true)) extractModelPackage(uri) else {
+            val importedModels = if (name.endsWith(".zip", true)) extractModelPackage(uri) else {
                 val importDirectory = newImportDirectory("single-${System.currentTimeMillis()}")
                 val file = File(importDirectory, name).also { target ->
                     contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
                         ?: throw IllegalStateException("تعذر فتح الملف")
                 }
-                ImportedAsset(file, importDirectory)
+                listOf(ImportedAsset(file, importDirectory))
             }
-            surface.queueEvent {
-                val loaded = nativeLoadModel(imported.model.absolutePath, imported.root.absolutePath)
-                runOnUiThread { status.text = if (loaded) "تم تحميل ${imported.model.name} — اسحب لتدوير العرض" else nativeStatus() }
+            if (importedModels.size == 1) {
+                loadImportedModel(importedModels[0])
+            } else {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("اختر ملف glTF من الحزمة")
+                    .setItems(importedModels.map { it.model.relativeTo(it.root).path }.toTypedArray()) { _, index ->
+                        loadImportedModel(importedModels[index])
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
             }
         } catch (error: Exception) {
             status.text = "تعذر استيراد الملف: ${error.localizedMessage ?: "خطأ غير معروف"}"
         }
     }
 
-    private fun extractModelPackage(uri: Uri): ImportedAsset {
+    private fun extractModelPackage(uri: Uri): List<ImportedAsset> {
         val root = newImportDirectory("package-${System.currentTimeMillis()}").canonicalFile
         var entries = 0
         var expandedBytes = 0L
@@ -253,10 +254,8 @@ class MainActivity : Activity() {
             }
         }
         val models = root.walkTopDown().filter { it.isFile && (it.extension.equals("glb", true) || it.extension.equals("gltf", true)) }.toList()
-        val model = models.firstOrNull { it.extension.equals("glb", true) }
-            ?: models.firstOrNull()
-            ?: throw IllegalStateException("لم أجد ملف GLB أو glTF داخل الحزمة")
-        return ImportedAsset(model, root)
+        if (models.isEmpty()) throw IllegalStateException("لم أجد ملف GLB أو glTF داخل الحزمة")
+        return models.sortedBy { it.relativeTo(root).path.lowercase() }.map { ImportedAsset(it, root) }
     }
 
     private fun newImportDirectory(name: String): File {
@@ -265,6 +264,14 @@ class MainActivity : Activity() {
         val directory = File(imports, name)
         if (!directory.mkdirs() && !directory.isDirectory) throw IllegalStateException("تعذر تجهيز مجلد الاستيراد")
         return directory
+    }
+
+    private fun loadImportedModel(imported: ImportedAsset, label: String = imported.model.name) {
+        status.text = "جارٍ تحميل $label…"
+        surface.queueEvent {
+            val loaded = nativeLoadModel(imported.model.absolutePath, imported.root.absolutePath)
+            runOnUiThread { status.text = if (loaded) "تم تحميل $label — اسحب لتدوير العرض" else nativeStatus() }
+        }
     }
 
     private fun refreshAudioSources() {
