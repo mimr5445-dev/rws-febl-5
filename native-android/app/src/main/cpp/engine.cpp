@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <GLES3/gl3.h>
+#include <android/bitmap.h>
 #include <android/log.h>
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
@@ -9,6 +10,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -19,6 +22,7 @@ namespace {
 struct DrawMesh {
     GLuint vertices = 0;
     GLuint indices = 0;
+    GLuint texture = 0;
     GLsizei indexCount = 0;
     float color[4] = {0.78f, 0.72f, 0.62f, 1.0f};
     cgltf_node* node = nullptr;
@@ -36,6 +40,7 @@ std::array<float, 16> fitMatrix{};
 GLuint program = 0;
 GLint angleLocation = -1, tiltLocation = -1, aspectLocation = -1, colorLocation = -1;
 GLint nodeLocation = -1, fitLocation = -1, jointsLocation = -1;
+GLint hasTextureLocation = -1, textureLocation = -1;
 int viewportWidth = 1, viewportHeight = 1;
 float orbit = 0.0f, tilt = 0.08f;
 constexpr int kMaxJoints = 48;
@@ -72,6 +77,7 @@ bool ensureProgram() {
         layout(location=1) in vec3 aNormal;
         layout(location=2) in vec4 aJoints;
         layout(location=3) in vec4 aWeights;
+        layout(location=4) in vec2 aUV;
         uniform float uAngle;
         uniform float uTilt;
         uniform float uAspect;
@@ -79,6 +85,7 @@ bool ensureProgram() {
         uniform mat4 uFit;
         uniform mat4 uJoints[48];
         out vec3 vNormal;
+        out vec2 vUV;
         void main() {
             mat4 skin = uJoints[int(aJoints.x)] * aWeights.x +
                         uJoints[int(aJoints.y)] * aWeights.y +
@@ -97,18 +104,24 @@ bool ensureProgram() {
             gl_Position = vec4(focal*p.x/uAspect, focal*p.y,
                 ((farPlane+nearPlane)/(nearPlane-farPlane))*p.z + (2.0*farPlane*nearPlane)/(nearPlane-farPlane), -p.z);
             vNormal = normalize(n);
+            vUV = aUV;
         })";
     static const char* fragmentSource = R"(
         #version 300 es
         precision highp float;
         in vec3 vNormal;
+        in vec2 vUV;
         uniform vec4 uColor;
+        uniform sampler2D uTexture;
+        uniform int uHasTexture;
         out vec4 fragColor;
         void main() {
             vec3 light = normalize(vec3(-0.35, 0.8, 0.5));
             float diffuse = max(dot(normalize(vNormal), light), 0.0);
             float shade = 0.34 + diffuse * 0.66;
-            fragColor = vec4(uColor.rgb * shade, uColor.a);
+            vec4 surface = uColor;
+            if (uHasTexture == 1) surface *= texture(uTexture, vUV);
+            fragColor = vec4(surface.rgb * shade, surface.a);
         })";
     GLuint vs = compile(GL_VERTEX_SHADER, vertexSource);
     GLuint fs = compile(GL_FRAGMENT_SHADER, fragmentSource);
@@ -136,6 +149,8 @@ bool ensureProgram() {
     nodeLocation = glGetUniformLocation(program, "uNode");
     fitLocation = glGetUniformLocation(program, "uFit");
     jointsLocation = glGetUniformLocation(program, "uJoints[0]");
+    hasTextureLocation = glGetUniformLocation(program, "uHasTexture");
+    textureLocation = glGetUniformLocation(program, "uTexture");
     return true;
 }
 
@@ -306,7 +321,134 @@ struct PendingMesh {
     float color[4];
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
+    cgltf_image* image = nullptr;
 };
+
+bool decodeBase64(const std::string& input, std::vector<uint8_t>& output) {
+    static const std::string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    int accumulator = 0, bits = -8;
+    for (unsigned char c : input) {
+        if (c == '=') break;
+        const size_t value = alphabet.find(static_cast<char>(c));
+        if (value == std::string::npos) continue;
+        accumulator = (accumulator << 6) | static_cast<int>(value);
+        bits += 6;
+        if (bits >= 0) {
+            output.push_back(static_cast<uint8_t>((accumulator >> bits) & 0xff));
+            bits -= 8;
+            if (output.size() > 64u * 1024u * 1024u) return false;
+        }
+    }
+    return !output.empty();
+}
+
+bool readImageBytes(cgltf_image* image, const char* modelPath, std::vector<uint8_t>& bytes) {
+    if (!image) return false;
+    if (image->buffer_view && image->buffer_view->buffer && image->buffer_view->buffer->data) {
+        const auto* start = static_cast<const uint8_t*>(image->buffer_view->buffer->data) + image->buffer_view->offset;
+        if (!image->buffer_view->size || image->buffer_view->size > 64u * 1024u * 1024u) return false;
+        bytes.assign(start, start + image->buffer_view->size);
+        return true;
+    }
+    if (!image->uri) return false;
+    const std::string uri(image->uri);
+    if (uri.rfind("data:", 0) == 0) {
+        const size_t comma = uri.find(',');
+        if (comma == std::string::npos || uri.substr(0, comma).find(";base64") == std::string::npos) return false;
+        return decodeBase64(uri.substr(comma + 1), bytes);
+    }
+    std::string relative;
+    relative.reserve(uri.size());
+    for (size_t i = 0; i < uri.size(); ++i) {
+        if (uri[i] == '%' && i + 2 < uri.size()) {
+            auto hex = [](char c) -> int {
+                if (c >= '0' && c <= '9') return c - '0';
+                if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+                if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+                return -1;
+            };
+            const int hi = hex(uri[i+1]), lo = hex(uri[i+2]);
+            if (hi < 0 || lo < 0) return false;
+            relative.push_back(static_cast<char>((hi << 4) | lo));
+            i += 2;
+        } else relative.push_back(uri[i]);
+    }
+    if (relative.empty() || relative.find(':') != std::string::npos) return false;
+    try {
+        const auto directory = std::filesystem::weakly_canonical(std::filesystem::path(modelPath).parent_path());
+        const auto file = std::filesystem::weakly_canonical(directory / relative);
+        const auto rel = file.lexically_relative(directory);
+        if (rel.empty() || *rel.begin() == ".." || file.is_absolute() == false) return false;
+        std::ifstream stream(file, std::ios::binary | std::ios::ate);
+        if (!stream) return false;
+        const auto size = stream.tellg();
+        if (size <= 0 || size > static_cast<std::streamoff>(64u * 1024u * 1024u)) return false;
+        bytes.resize(static_cast<size_t>(size));
+        stream.seekg(0);
+        return static_cast<bool>(stream.read(reinterpret_cast<char*>(bytes.data()), size));
+    } catch (...) {
+        return false;
+    }
+}
+
+GLuint uploadTexture(JNIEnv* env, cgltf_image* image, const char* modelPath) {
+    std::vector<uint8_t> encoded;
+    if (!readImageBytes(image, modelPath, encoded) || encoded.size() > static_cast<size_t>(INT32_MAX)) return 0;
+    jclass factory = env->FindClass("android/graphics/BitmapFactory");
+    if (!factory) { env->ExceptionClear(); return 0; }
+    jmethodID decode = env->GetStaticMethodID(factory, "decodeByteArray", "([BII)Landroid/graphics/Bitmap;");
+    if (!decode) { env->DeleteLocalRef(factory); env->ExceptionClear(); return 0; }
+    jbyteArray array = env->NewByteArray(static_cast<jsize>(encoded.size()));
+    env->SetByteArrayRegion(array, 0, static_cast<jsize>(encoded.size()), reinterpret_cast<const jbyte*>(encoded.data()));
+    jobject bitmap = env->CallStaticObjectMethod(factory, decode, array, 0, static_cast<jint>(encoded.size()));
+    env->DeleteLocalRef(array);
+    env->DeleteLocalRef(factory);
+    if (env->ExceptionCheck()) { env->ExceptionClear(); }
+    if (!bitmap) return 0;
+    AndroidBitmapInfo info{};
+    if (AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        info.width == 0 || info.height == 0 || info.width > 8192 || info.height > 8192 ||
+        static_cast<uint64_t>(info.width) * info.height > 32u * 1024u * 1024u ||
+        (info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 && info.format != ANDROID_BITMAP_FORMAT_RGB_565)) {
+        env->DeleteLocalRef(bitmap);
+        return 0;
+    }
+    void* pixels = nullptr;
+    if (AndroidBitmap_lockPixels(env, bitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS || !pixels) {
+        env->DeleteLocalRef(bitmap);
+        return 0;
+    }
+    std::vector<uint8_t> rgba(static_cast<size_t>(info.width) * info.height * 4);
+    for (uint32_t y = 0; y < info.height; ++y) {
+        const auto* row = static_cast<const uint8_t*>(pixels) + static_cast<size_t>(y) * info.stride;
+        auto* dst = rgba.data() + static_cast<size_t>(y) * info.width * 4;
+        if (info.format == ANDROID_BITMAP_FORMAT_RGBA_8888) {
+            std::copy(row, row + static_cast<size_t>(info.width) * 4, dst);
+        } else if (info.format == ANDROID_BITMAP_FORMAT_RGB_565) {
+            const auto* src = reinterpret_cast<const uint16_t*>(row);
+            for (uint32_t x = 0; x < info.width; ++x) {
+                const uint16_t pixel = src[x];
+                dst[x*4] = static_cast<uint8_t>(((pixel >> 11) & 31) * 255 / 31);
+                dst[x*4+1] = static_cast<uint8_t>(((pixel >> 5) & 63) * 255 / 63);
+                dst[x*4+2] = static_cast<uint8_t>((pixel & 31) * 255 / 31);
+                dst[x*4+3] = 255;
+            }
+        }
+    }
+    AndroidBitmap_unlockPixels(env, bitmap);
+    env->DeleteLocalRef(bitmap);
+    GLuint texture = 0;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, static_cast<GLsizei>(info.width), static_cast<GLsizei>(info.height), 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    glGenerateMipmap(GL_TEXTURE_2D);
+    return texture;
+}
 
 void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
                  float& minX, float& minY, float& minZ, float& maxX, float& maxY, float& maxZ) {
@@ -319,11 +461,13 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
             if (primitive->type != cgltf_primitive_type_triangles) continue;
             cgltf_accessor* positions = nullptr;
             cgltf_accessor* normals = nullptr;
+            cgltf_accessor* texCoords = nullptr;
             cgltf_accessor* jointIndices = nullptr;
             cgltf_accessor* jointWeights = nullptr;
             for (cgltf_size a = 0; a < primitive->attributes_count; ++a) {
                 if (primitive->attributes[a].type == cgltf_attribute_type_position) positions = primitive->attributes[a].data;
                 if (primitive->attributes[a].type == cgltf_attribute_type_normal) normals = primitive->attributes[a].data;
+                if (primitive->attributes[a].type == cgltf_attribute_type_texcoord && primitive->attributes[a].index == 0) texCoords = primitive->attributes[a].data;
                 if (primitive->attributes[a].type == cgltf_attribute_type_joints && primitive->attributes[a].index == 0) jointIndices = primitive->attributes[a].data;
                 if (primitive->attributes[a].type == cgltf_attribute_type_weights && primitive->attributes[a].index == 0) jointWeights = primitive->attributes[a].data;
             }
@@ -335,8 +479,10 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
             if (primitive->material && primitive->material->has_pbr_metallic_roughness) {
                 const float* factor = primitive->material->pbr_metallic_roughness.base_color_factor;
                 for (int c = 0; c < 4; ++c) item.color[c] = factor[c];
+                auto* view = &primitive->material->pbr_metallic_roughness.base_color_texture;
+                if (view->texture && view->texcoord == 0) item.image = view->texture->image;
             }
-            item.data.reserve(positions->count * 14);
+            item.data.reserve(positions->count * 16);
             for (cgltf_size i = 0; i < positions->count; ++i) {
                 float source[3]{}, point[3]{}, normal[3] = {0.0f, 1.0f, 0.0f};
                 cgltf_accessor_read_float(positions, i, source, 3);
@@ -353,9 +499,11 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
                 float total=weights[0]+weights[1]+weights[2]+weights[3];
                 if (total < 0.00001f) { joints[0]=0; weights[0]=1; weights[1]=weights[2]=weights[3]=0; total=1; }
                 for (float& weight : weights) weight /= total;
+                float uv[2] = {0.0f, 0.0f};
+                if (texCoords) cgltf_accessor_read_float(texCoords, i, uv, 2);
                 item.data.insert(item.data.end(), {source[0],source[1],source[2],normal[0],normal[1],normal[2],
                     static_cast<float>(joints[0]),static_cast<float>(joints[1]),static_cast<float>(joints[2]),static_cast<float>(joints[3]),
-                    weights[0],weights[1],weights[2],weights[3]});
+                    weights[0],weights[1],weights[2],weights[3],uv[0],uv[1]});
             }
             if (primitive->indices) {
                 item.indices.reserve(primitive->indices->count);
@@ -374,11 +522,12 @@ void clearMeshes() {
     for (auto& mesh : meshes) {
         if (mesh.vertices) glDeleteBuffers(1, &mesh.vertices);
         if (mesh.indices) glDeleteBuffers(1, &mesh.indices);
+        if (mesh.texture) glDeleteTextures(1, &mesh.texture);
     }
     meshes.clear();
 }
 
-bool loadModel(const char* path) {
+bool loadModel(JNIEnv* env, const char* path) {
     if (!ensureProgram()) { setStatus("تعذر تهيئة برنامج الرسم GLES"); return false; }
     cgltf_options options{};
     cgltf_data* data = nullptr;
@@ -445,6 +594,7 @@ bool loadModel(const char* path) {
         DrawMesh mesh;
         mesh.node = item.node;
         mesh.skin = item.skin;
+        mesh.texture = uploadTexture(env, item.image, path);
         std::copy(item.color, item.color + 4, mesh.color);
         mesh.indexCount = static_cast<GLsizei>(item.indices.size());
         glGenBuffers(1, &mesh.vertices);
@@ -464,7 +614,7 @@ bool loadModel(const char* path) {
 extern "C" JNIEXPORT jboolean JNICALL
 Java_studio_rakan_nativeapp_MainActivity_nativeLoadModel(JNIEnv* env, jobject, jstring path) {
     const char* chars = env->GetStringUTFChars(path, nullptr);
-    bool loaded = loadModel(chars);
+    bool loaded = loadModel(env, chars);
     env->ReleaseStringUTFChars(path, chars);
     return loaded ? JNI_TRUE : JNI_FALSE;
 }
@@ -527,17 +677,23 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
             }
         }
         glUniform4fv(colorLocation, 1, mesh.color);
+        glUniform1i(hasTextureLocation, mesh.texture ? 1 : 0);
+        glUniform1i(textureLocation, 0);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, mesh.texture);
         glUniformMatrix4fv(nodeLocation,1,GL_FALSE,nodeWorld.data());
         glUniformMatrix4fv(jointsLocation,kMaxJoints,GL_FALSE,jointMatrices[0].data());
         glBindBuffer(GL_ARRAY_BUFFER, mesh.vertices);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.indices);
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
-        constexpr GLsizei stride=14*sizeof(float);
+        constexpr GLsizei stride=16*sizeof(float);
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, nullptr);
         glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(3*sizeof(float)));
         glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(6*sizeof(float)));
         glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(10*sizeof(float)));
+        glEnableVertexAttribArray(4);
+        glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(14*sizeof(float)));
         glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr);
     }
 }

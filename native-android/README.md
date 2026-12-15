@@ -5,11 +5,11 @@ This is a new Android application and native C++ rendering engine. It does not e
 ## Current slice
 
 - Native C++ renderer using OpenGL ES 3.0 through the Android NDK.
-- glTF 2.0 / GLB mesh, material-factor, skin, and linear skeletal-animation loading using vendored `cgltf` (MIT).
+- glTF 2.0 / GLB mesh, base-color PNG/JPEG textures, material factor, skin, and linear skeletal-animation loading using vendored `cgltf` (MIT).
 - Touch orbit, play/pause for the model's first animation, import from GLB / self-contained glTF / a ZIP model package, and a bundled ambience WAV.
 - Bundles the existing `prisma_human` GLTF and wind recording as sample inputs.
 
-The renderer evaluates one linear animation clip at a time and supports skeletons up to 48 joints. A ZIP package may contain a `.gltf` plus its external buffers; extraction rejects paths outside the package folder and caps expanded data at 200 MiB and 1,000 entries. A standalone `.gltf` must embed its buffers. Texture maps, cubic-spline animation, morph targets, timeline scenes, physics, and MP4 export are not implemented yet.
+The renderer evaluates one linear animation clip at a time and supports skeletons up to 48 joints. A ZIP package may contain a `.gltf` plus its external buffers and base-color images; extraction rejects paths outside the package folder and caps expanded data at 200 MiB and 1,000 entries. A standalone `.gltf` must embed its buffers. Base-color textures use UV set 0 and PNG/JPEG decoding through Android BitmapFactory. Metallic/roughness/normal maps, texture transforms, alpha blending, cubic-spline animation, morph targets, timeline scenes, physics, and MP4 export are not implemented yet.
 
 ## Build
 
