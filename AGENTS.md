@@ -1,11 +1,11 @@
 # Rakan Studios — اقرأ أولًا
 
-## ما الذي يوجد الآن (الإصدار 5.0)
+## ما الذي يوجد الآن (الويب 5.0، Android native 0.2-prototype)
 - `/` صفحة اختيار الاستوديو. سبعة استوديوهات: المعارك، الأكشن، القصص، الخرائط، الشروحات، التاريخ، الحر.
 - `/studios/[id]` و`/motion` (الحر): استوديو إخراج ثلاثي الأبعاد واحد يتكيّف مع ملف الاستوديو. الشفرة في `src/motion/` و`src/components/motion/`.
-- المكتبة: 29 شخصية (28 منشورة + `prisma_human` المستوردة)، 12 آلية، 12 بيئة، 14 جسمًا، 32 حركة، 8 مشاعر، 22 كاميرا، 14 مسارًا صوتيًا، 7 مؤثرات، 13 مشهدًا جاهزًا، ووقت اليوم والطقس لكل مشهد. كل ما يُرى ويُسمع يأتي من `public/assets/` عبر `public/assets/manifest.json` (المولّد: `node scripts/build-assets.mjs`).
+- مكتبة **الويب**: 29 شخصية (28 منشورة + `prisma_human` المستوردة)، 12 آلية، 12 بيئة، 14 جسمًا، 32 حركة، 8 مشاعر، 22 كاميرا، 14 مسارًا صوتيًا، 7 مؤثرات، 13 مشهدًا جاهزًا، ووقت اليوم والطقس لكل مشهد. مصدرها `public/assets/` عبر `public/assets/manifest.json` (المولّد: `node scripts/build-assets.mjs`).
 - الأقدم، محفوظ ولا يُحذف: `/studio` (استوديو اللوحات المصوّرة، `src/studio/`)، `/studio/classic` (المسرح الأول، `src/engine/`)، `/read` (غرفة الدستور، 17 فصلًا).
-- `android/` تطبيق أندرويد القديم لصيغة اللوحات `rakan.film`. محرك الحركة الأصلي الجديد يبدأ في `native-android/` بمحرك C++ مستقل؛ لا تُضف إليه اعتمادًا على محرك Three.js أو `src/motion/engine.ts`. المشروع الجديد ما زال نموذجًا أوليًا محدودًا، راجع `native-android/README.md` قبل توسيعه.
+- `android/` تطبيق أندرويد لصيغة اللوحات `rakan.film`. `native-android/` تطبيق Android مستقل بمحرك C++/OpenGL ES يقرأ GLB/glTF، ويدعم خامة اللون الأساسي وعوامل PBR والحركة الهيكلية، واستيراد ZIP والصوت من الهاتف. عينات `Cozmo` والأرض في `native-android/app/src/main/assets/samples/` نُسخت إلى المشروع من أرشيف المالك؛ لا تمس الأرشيف الأصلي. هذا التطبيق ما زال نموذجًا أوليًا، ولا يستخدم محرك Three.js أو `src/motion/engine.ts`. تعليمات الاستخدام في `docs/NATIVE-ANDROID.md`، وبناء APK التلقائي في `native-android/README.md`.
 
 ## ترتيب القراءة
 1. هذا الملف، ثم `docs/ASSETS.md` (جدول كل ملف وما يفعله وكيف يُستبدل: شخصيات GLB، مبانٍ، أصوات حقيقية، فيزياء)، ثم `docs/ASSET-ARCHITECTURE.md` (جرد الأصول وشجرة `public/assets/` والمخططات الخمسة والمخاطر وخطة الاختبار)، ثم `docs/MOTION-EXTENSIONS.md` (كيف تُضاف شخصية أو آلية أو حركة…).
@@ -24,4 +24,4 @@
 ## قبل الدمج
 1. `npx next typegen` ثم `npm exec tsc -- --noEmit` ثم `npm run build`.
 2. `node scripts/check-assets-config.mjs` (كل ملف مذكور موجود، وكل حركة لها أسماء GLB)، ثم `node scripts/build-assets.mjs` إن أضفت ملفًا، ثم `node scripts/validate-assets.mjs` (كل ملف بيانات يُفحص بمخططه وكل مشهد يُحوَّل ويقبله المحرك)، ثم شغّل المعاينة و`node scripts/studios-smoke.cjs`: يبني **كل** أصل ويشغّل كل حركة وكاميرا وبيئة وطقس ومؤثر، ويفشل عند أي خطأ تشغيل. `CAPTURE=1` يعيد التقاط أغلفة `public/hub/`.
-3. سجّل في `CHANGELOG.md`: ماذا ولماذا وما الدليل وما الذي لم يُختبر. أضف الخلل وسببه إلى `docs/ERRORS.md`.
+3. لتغييرات Android شغّل `python scripts/check-native-android-assets.py`؛ دفع تغييرات `native-android/` يشغّل بناء APK تلقائيًا في GitHub Actions. سجّل في `CHANGELOG.md`: ماذا ولماذا وما الدليل وما الذي لم يُختبر. أضف الخلل وسببه إلى `docs/ERRORS.md`.
