@@ -20,6 +20,8 @@ import java.io.BufferedOutputStream
 import java.util.zip.ZipInputStream
 
 class MainActivity : Activity() {
+    private data class ImportedAsset(val model: File, val root: File)
+
     private lateinit var surface: GLSurfaceView
     private lateinit var status: TextView
     private var player: MediaPlayer? = null
@@ -34,7 +36,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private external fun nativeLoadModel(path: String): Boolean
+    private external fun nativeLoadModel(path: String, assetRoot: String): Boolean
     private external fun nativeResize(width: Int, height: Int)
     private external fun nativeDraw()
     private external fun nativeRotate(deltaX: Float, deltaY: Float)
@@ -58,7 +60,7 @@ class MainActivity : Activity() {
                 override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
                     val initial = File(filesDir, "prisma-human.gltf")
                     if (!initial.exists()) assets.open("characters/prisma_human/model.gltf").use { input -> initial.outputStream().use { output -> input.copyTo(output) } }
-                    nativeLoadModel(initial.absolutePath)
+                    nativeLoadModel(initial.absolutePath, initial.parentFile?.absolutePath ?: filesDir.absolutePath)
                 }
                 override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) = nativeResize(width, height)
                 override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) = nativeDraw()
@@ -143,28 +145,24 @@ class MainActivity : Activity() {
                 status.text = "اختر GLB أو glTF أو حزمة ZIP كاملة"
                 return
             }
-            val dest = if (name.endsWith(".zip", true)) extractModelPackage(uri) else {
-                if (!name.endsWith(".glb", true) && !name.endsWith(".gltf", true)) {
-                    status.text = "اختر GLB أو glTF مضمّن البيانات أو حزمة ZIP كاملة"
-                    return
-                }
+            val imported = if (name.endsWith(".zip", true)) extractModelPackage(uri) else {
                 val importDirectory = newImportDirectory("single-${System.currentTimeMillis()}")
-                if (!importDirectory.mkdirs() && !importDirectory.isDirectory) throw IllegalStateException("تعذر تجهيز مجلد الاستيراد")
-                File(importDirectory, name).also { file ->
-                    contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                val file = File(importDirectory, name).also { target ->
+                    contentResolver.openInputStream(uri)?.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
                         ?: throw IllegalStateException("تعذر فتح الملف")
                 }
+                ImportedAsset(file, importDirectory)
             }
             surface.queueEvent {
-                val loaded = nativeLoadModel(dest.absolutePath)
-                runOnUiThread { status.text = if (loaded) "تم تحميل ${dest.name} — اسحب لتدوير العرض" else nativeStatus() }
+                val loaded = nativeLoadModel(imported.model.absolutePath, imported.root.absolutePath)
+                runOnUiThread { status.text = if (loaded) "تم تحميل ${imported.model.name} — اسحب لتدوير العرض" else nativeStatus() }
             }
         } catch (error: Exception) {
             status.text = "تعذر استيراد الملف: ${error.localizedMessage ?: "خطأ غير معروف"}"
         }
     }
 
-    private fun extractModelPackage(uri: Uri): File {
+    private fun extractModelPackage(uri: Uri): ImportedAsset {
         val root = newImportDirectory("package-${System.currentTimeMillis()}").canonicalFile
         var entries = 0
         var expandedBytes = 0L
@@ -198,9 +196,10 @@ class MainActivity : Activity() {
             }
         }
         val models = root.walkTopDown().filter { it.isFile && (it.extension.equals("glb", true) || it.extension.equals("gltf", true)) }.toList()
-        return models.firstOrNull { it.extension.equals("glb", true) }
+        val model = models.firstOrNull { it.extension.equals("glb", true) }
             ?: models.firstOrNull()
             ?: throw IllegalStateException("لم أجد ملف GLB أو glTF داخل الحزمة")
+        return ImportedAsset(model, root)
     }
 
     private fun newImportDirectory(name: String): File {

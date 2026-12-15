@@ -376,7 +376,8 @@ bool decodeBase64(const std::string& input, std::vector<uint8_t>& output) {
     return !output.empty();
 }
 
-bool readImageBytes(cgltf_image* image, const char* modelPath, std::vector<uint8_t>& bytes) {
+bool readImageBytes(cgltf_image* image, const char* modelPath, const std::filesystem::path& allowedRoot,
+                    std::vector<uint8_t>& bytes) {
     if (!image) return false;
     if (image->buffer_view && image->buffer_view->buffer && image->buffer_view->buffer->data) {
         const auto* start = static_cast<const uint8_t*>(image->buffer_view->buffer->data) + image->buffer_view->offset;
@@ -411,7 +412,7 @@ bool readImageBytes(cgltf_image* image, const char* modelPath, std::vector<uint8
     try {
         const auto directory = std::filesystem::weakly_canonical(std::filesystem::path(modelPath).parent_path());
         const auto file = std::filesystem::weakly_canonical(directory / relative);
-        const auto rel = file.lexically_relative(directory);
+        const auto rel = file.lexically_relative(allowedRoot);
         if (rel.empty() || *rel.begin() == ".." || file.is_absolute() == false) return false;
         std::ifstream stream(file, std::ios::binary | std::ios::ate);
         if (!stream) return false;
@@ -425,9 +426,10 @@ bool readImageBytes(cgltf_image* image, const char* modelPath, std::vector<uint8
     }
 }
 
-GLuint uploadTexture(JNIEnv* env, cgltf_image* image, const char* modelPath) {
+GLuint uploadTexture(JNIEnv* env, cgltf_image* image, const char* modelPath,
+                     const std::filesystem::path& allowedRoot) {
     std::vector<uint8_t> encoded;
-    if (!readImageBytes(image, modelPath, encoded) || encoded.size() > static_cast<size_t>(INT32_MAX)) return 0;
+    if (!readImageBytes(image, modelPath, allowedRoot, encoded) || encoded.size() > static_cast<size_t>(INT32_MAX)) return 0;
     jclass factory = env->FindClass("android/graphics/BitmapFactory");
     if (!factory) { env->ExceptionClear(); return 0; }
     jmethodID decode = env->GetStaticMethodID(factory, "decodeByteArray", "([BII)Landroid/graphics/Bitmap;");
@@ -561,12 +563,12 @@ void clearMeshes() {
     meshes.clear();
 }
 
-bool loadModel(JNIEnv* env, const char* path) {
+bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
     if (!ensureProgram()) { setStatus("تعذر تهيئة برنامج الرسم GLES"); return false; }
     cgltf_options options{};
     std::filesystem::path readRoot;
     try {
-        readRoot = std::filesystem::weakly_canonical(std::filesystem::path(path).parent_path());
+        readRoot = std::filesystem::weakly_canonical(std::filesystem::path(rootPath));
     } catch (...) {
         setStatus("مسار ملف النموذج غير صالح");
         return false;
@@ -638,7 +640,7 @@ bool loadModel(JNIEnv* env, const char* path) {
         DrawMesh mesh;
         mesh.node = item.node;
         mesh.skin = item.skin;
-        mesh.texture = uploadTexture(env, item.image, path);
+        mesh.texture = uploadTexture(env, item.image, path, readRoot);
         std::copy(item.color, item.color + 4, mesh.color);
         mesh.indexCount = static_cast<GLsizei>(item.indices.size());
         glGenBuffers(1, &mesh.vertices);
@@ -656,10 +658,12 @@ bool loadModel(JNIEnv* env, const char* path) {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_studio_rakan_nativeapp_MainActivity_nativeLoadModel(JNIEnv* env, jobject, jstring path) {
+Java_studio_rakan_nativeapp_MainActivity_nativeLoadModel(JNIEnv* env, jobject, jstring path, jstring rootPath) {
     const char* chars = env->GetStringUTFChars(path, nullptr);
-    bool loaded = loadModel(env, chars);
+    const char* rootChars = env->GetStringUTFChars(rootPath, nullptr);
+    bool loaded = loadModel(env, chars, rootChars);
     env->ReleaseStringUTFChars(path, chars);
+    env->ReleaseStringUTFChars(rootPath, rootChars);
     return loaded ? JNI_TRUE : JNI_FALSE;
 }
 
