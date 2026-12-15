@@ -71,9 +71,20 @@ class MainActivity : Activity() {
             preserveEGLContextOnPause = true
             setRenderer(object : GLSurfaceView.Renderer {
                 override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
-                    val initial = File(filesDir, "prisma-human.gltf")
-                    if (!initial.exists()) assets.open("characters/prisma_human/model.gltf").use { input -> initial.outputStream().use { output -> input.copyTo(output) } }
-                    nativeLoadModel(initial.absolutePath, initial.parentFile?.absolutePath ?: filesDir.absolutePath)
+                    val preferences = getPreferences(MODE_PRIVATE)
+                    val savedPath = preferences.getString("last_model_path", null)
+                    val savedRoot = preferences.getString("last_model_root", null)
+                    val savedModel = savedPath?.let { File(it) }
+                    val savedDirectory = savedRoot?.let { File(it) }
+                    var loaded = false
+                    if (savedModel != null && savedDirectory != null && savedModel.isFile && savedDirectory.isDirectory) {
+                        loaded = nativeLoadModel(savedModel.absolutePath, savedDirectory.absolutePath)
+                    }
+                    if (!loaded) {
+                        val initial = File(filesDir, "prisma-human.gltf")
+                        if (!initial.exists()) assets.open("characters/prisma_human/model.gltf").use { input -> initial.outputStream().use { output -> input.copyTo(output) } }
+                        loaded = nativeLoadModel(initial.absolutePath, initial.parentFile?.absolutePath ?: filesDir.absolutePath)
+                    }
                 }
                 override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) = nativeResize(width, height)
                 override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) = nativeDraw()
@@ -270,7 +281,15 @@ class MainActivity : Activity() {
         status.text = "جارٍ تحميل $label…"
         surface.queueEvent {
             val loaded = nativeLoadModel(imported.model.absolutePath, imported.root.absolutePath)
-            runOnUiThread { status.text = if (loaded) "تم تحميل $label — اسحب لتدوير العرض" else nativeStatus() }
+            runOnUiThread {
+                if (loaded) {
+                    getPreferences(MODE_PRIVATE).edit()
+                        .putString("last_model_path", imported.model.absolutePath)
+                        .putString("last_model_root", imported.root.absolutePath)
+                        .apply()
+                }
+                status.text = if (loaded) "تم تحميل $label — اسحب لتدوير العرض" else nativeStatus()
+            }
         }
     }
 
