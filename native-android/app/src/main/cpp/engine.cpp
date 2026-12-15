@@ -659,7 +659,13 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
         meshes.push_back(mesh);
     }
     previousFrame = std::chrono::steady_clock::now();
-    setStatus(activeAnimation ? "تم تحميل الشخصية — الحركة الهيكلية تعمل، اسحب لتدويرها" : "تم تحميل أصل حقيقي — اسحب لتدوير العرض");
+    const auto texturedMeshes = std::count_if(meshes.begin(), meshes.end(), [](const DrawMesh& mesh) { return mesh.texture != 0; });
+    std::string loadedStatus = "تم تحميل الأصل: مجسمات " + std::to_string(meshes.size()) + "، خامات " + std::to_string(texturedMeshes);
+    if (activeAnimation && animationDuration > 0.0f)
+        loadedStatus += "، حركة " + std::to_string(activeAnimation->channels_count) + " قناة";
+    else
+        loadedStatus += "، بلا حركة";
+    setStatus(loadedStatus);
     return true;
 }
 }
