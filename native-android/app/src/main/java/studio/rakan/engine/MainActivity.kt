@@ -96,13 +96,12 @@ class MainActivity : Activity() {
         val fileAndSound = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
         val importButton = Button(this).apply { text = "استيراد GLB / glTF"; setOnClickListener { pickModel() } }
         val sound = Button(this).apply { text = "تشغيل صوت الرياح"; setOnClickListener { toggleSound(this) } }
-        val animationButton = Button(this).apply {
-            text = "إيقاف الحركة"
-            setOnClickListener {
-                surface.queueEvent {
-                    val playing = nativeToggleAnimation()
-                    runOnUiThread { animationButton.text = if (playing) "إيقاف الحركة" else "تشغيل الحركة" }
-                }
+        val animationButton = Button(this)
+        animationButton.text = "إيقاف الحركة"
+        animationButton.setOnClickListener {
+            surface.queueEvent {
+                val playing = nativeToggleAnimation()
+                runOnUiThread { animationButton.text = if (playing) "إيقاف الحركة" else "تشغيل الحركة" }
             }
         }
         fileAndSound.addView(importButton)
