@@ -42,8 +42,9 @@ GLuint program = 0;
 GLint angleLocation = -1, tiltLocation = -1, aspectLocation = -1, colorLocation = -1;
 GLint nodeLocation = -1, fitLocation = -1, jointsLocation = -1;
 GLint hasTextureLocation = -1, textureLocation = -1;
+GLint zoomLocation = -1;
 int viewportWidth = 1, viewportHeight = 1;
-float orbit = 0.0f, tilt = 0.08f;
+float orbit = 0.0f, tilt = 0.08f, zoom = 1.0f;
 constexpr int kMaxJoints = 48;
 std::mutex statusMutex;
 std::string statusText = "محرك راكان الأصلي — GLES 3";
@@ -115,6 +116,7 @@ bool ensureProgram() {
         uniform float uAngle;
         uniform float uTilt;
         uniform float uAspect;
+        uniform float uZoom;
         uniform mat4 uNode;
         uniform mat4 uFit;
         uniform mat4 uJoints[48];
@@ -135,7 +137,7 @@ bool ensureProgram() {
             n = vec3(n.x, cx*n.y - sx*n.z, sx*n.y + cx*n.z);
             p.z -= 3.2;
             float nearPlane = 0.05, farPlane = 100.0, focal = 2.15;
-            gl_Position = vec4(focal*p.x/uAspect, focal*p.y,
+            gl_Position = vec4(focal*uZoom*p.x/uAspect, focal*uZoom*p.y,
                 ((farPlane+nearPlane)/(nearPlane-farPlane))*p.z + (2.0*farPlane*nearPlane)/(nearPlane-farPlane), -p.z);
             vNormal = normalize(n);
             vUV = aUV;
@@ -185,6 +187,7 @@ bool ensureProgram() {
     jointsLocation = glGetUniformLocation(program, "uJoints[0]");
     hasTextureLocation = glGetUniformLocation(program, "uHasTexture");
     textureLocation = glGetUniformLocation(program, "uTexture");
+    zoomLocation = glGetUniformLocation(program, "uZoom");
     return true;
 }
 
@@ -684,6 +687,18 @@ Java_studio_rakan_nativeapp_MainActivity_nativeRotate(JNIEnv*, jobject, jfloat d
     tilt = std::clamp(tilt + dy * 0.006f, -0.85f, 0.85f);
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_studio_rakan_nativeapp_MainActivity_nativeZoom(JNIEnv*, jobject, jfloat delta) {
+    zoom = std::clamp(zoom + delta * 0.004f, 0.35f, 3.2f);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_studio_rakan_nativeapp_MainActivity_nativeResetCamera(JNIEnv*, jobject) {
+    orbit = 0.0f;
+    tilt = 0.08f;
+    zoom = 1.0f;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_studio_rakan_nativeapp_MainActivity_nativeToggleAnimation(JNIEnv*, jobject) {
     animationPlaying = !animationPlaying;
@@ -711,6 +726,7 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
     glUniform1f(angleLocation, orbit);
     glUniform1f(tiltLocation, tilt);
     glUniform1f(aspectLocation, static_cast<float>(viewportWidth) / static_cast<float>(viewportHeight));
+    glUniform1f(zoomLocation, zoom);
     glUniformMatrix4fv(fitLocation,1,GL_FALSE,fitMatrix.data());
     const Matrix identity=identityMatrix();
     for (const auto& mesh : meshes) {

@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var surface: GLSurfaceView
     private lateinit var status: TextView
     private var player: MediaPlayer? = null
+    private var nativeStatusPinned = false
     private var audioSources: List<AudioSource> = emptyList()
     private var selectedAudio: AudioSource? = null
     private lateinit var soundButton: Button
@@ -39,9 +40,12 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private val updateStatus = object : Runnable {
         override fun run() {
-            if (::surface.isInitialized) {
+            if (::surface.isInitialized && !nativeStatusPinned) {
                 val message = nativeStatus()
-                if (message.isNotBlank()) status.text = message
+                if (message.isNotBlank()) {
+                    status.text = message
+                    if (message.startsWith("تم تحميل") || message.startsWith("تعذر")) nativeStatusPinned = true
+                }
             }
             handler.postDelayed(this, 700)
         }
@@ -51,6 +55,8 @@ class MainActivity : Activity() {
     private external fun nativeResize(width: Int, height: Int)
     private external fun nativeDraw()
     private external fun nativeRotate(deltaX: Float, deltaY: Float)
+    private external fun nativeZoom(delta: Float)
+    private external fun nativeResetCamera()
     private external fun nativeToggleAnimation(): Boolean
     private external fun nativeStatus(): String
 
@@ -92,13 +98,42 @@ class MainActivity : Activity() {
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             var lastX = 0f
             var lastY = 0f
+            var lastPinchDistance = 0f
+            fun pinchDistance(event: MotionEvent): Float {
+                val dx = event.getX(0) - event.getX(1)
+                val dy = event.getY(0) - event.getY(1)
+                return kotlin.math.sqrt(dx * dx + dy * dy)
+            }
             setOnTouchListener { _, event ->
-                when (event.action) {
+                when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { lastX = event.x; lastY = event.y; true }
+                    MotionEvent.ACTION_POINTER_DOWN -> {
+                        if (event.pointerCount >= 2) lastPinchDistance = pinchDistance(event)
+                        true
+                    }
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = event.x - lastX; val dy = event.y - lastY
-                        lastX = event.x; lastY = event.y
-                        queueEvent { nativeRotate(dx, dy) }
+                        if (event.pointerCount >= 2) {
+                            val distance = pinchDistance(event)
+                            if (lastPinchDistance > 0f) {
+                                val delta = distance - lastPinchDistance
+                                queueEvent { nativeZoom(delta) }
+                            }
+                            lastPinchDistance = distance
+                        } else {
+                            val dx = event.x - lastX; val dy = event.y - lastY
+                            lastX = event.x; lastY = event.y
+                            queueEvent { nativeRotate(dx, dy) }
+                        }
+                        true
+                    }
+                    MotionEvent.ACTION_POINTER_UP -> {
+                        lastPinchDistance = 0f
+                        val remaining = if (event.actionIndex == 0) 1 else 0
+                        if (event.pointerCount > 1) { lastX = event.getX(remaining); lastY = event.getY(remaining) }
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        lastPinchDistance = 0f
                         true
                     }
                     else -> true
@@ -142,6 +177,10 @@ class MainActivity : Activity() {
         actions.addView(sourceButton)
         actions.addView(importSound)
         actions.addView(samplesButton)
+        actions.addView(Button(this).apply {
+            text = "إعادة ضبط الكاميرا"
+            setOnClickListener { surface.queueEvent { nativeResetCamera() } }
+        })
         actions.addView(animationButton)
         panel.addView(status)
         panel.addView(actions)
@@ -289,6 +328,7 @@ class MainActivity : Activity() {
                         .apply()
                 }
                 status.text = if (loaded) "تم تحميل $label — اسحب لتدوير العرض" else nativeStatus()
+                nativeStatusPinned = true
             }
         }
     }
