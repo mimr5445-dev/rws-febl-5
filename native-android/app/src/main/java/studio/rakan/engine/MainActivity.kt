@@ -22,6 +22,12 @@ import java.util.zip.ZipInputStream
 class MainActivity : Activity() {
     private data class ImportedAsset(val model: File, val root: File)
     private data class AudioSource(val key: String, val label: String, val assetPath: String? = null, val filePath: String? = null)
+    private data class BuiltInModel(val key: String, val label: String, val assetPath: String)
+    private val builtInModels = listOf(
+        BuiltInModel("prisma_human", "شخصية Prisma الهيكلية", "characters/prisma_human/model.gltf"),
+        BuiltInModel("cozmo", "روبوت Cozmo المتحرك", "samples/cozmo/model.gltf"),
+        BuiltInModel("earth", "مجسم الأرض", "samples/earth/model.gltf")
+    )
 
     private lateinit var surface: GLSurfaceView
     private lateinit var status: TextView
@@ -110,6 +116,7 @@ class MainActivity : Activity() {
         soundButton = Button(this).apply { text = "تشغيل الصوت"; setOnClickListener { toggleSound(this) } }
         sourceButton = Button(this).apply { text = "الصوت: ${selectedAudio?.label ?: "رياح"}"; setOnClickListener { chooseAudioSource() } }
         val importSound = Button(this).apply { text = "استيراد ملف صوت"; setOnClickListener { pickAudio() } }
+        val samplesButton = Button(this).apply { text = "نماذج جاهزة"; setOnClickListener { chooseBuiltInModel() } }
         val animationButton = Button(this)
         animationButton.text = "إيقاف الحركة"
         animationButton.setOnClickListener {
@@ -123,6 +130,7 @@ class MainActivity : Activity() {
         actions.addView(fileAndSound)
         actions.addView(sourceButton)
         actions.addView(importSound)
+        actions.addView(samplesButton)
         actions.addView(animationButton)
         panel.addView(status)
         panel.addView(actions)
@@ -149,6 +157,31 @@ class MainActivity : Activity() {
             type = "audio/*"
         }
         startActivityForResult(intent, PICK_AUDIO)
+    }
+
+    private fun chooseBuiltInModel() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("اختر أصلًا من المكتبة")
+            .setItems(builtInModels.map { it.label }.toTypedArray()) { _, index -> loadBuiltInModel(builtInModels[index]) }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+
+    private fun loadBuiltInModel(model: BuiltInModel) {
+        try {
+            val root = newImportDirectory("sample-${model.key}")
+            val file = File(root, "model.gltf")
+            assets.open(model.assetPath).use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+            status.text = "جارٍ تحميل ${model.label}…"
+            surface.queueEvent {
+                val loaded = nativeLoadModel(file.absolutePath, root.absolutePath)
+                runOnUiThread {
+                    status.text = if (loaded) "تم تحميل ${model.label}" else nativeStatus()
+                }
+            }
+        } catch (error: Exception) {
+            status.text = "تعذر تحميل الأصل: ${error.localizedMessage ?: "خطأ غير معروف"}"
+        }
     }
 
     @Deprecated("Activity result API kept minimal for this native prototype")
