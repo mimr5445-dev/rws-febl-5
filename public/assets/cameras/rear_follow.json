@@ -1,0 +1,31 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_rear_follow",
+  "mode": "rear_follow",
+  "name_ar": "ملاحقة خلفية",
+  "description": "خلف الهدف في اتجاه حركته.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "actor_forward",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 0,
+        "y": 1.3,
+        "z": -4.6
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

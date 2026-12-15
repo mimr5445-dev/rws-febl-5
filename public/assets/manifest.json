@@ -1,0 +1,3269 @@
+{
+  "format": "rakan.assets",
+  "version": 1,
+  "generated": "2026-12-15T01:32:01.870Z",
+  "assets": [
+    {
+      "id": "ambience_city",
+      "type": "ambience",
+      "path": "audio/ambience/city.wav",
+      "bytes": 529244,
+      "sha256": "cfc85b67b1d78a08c5904eb82f5518d02a7662faa8e95c32eddc7e361d1e5185",
+      "name_ar": "ضجيج المدينة",
+      "status": "ready"
+    },
+    {
+      "id": "ambience_night",
+      "type": "ambience",
+      "path": "audio/ambience/night.wav",
+      "bytes": 529244,
+      "sha256": "b120c46215c9541aba6b224e6ffb672aa79085021339d5f532a25ce17a496d40",
+      "name_ar": "ليل هادئ",
+      "status": "ready"
+    },
+    {
+      "id": "ambience_rain",
+      "type": "ambience",
+      "path": "audio/ambience/rain.wav",
+      "bytes": 529244,
+      "sha256": "4fee5de52a641dfb58e18d13aa4fba119192d838dfbbfb7356d86155b2db0605",
+      "name_ar": "مطر المدينة",
+      "status": "ready"
+    },
+    {
+      "id": "ambience_wind",
+      "type": "ambience",
+      "path": "audio/ambience/wind.wav",
+      "bytes": 529244,
+      "sha256": "ebf3a02612d81eb5d8071b90ecd39e9998d404383be3da14d44a88b614eb2098",
+      "name_ar": "ريح الصحراء",
+      "status": "ready"
+    },
+    {
+      "id": "anim_aim",
+      "type": "animation",
+      "path": "animations/aim.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تصويب",
+      "status": "missing",
+      "meta": {
+        "clip": "Aim",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_bow",
+      "type": "animation",
+      "path": "animations/bow.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "انحناءة احترام",
+      "status": "missing",
+      "meta": {
+        "clip": "Bow",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_celebrate",
+      "type": "animation",
+      "path": "animations/celebrate.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "انتصار",
+      "status": "missing",
+      "meta": {
+        "clip": "Victory",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_clap",
+      "type": "animation",
+      "path": "animations/clap.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تصفيق",
+      "status": "missing",
+      "meta": {
+        "clip": "Clap",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_crawl",
+      "type": "animation",
+      "path": "animations/crawl.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "زحف",
+      "status": "missing",
+      "meta": {
+        "clip": "Crawl",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_crouch",
+      "type": "animation",
+      "path": "animations/crouch.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "انخفاض",
+      "status": "missing",
+      "meta": {
+        "clip": "Crouch",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_cry",
+      "type": "animation",
+      "path": "animations/cry.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "بكاء",
+      "status": "missing",
+      "meta": {
+        "clip": "Cry",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_dodge",
+      "type": "animation",
+      "path": "animations/dodge.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مراوغة",
+      "status": "missing",
+      "meta": {
+        "clip": "Dodge",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_fall",
+      "type": "animation",
+      "path": "animations/fall.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "سقوط",
+      "status": "missing",
+      "meta": {
+        "clip": "Fall",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_fire",
+      "type": "animation",
+      "path": "animations/fire.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "إطلاق نار",
+      "status": "missing",
+      "meta": {
+        "clip": "Fire",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_handshake",
+      "type": "animation",
+      "path": "animations/handshake.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مصافحة",
+      "status": "missing",
+      "meta": {
+        "clip": "Handshake",
+        "category": "life"
+      }
+    },
+    {
+      "id": "anim_hit",
+      "type": "animation",
+      "path": "animations/hit.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تأثّر بضربة",
+      "status": "missing",
+      "meta": {
+        "clip": "Hit",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_idle",
+      "type": "animation",
+      "path": "animations/idle.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "وقوف حيّ",
+      "status": "missing",
+      "meta": {
+        "clip": "Idle",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_jump",
+      "type": "animation",
+      "path": "animations/jump.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "قفز",
+      "status": "missing",
+      "meta": {
+        "clip": "Jump",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_kick",
+      "type": "animation",
+      "path": "animations/kick.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ركلة",
+      "status": "missing",
+      "meta": {
+        "clip": "Kick",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_kneel",
+      "type": "animation",
+      "path": "animations/kneel.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "جثوّ",
+      "status": "missing",
+      "meta": {
+        "clip": "Kneel",
+        "category": "life"
+      }
+    },
+    {
+      "id": "anim_laugh",
+      "type": "animation",
+      "path": "animations/laugh.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ضحك",
+      "status": "missing",
+      "meta": {
+        "clip": "Laugh",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_look_around",
+      "type": "animation",
+      "path": "animations/look_around.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ترقّب",
+      "status": "missing",
+      "meta": {
+        "clip": "LookAround",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_phone",
+      "type": "animation",
+      "path": "animations/phone.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مكالمة",
+      "status": "missing",
+      "meta": {
+        "clip": "Phone",
+        "category": "life"
+      }
+    },
+    {
+      "id": "anim_point",
+      "type": "animation",
+      "path": "animations/point.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "إشارة وأمر",
+      "status": "missing",
+      "meta": {
+        "clip": "Point",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_pray",
+      "type": "animation",
+      "path": "animations/pray.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "دعاء",
+      "status": "missing",
+      "meta": {
+        "clip": "Pray",
+        "category": "life"
+      }
+    },
+    {
+      "id": "anim_punch",
+      "type": "animation",
+      "path": "animations/punch.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "لكمة",
+      "status": "missing",
+      "meta": {
+        "clip": "Punch",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_run",
+      "type": "animation",
+      "path": "animations/run.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ركض",
+      "status": "missing",
+      "meta": {
+        "clip": "Run",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_salute",
+      "type": "animation",
+      "path": "animations/salute.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تحية عسكرية",
+      "status": "missing",
+      "meta": {
+        "clip": "Salute",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_shout",
+      "type": "animation",
+      "path": "animations/shout.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صراخ",
+      "status": "missing",
+      "meta": {
+        "clip": "Shout",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_sit",
+      "type": "animation",
+      "path": "animations/sit.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "جلوس",
+      "status": "missing",
+      "meta": {
+        "clip": "Sit",
+        "category": "life"
+      }
+    },
+    {
+      "id": "anim_sneak",
+      "type": "animation",
+      "path": "animations/sneak.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تسلّل",
+      "status": "missing",
+      "meta": {
+        "clip": "Sneak",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_talk",
+      "type": "animation",
+      "path": "animations/talk.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "حديث",
+      "status": "missing",
+      "meta": {
+        "clip": "Talk",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_think",
+      "type": "animation",
+      "path": "animations/think.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تفكير",
+      "status": "missing",
+      "meta": {
+        "clip": "Think",
+        "category": "express"
+      }
+    },
+    {
+      "id": "anim_throw",
+      "type": "animation",
+      "path": "animations/throw.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "رمي قنبلة",
+      "status": "missing",
+      "meta": {
+        "clip": "Throw",
+        "category": "combat"
+      }
+    },
+    {
+      "id": "anim_walk",
+      "type": "animation",
+      "path": "animations/walk.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مشي",
+      "status": "missing",
+      "meta": {
+        "clip": "Walk",
+        "category": "move"
+      }
+    },
+    {
+      "id": "anim_wave",
+      "type": "animation",
+      "path": "animations/wave.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تلويح",
+      "status": "missing",
+      "meta": {
+        "clip": "Wave",
+        "category": "express"
+      }
+    },
+    {
+      "id": "animations_index",
+      "type": "animation_index",
+      "path": "animations/animations.json",
+      "bytes": 9143,
+      "sha256": "2771a2decc186af60556721493ade694314aa2809ea6e43fe466917a56c18a71",
+      "name_ar": "فهرس الحركات",
+      "status": "ready"
+    },
+    {
+      "id": "audio_index",
+      "type": "audio_index",
+      "path": "audio/audio.json",
+      "bytes": 15583,
+      "sha256": "632ffef64d80ba2d132b81f5921f223aeeb72dd746ce07bd746a3c3b4ae6106c",
+      "name_ar": "فهرس الصوت",
+      "status": "ready"
+    },
+    {
+      "id": "cam_birds_eye",
+      "type": "camera",
+      "path": "cameras/birds_eye.json",
+      "bytes": 1078,
+      "sha256": "c61157f76dae6efa5523669b28e8347544dd8f2dba16d05d583f8e6b936d4570",
+      "name_ar": "عين الطائر",
+      "status": "ready",
+      "meta": {
+        "mode": "birds_eye"
+      }
+    },
+    {
+      "id": "cam_close_up",
+      "type": "camera",
+      "path": "cameras/close_up.json",
+      "bytes": 1039,
+      "sha256": "b8476144d36e3f6385aed6bdbd685425a8e4848324b0a6461df0a18e8a5ae9d6",
+      "name_ar": "قريبة",
+      "status": "ready",
+      "meta": {
+        "mode": "close_up"
+      }
+    },
+    {
+      "id": "cam_crane_rise",
+      "type": "camera",
+      "path": "cameras/crane_rise.json",
+      "bytes": 1034,
+      "sha256": "118fa194f877a98faf467f969d58574316aa753d8403d6f27dffa506d9059a27",
+      "name_ar": "رافعة صاعدة",
+      "status": "ready",
+      "meta": {
+        "mode": "crane_rise"
+      }
+    },
+    {
+      "id": "cam_dolly_track",
+      "type": "camera",
+      "path": "cameras/dolly_track.json",
+      "bytes": 1058,
+      "sha256": "acda127dfbb3191c03b1fa5ce7ce6d8ea40e725aea1b1b381eaca571c08ac595",
+      "name_ar": "سكة جانبية",
+      "status": "ready",
+      "meta": {
+        "mode": "dolly_track"
+      }
+    },
+    {
+      "id": "cam_dutch_tension",
+      "type": "camera",
+      "path": "cameras/dutch_tension.json",
+      "bytes": 558,
+      "sha256": "1816994bfaded5fbbecb38eb035e933eab2be02d23ef78015d2e424db97fdf60",
+      "name_ar": "مائلة",
+      "status": "ready",
+      "meta": {
+        "mode": "dutch_tension"
+      }
+    },
+    {
+      "id": "cam_establishing",
+      "type": "camera",
+      "path": "cameras/establishing.json",
+      "bytes": 1055,
+      "sha256": "d50c2de562e1ff6bb3314c699c928f025740480871382bc4f0897b3da0a12adf",
+      "name_ar": "تأسيسية",
+      "status": "ready",
+      "meta": {
+        "mode": "establishing"
+      }
+    },
+    {
+      "id": "cam_follow_smooth",
+      "type": "camera",
+      "path": "cameras/follow_smooth.json",
+      "bytes": 560,
+      "sha256": "65d60d4bfdbf84e5c8d1dfcbdbd743d177bdae3c8a679cd3d3bbecc2393f3adc",
+      "name_ar": "تتبّع",
+      "status": "ready",
+      "meta": {
+        "mode": "follow_smooth"
+      }
+    },
+    {
+      "id": "cam_free_orbit",
+      "type": "camera",
+      "path": "cameras/free_orbit.json",
+      "bytes": 585,
+      "sha256": "66544082ac19ecbdbbcf4b883ad12f3af0ccbc68d84c5d192aec27e555cbeb3b",
+      "name_ar": "حرة (لمس)",
+      "status": "ready",
+      "meta": {
+        "mode": "free_orbit"
+      }
+    },
+    {
+      "id": "cam_ground_level",
+      "type": "camera",
+      "path": "cameras/ground_level.json",
+      "bytes": 1073,
+      "sha256": "f5de1575230180aaaef26de03c50c50b5c5252d8d719821c8723b40895fd3b77",
+      "name_ar": "مستوى الأرض",
+      "status": "ready",
+      "meta": {
+        "mode": "ground_level"
+      }
+    },
+    {
+      "id": "cam_handheld_action",
+      "type": "camera",
+      "path": "cameras/handheld_action.json",
+      "bytes": 793,
+      "sha256": "69fdaedc2f2e307f55f935fd2bdea1cb962f8b9aa58c506e6a017a3551353619",
+      "name_ar": "محمولة",
+      "status": "ready",
+      "meta": {
+        "mode": "handheld_action"
+      }
+    },
+    {
+      "id": "cam_low_hero",
+      "type": "camera",
+      "path": "cameras/low_hero.json",
+      "bytes": 580,
+      "sha256": "eeb769e9e6e04d615a97bf349852af88beeb941269bbe0bcc357b38cc7aba5e5",
+      "name_ar": "بطولية منخفضة",
+      "status": "ready",
+      "meta": {
+        "mode": "low_hero"
+      }
+    },
+    {
+      "id": "cam_orbit_dramatic",
+      "type": "camera",
+      "path": "cameras/orbit_dramatic.json",
+      "bytes": 1689,
+      "sha256": "b1331480dab1ac871e3fae340b0cb15ac4f5f9f0ead015f685b96dd037e0a8dc",
+      "name_ar": "دوران درامي",
+      "status": "ready",
+      "meta": {
+        "mode": "orbit_dramatic"
+      }
+    },
+    {
+      "id": "cam_over_shoulder",
+      "type": "camera",
+      "path": "cameras/over_shoulder.json",
+      "bytes": 592,
+      "sha256": "96ad285274ce0aa2d71dacdaf3c433d686c26f5b9814e9b6bee60e7c761f3718",
+      "name_ar": "خلف الكتف",
+      "status": "ready",
+      "meta": {
+        "mode": "over_shoulder"
+      }
+    },
+    {
+      "id": "cam_pov",
+      "type": "camera",
+      "path": "cameras/pov.json",
+      "bytes": 574,
+      "sha256": "a1c6aaea770c0b07d0af7aa0b54d1a551a80fcc4d8d84b2371b410d298f69d33",
+      "name_ar": "منظور الشخصية",
+      "status": "ready",
+      "meta": {
+        "mode": "pov"
+      }
+    },
+    {
+      "id": "cam_pull_back",
+      "type": "camera",
+      "path": "cameras/pull_back.json",
+      "bytes": 1067,
+      "sha256": "f1ffc48b95834e693c822d11535ecd0860603aeb8c318c0e59e2f2d7eb1c7545",
+      "name_ar": "تراجع كاشف",
+      "status": "ready",
+      "meta": {
+        "mode": "pull_back"
+      }
+    },
+    {
+      "id": "cam_push_in",
+      "type": "camera",
+      "path": "cameras/push_in.json",
+      "bytes": 1050,
+      "sha256": "a8c1e4679b0ce98e633743c4674f289e378c25a442c49a2f920eeb13202e8c95",
+      "name_ar": "اقتراب بطيء",
+      "status": "ready",
+      "meta": {
+        "mode": "push_in"
+      }
+    },
+    {
+      "id": "cam_rear_follow",
+      "type": "camera",
+      "path": "cameras/rear_follow.json",
+      "bytes": 562,
+      "sha256": "6db8e371f945520e70413c007520a4d733b223756394c593e4b15de15a1023f0",
+      "name_ar": "ملاحقة خلفية",
+      "status": "ready",
+      "meta": {
+        "mode": "rear_follow"
+      }
+    },
+    {
+      "id": "cam_side_profile",
+      "type": "camera",
+      "path": "cameras/side_profile.json",
+      "bytes": 562,
+      "sha256": "46c60516f534b7e05d4fedc0074f7e5198012b80dcdfb47f78763dffdb19b228",
+      "name_ar": "جانبية",
+      "status": "ready",
+      "meta": {
+        "mode": "side_profile"
+      }
+    },
+    {
+      "id": "cam_top_tactical",
+      "type": "camera",
+      "path": "cameras/top_tactical.json",
+      "bytes": 1009,
+      "sha256": "ee41457cb30f2dd3c0ca0c4d3c02d3f26835c69fc9e26cc924422e878adaa1b3",
+      "name_ar": "علوية تكتيكية",
+      "status": "ready",
+      "meta": {
+        "mode": "top_tactical"
+      }
+    },
+    {
+      "id": "cam_two_shot",
+      "type": "camera",
+      "path": "cameras/two_shot.json",
+      "bytes": 574,
+      "sha256": "da4653958855410569b1e7c6ea40b82046c0692f1409fa8663b9407f43c7e4dc",
+      "name_ar": "لقطة ثنائية",
+      "status": "ready",
+      "meta": {
+        "mode": "two_shot"
+      }
+    },
+    {
+      "id": "cam_vertigo",
+      "type": "camera",
+      "path": "cameras/vertigo.json",
+      "bytes": 1092,
+      "sha256": "f56adc81a939a7db56c115dc0ecb1b649be577c6f437d37a7be9e0ff2bbe6222",
+      "name_ar": "دوخة (دولي زوم)",
+      "status": "ready",
+      "meta": {
+        "mode": "vertigo"
+      }
+    },
+    {
+      "id": "cam_whip_pan",
+      "type": "camera",
+      "path": "cameras/whip_pan.json",
+      "bytes": 1074,
+      "sha256": "da4b7ef67a598bf09e048116311d053b492cb3a98ae5b0346246d425beb4f387",
+      "name_ar": "مسح خاطف",
+      "status": "ready",
+      "meta": {
+        "mode": "whip_pan"
+      }
+    },
+    {
+      "id": "char_businessman_model",
+      "type": "character",
+      "path": "characters/businessman/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "رجل الأعمال",
+      "status": "missing",
+      "meta": {
+        "library_id": "businessman",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_cameraman_model",
+      "type": "character",
+      "path": "characters/cameraman/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "المصوّر",
+      "status": "missing",
+      "meta": {
+        "library_id": "cameraman",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_caravan_model",
+      "type": "character",
+      "path": "characters/caravan/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "قائد القافلة",
+      "status": "missing",
+      "meta": {
+        "library_id": "caravan",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_dania_model",
+      "type": "character",
+      "path": "characters/dania/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "دانيا",
+      "status": "missing",
+      "meta": {
+        "library_id": "dania",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_doctor_model",
+      "type": "character",
+      "path": "characters/doctor/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الطبيبة هدى",
+      "status": "missing",
+      "meta": {
+        "library_id": "doctor",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_fares_model",
+      "type": "character",
+      "path": "characters/fares/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "النقيب فارس",
+      "status": "missing",
+      "meta": {
+        "library_id": "fares",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_farmer_model",
+      "type": "character",
+      "path": "characters/farmer/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الفلاح",
+      "status": "missing",
+      "meta": {
+        "library_id": "farmer",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_general_model",
+      "type": "character",
+      "path": "characters/general/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الجنرال",
+      "status": "missing",
+      "meta": {
+        "library_id": "general",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_guardian_model",
+      "type": "character",
+      "path": "characters/guardian/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الحارس الغامض",
+      "status": "missing",
+      "meta": {
+        "library_id": "guardian",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_knight_model",
+      "type": "character",
+      "path": "characters/knight/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الفارس",
+      "status": "missing",
+      "meta": {
+        "library_id": "knight",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_layla_model",
+      "type": "character",
+      "path": "characters/layla/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ليلى",
+      "status": "missing",
+      "meta": {
+        "library_id": "layla",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_medic_model",
+      "type": "character",
+      "path": "characters/medic/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "سلمى",
+      "status": "missing",
+      "meta": {
+        "library_id": "medic",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_merchant_model",
+      "type": "character",
+      "path": "characters/merchant/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "التاجر أبو سعيد",
+      "status": "missing",
+      "meta": {
+        "library_id": "merchant",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_pilot_model",
+      "type": "character",
+      "path": "characters/pilot/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الطيار مازن",
+      "status": "missing",
+      "meta": {
+        "library_id": "pilot",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_prisma_human_model",
+      "type": "character",
+      "path": "characters/prisma_human/model.gltf",
+      "bytes": 1875958,
+      "sha256": "c30fe7c24617697f58029f127eaa3a978e764642793ce4318daa812ced0f7f2f",
+      "name_ar": "الإنسان المستورد",
+      "status": "ready",
+      "meta": {
+        "library_id": "prisma_human",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_rashid_model",
+      "type": "character",
+      "path": "characters/rashid/model.glb",
+      "bytes": 456,
+      "sha256": "8091658910ef34cf9e00365e70c002b7898791c2fcb29129547e7c3dc935a56f",
+      "name_ar": "راشد",
+      "status": "ready",
+      "meta": {
+        "library_id": "rashid",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_robot_model",
+      "type": "character",
+      "path": "characters/robot/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الآلي R-7",
+      "status": "missing",
+      "meta": {
+        "library_id": "robot",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_sage_model",
+      "type": "character",
+      "path": "characters/sage/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الزاهد",
+      "status": "missing",
+      "meta": {
+        "library_id": "sage",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_salim_model",
+      "type": "character",
+      "path": "characters/salim/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الشيخ سليم",
+      "status": "missing",
+      "meta": {
+        "library_id": "salim",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_scholar_model",
+      "type": "character",
+      "path": "characters/scholar/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "العالم الحكيم",
+      "status": "missing",
+      "meta": {
+        "library_id": "scholar",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_shadow_model",
+      "type": "character",
+      "path": "characters/shadow/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الظل",
+      "status": "missing",
+      "meta": {
+        "library_id": "shadow",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_sniper_model",
+      "type": "character",
+      "path": "characters/sniper/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صقر",
+      "status": "missing",
+      "meta": {
+        "library_id": "sniper",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_sultan_model",
+      "type": "character",
+      "path": "characters/sultan/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "السلطان",
+      "status": "missing",
+      "meta": {
+        "library_id": "sultan",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_tariq_model",
+      "type": "character",
+      "path": "characters/tariq/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "طارق",
+      "status": "missing",
+      "meta": {
+        "library_id": "tariq",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_teacher_model",
+      "type": "character",
+      "path": "characters/teacher/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الأستاذ كريم",
+      "status": "missing",
+      "meta": {
+        "library_id": "teacher",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_umm_khaled_model",
+      "type": "character",
+      "path": "characters/umm_khaled/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "أم خالد",
+      "status": "missing",
+      "meta": {
+        "library_id": "umm_khaled",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_worker_model",
+      "type": "character",
+      "path": "characters/worker/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "العامل",
+      "status": "missing",
+      "meta": {
+        "library_id": "worker",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_yusuf_model",
+      "type": "character",
+      "path": "characters/yusuf/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الطفل يوسف",
+      "status": "missing",
+      "meta": {
+        "library_id": "yusuf",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_zaid_model",
+      "type": "character",
+      "path": "characters/zaid/model.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "زيد",
+      "status": "missing",
+      "meta": {
+        "library_id": "zaid",
+        "kind": "model"
+      }
+    },
+    {
+      "id": "char_businessman",
+      "type": "character_doc",
+      "path": "characters/businessman/character.json",
+      "bytes": 1086,
+      "sha256": "a1811ba0c8c342311e2a843a036f23adeae913481c0b024b65af78252111feab",
+      "name_ar": "رجل الأعمال",
+      "status": "ready",
+      "meta": {
+        "library_id": "businessman",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_cameraman",
+      "type": "character_doc",
+      "path": "characters/cameraman/character.json",
+      "bytes": 1073,
+      "sha256": "7a0f586e26bec81b77096a814990894130d04ead5130264bb518c288e3d4ac33",
+      "name_ar": "المصوّر",
+      "status": "ready",
+      "meta": {
+        "library_id": "cameraman",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_caravan",
+      "type": "character_doc",
+      "path": "characters/caravan/character.json",
+      "bytes": 1085,
+      "sha256": "1119fa45f3f30681592673f6f373f895411f464ae82eb6f083728550ad826b11",
+      "name_ar": "قائد القافلة",
+      "status": "ready",
+      "meta": {
+        "library_id": "caravan",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_dania",
+      "type": "character_doc",
+      "path": "characters/dania/character.json",
+      "bytes": 1077,
+      "sha256": "17adac34328a7bd48329d9bbe1b811dbee3188ef18fad8260974ced1fd98906d",
+      "name_ar": "دانيا",
+      "status": "ready",
+      "meta": {
+        "library_id": "dania",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_doctor",
+      "type": "character_doc",
+      "path": "characters/doctor/character.json",
+      "bytes": 1039,
+      "sha256": "823779dee7e4b4b5a49cb7de2cffce65c15be3aa727aaee8866fb7a37456fae2",
+      "name_ar": "الطبيبة هدى",
+      "status": "ready",
+      "meta": {
+        "library_id": "doctor",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_fares",
+      "type": "character_doc",
+      "path": "characters/fares/character.json",
+      "bytes": 1082,
+      "sha256": "bf086181b0d4bf13642eaf557f648842e8d46e7f798540cc3f4b047caf1ae052",
+      "name_ar": "النقيب فارس",
+      "status": "ready",
+      "meta": {
+        "library_id": "fares",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_farmer",
+      "type": "character_doc",
+      "path": "characters/farmer/character.json",
+      "bytes": 1034,
+      "sha256": "61ef810e160cf037d8ca61ec88444b44527da2a478b7598a1015fcc60586c701",
+      "name_ar": "الفلاح",
+      "status": "ready",
+      "meta": {
+        "library_id": "farmer",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_general",
+      "type": "character_doc",
+      "path": "characters/general/character.json",
+      "bytes": 1067,
+      "sha256": "4bb8813cbe3c4f77aa985f9f825b6481696bfc835558e35466a7379a0cc16ce6",
+      "name_ar": "الجنرال",
+      "status": "ready",
+      "meta": {
+        "library_id": "general",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_guardian",
+      "type": "character_doc",
+      "path": "characters/guardian/character.json",
+      "bytes": 1100,
+      "sha256": "f30d6feff83c67e884de99b49574427ee173112bfeba6ccd53e3e5bfa4a183e2",
+      "name_ar": "الحارس الغامض",
+      "status": "ready",
+      "meta": {
+        "library_id": "guardian",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_knight",
+      "type": "character_doc",
+      "path": "characters/knight/character.json",
+      "bytes": 1070,
+      "sha256": "1009482dc094323c54b0060a65ec3c253302d635ca19d6fa634421dbb404d6b9",
+      "name_ar": "الفارس",
+      "status": "ready",
+      "meta": {
+        "library_id": "knight",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_layla",
+      "type": "character_doc",
+      "path": "characters/layla/character.json",
+      "bytes": 1073,
+      "sha256": "38be894550f17e1eecaeec1dc87b80d5bc3ef6c1edccc7f284f3338ac59d45c3",
+      "name_ar": "ليلى",
+      "status": "ready",
+      "meta": {
+        "library_id": "layla",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_medic",
+      "type": "character_doc",
+      "path": "characters/medic/character.json",
+      "bytes": 1080,
+      "sha256": "4f3a7107d50290f6d3878b868ec10202089fe0248c83c098a22d7c6b44872606",
+      "name_ar": "سلمى",
+      "status": "ready",
+      "meta": {
+        "library_id": "medic",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_merchant",
+      "type": "character_doc",
+      "path": "characters/merchant/character.json",
+      "bytes": 1078,
+      "sha256": "532e15847df0e1f4038325110d26075e9136f8dabecdf54875e36a42ecc23918",
+      "name_ar": "التاجر أبو سعيد",
+      "status": "ready",
+      "meta": {
+        "library_id": "merchant",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_pilot",
+      "type": "character_doc",
+      "path": "characters/pilot/character.json",
+      "bytes": 1066,
+      "sha256": "5298a0a25761236909eec717ef7d493ebef77315e0e6541d0c8e49b40891c2d1",
+      "name_ar": "الطيار مازن",
+      "status": "ready",
+      "meta": {
+        "library_id": "pilot",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_prisma_human",
+      "type": "character_doc",
+      "path": "characters/prisma_human/character.json",
+      "bytes": 1153,
+      "sha256": "0d2a8ab99c9a310f3c46246681f6ae2ebfdadba01cc54852e51273d8a0599df2",
+      "name_ar": "الإنسان المستورد",
+      "status": "ready",
+      "meta": {
+        "library_id": "prisma_human",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_rashid",
+      "type": "character_doc",
+      "path": "characters/rashid/character.json",
+      "bytes": 1069,
+      "sha256": "1da904278f570651e6928dd3375f6260e899c49c1029a60195abf6937247eaa8",
+      "name_ar": "راشد",
+      "status": "ready",
+      "meta": {
+        "library_id": "rashid",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_robot",
+      "type": "character_doc",
+      "path": "characters/robot/character.json",
+      "bytes": 1044,
+      "sha256": "c8db56a4c97b5e256953e4aaac170e2cbcdbe37caf0b3a8eefe1fc738438c181",
+      "name_ar": "الآلي R-7",
+      "status": "ready",
+      "meta": {
+        "library_id": "robot",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_sage",
+      "type": "character_doc",
+      "path": "characters/sage/character.json",
+      "bytes": 1047,
+      "sha256": "1379c80a993ac7672c789d8ab8ba1947ce9b1eec5b998e531b34e4f8a5986f91",
+      "name_ar": "الزاهد",
+      "status": "ready",
+      "meta": {
+        "library_id": "sage",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_salim",
+      "type": "character_doc",
+      "path": "characters/salim/character.json",
+      "bytes": 1062,
+      "sha256": "1b73c1a42f8cff3d6fc4d4ecc2bfc72bd20dfbbf37f2799afd2f025c75b471c1",
+      "name_ar": "الشيخ سليم",
+      "status": "ready",
+      "meta": {
+        "library_id": "salim",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_scholar",
+      "type": "character_doc",
+      "path": "characters/scholar/character.json",
+      "bytes": 1084,
+      "sha256": "a6e0f959ebfa76f22a7a61dd4309ee77c71f6d271f0ce0a4a3109d25b1ebaac4",
+      "name_ar": "العالم الحكيم",
+      "status": "ready",
+      "meta": {
+        "library_id": "scholar",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_shadow",
+      "type": "character_doc",
+      "path": "characters/shadow/character.json",
+      "bytes": 1042,
+      "sha256": "4b6f6da7386bae67f2609c0b35021d28c2101492ad4a705e1929b158a2bdd387",
+      "name_ar": "الظل",
+      "status": "ready",
+      "meta": {
+        "library_id": "shadow",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_sniper",
+      "type": "character_doc",
+      "path": "characters/sniper/character.json",
+      "bytes": 1040,
+      "sha256": "9fce57992b861b4dbe3d614eea56edd691af032b118fe8f0ebdae933f69ff263",
+      "name_ar": "صقر",
+      "status": "ready",
+      "meta": {
+        "library_id": "sniper",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_sultan",
+      "type": "character_doc",
+      "path": "characters/sultan/character.json",
+      "bytes": 1050,
+      "sha256": "cf35950e2cb539d060491733b22ad2279d3822246047b4cbe297c3a412f53eae",
+      "name_ar": "السلطان",
+      "status": "ready",
+      "meta": {
+        "library_id": "sultan",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_tariq",
+      "type": "character_doc",
+      "path": "characters/tariq/character.json",
+      "bytes": 1079,
+      "sha256": "0c8faeca87941731fab3a23956099249ef773f5a5eccf1ac49061e4a31226ea7",
+      "name_ar": "طارق",
+      "status": "ready",
+      "meta": {
+        "library_id": "tariq",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_teacher",
+      "type": "character_doc",
+      "path": "characters/teacher/character.json",
+      "bytes": 1049,
+      "sha256": "14ccccc9d7071314c8b69cad8ccc3863769f212de2a44cc940a0b6b30664fbe2",
+      "name_ar": "الأستاذ كريم",
+      "status": "ready",
+      "meta": {
+        "library_id": "teacher",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_umm_khaled",
+      "type": "character_doc",
+      "path": "characters/umm_khaled/character.json",
+      "bytes": 1045,
+      "sha256": "e1bd57525898536d23263286884f92d4c236ee6f1a19ded6d5f8aba7fed06b76",
+      "name_ar": "أم خالد",
+      "status": "ready",
+      "meta": {
+        "library_id": "umm_khaled",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_worker",
+      "type": "character_doc",
+      "path": "characters/worker/character.json",
+      "bytes": 1058,
+      "sha256": "66362517c1c1add572876887d1b0199b6eed9b5e4e1854d6caad36684fe21292",
+      "name_ar": "العامل",
+      "status": "ready",
+      "meta": {
+        "library_id": "worker",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_yusuf",
+      "type": "character_doc",
+      "path": "characters/yusuf/character.json",
+      "bytes": 1035,
+      "sha256": "9be3df540609236083fa0c5ffdddbeb6ee63837c1c8baeea4a6e0ae4b88f5982",
+      "name_ar": "الطفل يوسف",
+      "status": "ready",
+      "meta": {
+        "library_id": "yusuf",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "char_zaid",
+      "type": "character_doc",
+      "path": "characters/zaid/character.json",
+      "bytes": 1045,
+      "sha256": "172203dee6061805110c2c14b7c478c10295641d99bd075dfb916c4d6b74ca64",
+      "name_ar": "زيد",
+      "status": "ready",
+      "meta": {
+        "library_id": "zaid",
+        "kind": "character"
+      }
+    },
+    {
+      "id": "env_airbase_ground",
+      "type": "environment",
+      "path": "environments/airbase/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "القاعدة الجوية",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_aleppo_street_ground",
+      "type": "environment",
+      "path": "environments/aleppo_street/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "حارة الباب القديمة",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_city_plaza_ground",
+      "type": "environment",
+      "path": "environments/city_plaza/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ساحة المدينة",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_desert_front_ground",
+      "type": "environment",
+      "path": "environments/desert_front/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الجبهة الصحراوية",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_forest_dawn_ground",
+      "type": "environment",
+      "path": "environments/forest_dawn/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الغابة",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_green_village_ground",
+      "type": "environment",
+      "path": "environments/green_village/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "القرية الخضراء",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_harbor_docks_ground",
+      "type": "environment",
+      "path": "environments/harbor_docks/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ميناء الحاويات",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_mountain_pass_ground",
+      "type": "environment",
+      "path": "environments/mountain_pass/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "الممر الجبلي",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_palace_hall_ground",
+      "type": "environment",
+      "path": "environments/palace_hall/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "قاعة العرش",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_studio_stage_ground",
+      "type": "environment",
+      "path": "environments/studio_stage/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "استوديو التصوير",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_tech_lab_ground",
+      "type": "environment",
+      "path": "environments/tech_lab/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "المختبر التقني",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "env_war_map_ground",
+      "type": "environment",
+      "path": "environments/war_map/ground.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "خريطة العمليات",
+      "status": "missing",
+      "meta": {
+        "kind": "ground"
+      }
+    },
+    {
+      "id": "rig_dawn",
+      "type": "lights",
+      "path": "lights/dawn.json",
+      "bytes": 1039,
+      "sha256": "6a8468e51e0c07b16b6c305d009878a41a188e324a648e28ddeb2682700cabc2",
+      "name_ar": "إضاءة dawn",
+      "status": "ready"
+    },
+    {
+      "id": "rig_day",
+      "type": "lights",
+      "path": "lights/day.json",
+      "bytes": 1034,
+      "sha256": "a7b28d0af4dfb4557c9a172bbcbc86d606be5f223dcd4c00dd41de66511500da",
+      "name_ar": "إضاءة day",
+      "status": "ready"
+    },
+    {
+      "id": "rig_indoor",
+      "type": "lights",
+      "path": "lights/indoor.json",
+      "bytes": 1051,
+      "sha256": "7cd996daafc4533041d5def49d1accaf88fef3d19c38ad9daf5d8a44308cb231",
+      "name_ar": "إضاءة داخلية",
+      "status": "ready"
+    },
+    {
+      "id": "rig_night",
+      "type": "lights",
+      "path": "lights/night.json",
+      "bytes": 1044,
+      "sha256": "c1d88353f03c586bd9123d4ee6ade814b6f786958edb7fd4f7e3e5e2e282b92e",
+      "name_ar": "إضاءة night",
+      "status": "ready"
+    },
+    {
+      "id": "rig_sunset",
+      "type": "lights",
+      "path": "lights/sunset.json",
+      "bytes": 1046,
+      "sha256": "042994f74713778355d5f62d96001b5e6fe6f8f1ed8080d88373d2b02145b6d4",
+      "name_ar": "إضاءة sunset",
+      "status": "ready"
+    },
+    {
+      "id": "music_city_rain",
+      "type": "music",
+      "path": "audio/music/city_rain.wav",
+      "bytes": 529244,
+      "sha256": "4fee5de52a641dfb58e18d13aa4fba119192d838dfbbfb7356d86155b2db0605",
+      "name_ar": "مطر المدينة",
+      "status": "ready",
+      "meta": {
+        "track": "city_rain"
+      }
+    },
+    {
+      "id": "music_desert_wind",
+      "type": "music",
+      "path": "audio/music/desert_wind.wav",
+      "bytes": 529244,
+      "sha256": "ebf3a02612d81eb5d8071b90ecd39e9998d404383be3da14d44a88b614eb2098",
+      "name_ar": "رياح الصحراء",
+      "status": "ready",
+      "meta": {
+        "track": "desert_wind"
+      }
+    },
+    {
+      "id": "music_emotional_piano",
+      "type": "music",
+      "path": "audio/music/emotional_piano.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "بيانو دافئ",
+      "status": "missing",
+      "meta": {
+        "track": "emotional_piano"
+      }
+    },
+    {
+      "id": "music_epic_tension",
+      "type": "music",
+      "path": "audio/music/epic_tension.wav",
+      "bytes": 529244,
+      "sha256": "6cc1dd1580d39514f77ab469a92f63801be30016e7ffa0cb644ffe79c7516af3",
+      "name_ar": "توتر ملحمي",
+      "status": "ready",
+      "meta": {
+        "track": "epic_tension"
+      }
+    },
+    {
+      "id": "music_heartbeat",
+      "type": "music",
+      "path": "audio/music/heartbeat.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "نبض القلب",
+      "status": "missing",
+      "meta": {
+        "track": "heartbeat"
+      }
+    },
+    {
+      "id": "music_heroic_brass",
+      "type": "music",
+      "path": "audio/music/heroic_brass.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "نصر بطولي",
+      "status": "missing",
+      "meta": {
+        "track": "heroic_brass"
+      }
+    },
+    {
+      "id": "music_market_ambience",
+      "type": "music",
+      "path": "audio/music/market_ambience.wav",
+      "bytes": 529244,
+      "sha256": "cfc85b67b1d78a08c5904eb82f5518d02a7662faa8e95c32eddc7e361d1e5185",
+      "name_ar": "ضجيج السوق",
+      "status": "ready",
+      "meta": {
+        "track": "market_ambience"
+      }
+    },
+    {
+      "id": "music_mystery_drone",
+      "type": "music",
+      "path": "audio/music/mystery_drone.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "غموض",
+      "status": "missing",
+      "meta": {
+        "track": "mystery_drone"
+      }
+    },
+    {
+      "id": "music_night_crickets",
+      "type": "music",
+      "path": "audio/music/night_crickets.wav",
+      "bytes": 529244,
+      "sha256": "b120c46215c9541aba6b224e6ffb672aa79085021339d5f532a25ce17a496d40",
+      "name_ar": "ليل هادئ",
+      "status": "ready",
+      "meta": {
+        "track": "night_crickets"
+      }
+    },
+    {
+      "id": "music_oud_melody",
+      "type": "music",
+      "path": "audio/music/oud_melody.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "نغمة شرقية",
+      "status": "missing",
+      "meta": {
+        "track": "oud_melody"
+      }
+    },
+    {
+      "id": "music_sad_strings",
+      "type": "music",
+      "path": "audio/music/sad_strings.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "أوتار حزينة",
+      "status": "missing",
+      "meta": {
+        "track": "sad_strings"
+      }
+    },
+    {
+      "id": "music_silence",
+      "type": "music",
+      "path": "audio/music/silence.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صمت مكتوب",
+      "status": "missing",
+      "meta": {
+        "track": "silence"
+      }
+    },
+    {
+      "id": "music_tech_pulse",
+      "type": "music",
+      "path": "audio/music/tech_pulse.mp3",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "نبض تقني",
+      "status": "missing",
+      "meta": {
+        "track": "tech_pulse"
+      }
+    },
+    {
+      "id": "music_war_drums",
+      "type": "music",
+      "path": "audio/music/war_drums.wav",
+      "bytes": 529244,
+      "sha256": "82e198a4f6242cd6ba3f10beb602c79a778b69fbe36b2a55bcd40a215fbd72fe",
+      "name_ar": "طبول المعركة",
+      "status": "ready",
+      "meta": {
+        "track": "war_drums"
+      }
+    },
+    {
+      "id": "env_airbase",
+      "type": "place",
+      "path": "environments/airbase/place.json",
+      "bytes": 514,
+      "sha256": "9cca8f7dbafa51740538773740bec5047033ecf1d00d901ef8f95fa747899f4a",
+      "name_ar": "القاعدة الجوية",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_aleppo_street",
+      "type": "place",
+      "path": "environments/aleppo_street/place.json",
+      "bytes": 545,
+      "sha256": "850073d087022ee306570b5c6aa1fc066dac61906b89c310e879c84bbeb0e370",
+      "name_ar": "حارة الباب القديمة",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_city_plaza",
+      "type": "place",
+      "path": "environments/city_plaza/place.json",
+      "bytes": 511,
+      "sha256": "d881af7e2cbb61905077ebf83865fbc0a51487d102f51a0da563dddef3c0cb32",
+      "name_ar": "ساحة المدينة",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_desert_front",
+      "type": "place",
+      "path": "environments/desert_front/place.json",
+      "bytes": 537,
+      "sha256": "a08220567aecc2fd56f7046dccb1957895de605d258aa10714c1d4c216b09c6f",
+      "name_ar": "الجبهة الصحراوية",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_forest_dawn",
+      "type": "place",
+      "path": "environments/forest_dawn/place.json",
+      "bytes": 489,
+      "sha256": "65a20ed8288ff3f553edea9afebd7fd453eb2819281c4a36e607cb99f6e85773",
+      "name_ar": "الغابة",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_green_village",
+      "type": "place",
+      "path": "environments/green_village/place.json",
+      "bytes": 515,
+      "sha256": "0cd6d4900b45a3862b27645ec0b5a436d6aa8329844053003f64805b6edae0ec",
+      "name_ar": "القرية الخضراء",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_harbor_docks",
+      "type": "place",
+      "path": "environments/harbor_docks/place.json",
+      "bytes": 535,
+      "sha256": "b9c63417e90a37b3d486b0dae61cb180c28d3ba80eeb333f1861ddc9b5804314",
+      "name_ar": "ميناء الحاويات",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_mountain_pass",
+      "type": "place",
+      "path": "environments/mountain_pass/place.json",
+      "bytes": 518,
+      "sha256": "fc9c183d11d1e59c76746123b675b85aedfe76b83c49e3092bbcbf6cb850ce3d",
+      "name_ar": "الممر الجبلي",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": false
+      }
+    },
+    {
+      "id": "env_palace_hall",
+      "type": "place",
+      "path": "environments/palace_hall/place.json",
+      "bytes": 512,
+      "sha256": "e8023348995016c7a4b82c2b22ee25eb20343a56f8a59b8a02dd361447c32fde",
+      "name_ar": "قاعة العرش",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": true
+      }
+    },
+    {
+      "id": "env_studio_stage",
+      "type": "place",
+      "path": "environments/studio_stage/place.json",
+      "bytes": 516,
+      "sha256": "9334a96fe601a31850bb14141b26e40d3a3bf29f50e731d8b39a0f1241e8944e",
+      "name_ar": "استوديو التصوير",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": true
+      }
+    },
+    {
+      "id": "env_tech_lab",
+      "type": "place",
+      "path": "environments/tech_lab/place.json",
+      "bytes": 516,
+      "sha256": "ce9997e32433af0612686221bf5d2a507b02c0d182419565b8f8797f8b1f699b",
+      "name_ar": "المختبر التقني",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": true
+      }
+    },
+    {
+      "id": "env_war_map",
+      "type": "place",
+      "path": "environments/war_map/place.json",
+      "bytes": 506,
+      "sha256": "12b03feb437adfbb49a6dcbb2ea551c5ff5fc0366087d015b17946807458078a",
+      "name_ar": "خريطة العمليات",
+      "status": "ready",
+      "meta": {
+        "kind": "place",
+        "indoor": true
+      }
+    },
+    {
+      "id": "prop_barrier",
+      "type": "prop",
+      "path": "props/barrier.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "حاجز خرساني",
+      "status": "missing",
+      "meta": {
+        "library_id": "barrier"
+      }
+    },
+    {
+      "id": "prop_campfire",
+      "type": "prop",
+      "path": "props/campfire.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "نار مخيم",
+      "status": "missing",
+      "meta": {
+        "library_id": "campfire"
+      }
+    },
+    {
+      "id": "prop_flag",
+      "type": "prop",
+      "path": "props/flag.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "راية",
+      "status": "missing",
+      "meta": {
+        "library_id": "flag"
+      }
+    },
+    {
+      "id": "prop_fuel_barrel",
+      "type": "prop",
+      "path": "props/fuel_barrel.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "برميل وقود",
+      "status": "missing",
+      "meta": {
+        "library_id": "fuel_barrel"
+      }
+    },
+    {
+      "id": "prop_glass_wall",
+      "type": "prop",
+      "path": "props/glass_wall.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "جدار زجاجي",
+      "status": "missing",
+      "meta": {
+        "library_id": "glass_wall"
+      }
+    },
+    {
+      "id": "prop_market_stall",
+      "type": "prop",
+      "path": "props/market_stall.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "بسطة سوق",
+      "status": "missing",
+      "meta": {
+        "library_id": "market_stall"
+      }
+    },
+    {
+      "id": "prop_palm_tree",
+      "type": "prop",
+      "path": "props/palm_tree.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "نخلة",
+      "status": "missing",
+      "meta": {
+        "library_id": "palm_tree"
+      }
+    },
+    {
+      "id": "prop_podium",
+      "type": "prop",
+      "path": "props/podium.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "منصة خطاب",
+      "status": "missing",
+      "meta": {
+        "library_id": "podium"
+      }
+    },
+    {
+      "id": "prop_sandbags",
+      "type": "prop",
+      "path": "props/sandbags.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ساتر رملي",
+      "status": "missing",
+      "meta": {
+        "library_id": "sandbags"
+      }
+    },
+    {
+      "id": "prop_screen",
+      "type": "prop",
+      "path": "props/screen.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "شاشة عرض",
+      "status": "missing",
+      "meta": {
+        "library_id": "screen"
+      }
+    },
+    {
+      "id": "prop_street_lamp",
+      "type": "prop",
+      "path": "props/street_lamp.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "عمود إنارة",
+      "status": "missing",
+      "meta": {
+        "library_id": "street_lamp"
+      }
+    },
+    {
+      "id": "prop_tent",
+      "type": "prop",
+      "path": "props/tent.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "خيمة",
+      "status": "missing",
+      "meta": {
+        "library_id": "tent"
+      }
+    },
+    {
+      "id": "prop_watchtower",
+      "type": "prop",
+      "path": "props/watchtower.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "برج مراقبة",
+      "status": "missing",
+      "meta": {
+        "library_id": "watchtower"
+      }
+    },
+    {
+      "id": "prop_wooden_crate",
+      "type": "prop",
+      "path": "props/wooden_crate.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صناديق خشبية",
+      "status": "missing",
+      "meta": {
+        "library_id": "wooden_crate"
+      }
+    },
+    {
+      "id": "scenario_action",
+      "type": "scenario",
+      "path": "scenarios/action.json",
+      "bytes": 4081,
+      "sha256": "69dfd1dbad8c568c6c62478f4624942ee11ea9ac5ff4bf19e77f1ea5d0beb9bb",
+      "name_ar": "استوديو الأكشن",
+      "status": "ready",
+      "meta": {
+        "studio": "action"
+      }
+    },
+    {
+      "id": "scenario_battle",
+      "type": "scenario",
+      "path": "scenarios/battle.json",
+      "bytes": 4083,
+      "sha256": "a0d59f5f36de0600de0b243e8b0fa4b37b0a682bdabf7e9cf41c73c9e702b611",
+      "name_ar": "استوديو المعارك",
+      "status": "ready",
+      "meta": {
+        "studio": "battle"
+      }
+    },
+    {
+      "id": "scenario_explainer",
+      "type": "scenario",
+      "path": "scenarios/explainer.json",
+      "bytes": 4091,
+      "sha256": "27bc9760c481928db138e27b17909f904e8b3154de5754d01c16f21b8765b733",
+      "name_ar": "استوديو الشروحات",
+      "status": "ready",
+      "meta": {
+        "studio": "explainer"
+      }
+    },
+    {
+      "id": "scenario_free",
+      "type": "scenario",
+      "path": "scenarios/free.json",
+      "bytes": 4077,
+      "sha256": "10447b332649ff0a3c6d9dbd18e74e39891ac129e84963cd03259795796a18e0",
+      "name_ar": "الاستوديو الحر",
+      "status": "ready",
+      "meta": {
+        "studio": "free"
+      }
+    },
+    {
+      "id": "scenario_history",
+      "type": "scenario",
+      "path": "scenarios/history.json",
+      "bytes": 4085,
+      "sha256": "e65b838f2780ed3a3e2f7d55bc85ec1b79a6fc784a85e7aa760df32f6436035b",
+      "name_ar": "استوديو التاريخ",
+      "status": "ready",
+      "meta": {
+        "studio": "history"
+      }
+    },
+    {
+      "id": "scenario_story",
+      "type": "scenario",
+      "path": "scenarios/story.json",
+      "bytes": 4412,
+      "sha256": "d83f1851a18b36c1a17f07ef698f431670456ef386bcc3d8f657f43e974f8d85",
+      "name_ar": "استوديو القصص",
+      "status": "ready",
+      "meta": {
+        "studio": "story"
+      }
+    },
+    {
+      "id": "scenario_strategy",
+      "type": "scenario",
+      "path": "scenarios/strategy.json",
+      "bytes": 4087,
+      "sha256": "a0760d21be609aef42cb55016f862a84224c8f6598b4356d2118a8dd9e76b033",
+      "name_ar": "استوديو الخرائط",
+      "status": "ready",
+      "meta": {
+        "studio": "strategy"
+      }
+    },
+    {
+      "id": "scene_air_strike",
+      "type": "scene",
+      "path": "scenes/air_strike.json",
+      "bytes": 5400,
+      "sha256": "e419c62fa2e01c50b542eeb59d0bdb00337d09e616b896dc3060938f2fa60da8",
+      "name_ar": "ضربة جوية دقيقة",
+      "status": "ready",
+      "meta": {
+        "studio": "strategy",
+        "environment": "airbase"
+      }
+    },
+    {
+      "id": "scene_bab_clash",
+      "type": "scene",
+      "path": "scenes/bab_clash.json",
+      "bytes": 6465,
+      "sha256": "2b34c8360a71ff69334bd10e66ec5ca3bf051e220defdadb979a6247222cdec8",
+      "name_ar": "عملية حارة الباب — الاشتباك الأول",
+      "status": "ready",
+      "meta": {
+        "studio": "battle",
+        "environment": "aleppo_street"
+      }
+    },
+    {
+      "id": "scene_dawn_farewell",
+      "type": "scene",
+      "path": "scenes/dawn_farewell.json",
+      "bytes": 5008,
+      "sha256": "04bd67046f3007c1eaa4de7831bf49db19c6c045ef84f47c0ea4597ce045a9d0",
+      "name_ar": "وداع عند الفجر",
+      "status": "ready",
+      "meta": {
+        "studio": "story",
+        "environment": "green_village"
+      }
+    },
+    {
+      "id": "scene_five_seconds",
+      "type": "scene",
+      "path": "scenes/five_seconds.json",
+      "bytes": 4220,
+      "sha256": "3a72a449e7799c9138b196652c1ac1fe7d610d05c8c0f558dad1761623710d8a",
+      "name_ar": "قاعدة الخمس ثوانٍ",
+      "status": "ready",
+      "meta": {
+        "studio": "explainer",
+        "environment": "studio_stage"
+      }
+    },
+    {
+      "id": "scene_harbor_chase",
+      "type": "scene",
+      "path": "scenes/harbor_chase.json",
+      "bytes": 6382,
+      "sha256": "e6337bb4efc087ae157ce808277b115ada2d9c492ae644cb33ad39ae1e2b040d",
+      "name_ar": "مطاردة الميناء",
+      "status": "ready",
+      "meta": {
+        "studio": "action",
+        "environment": "harbor_docks"
+      }
+    },
+    {
+      "id": "scene_idea_stage",
+      "type": "scene",
+      "path": "scenes/idea_stage.json",
+      "bytes": 3395,
+      "sha256": "033d0c6830414114c64ca11751f860feeb8e04181662d852db71a72060505f4e",
+      "name_ar": "خشبة الأفكار — سرد وحوار سينمائي",
+      "status": "ready",
+      "meta": {
+        "studio": "story",
+        "environment": "studio_stage"
+      }
+    },
+    {
+      "id": "scene_machine_learning",
+      "type": "scene",
+      "path": "scenes/machine_learning.json",
+      "bytes": 3950,
+      "sha256": "ee42b146f8d6fb55c885b89ba37443fc927b718e3893a31704973a47697ea5d3",
+      "name_ar": "كيف تتعلّم الآلة؟",
+      "status": "ready",
+      "meta": {
+        "studio": "explainer",
+        "environment": "tech_lab"
+      }
+    },
+    {
+      "id": "scene_mlrs_storm",
+      "type": "scene",
+      "path": "scenes/mlrs_storm.json",
+      "bytes": 5124,
+      "sha256": "9d1cf7409e44ec0bada7666e10e0371ae9c59a33cd043af19d109ede20e3e1ec",
+      "name_ar": "عاصفة الراجمات — الجبهة الصحراوية",
+      "status": "ready",
+      "meta": {
+        "studio": "battle",
+        "environment": "desert_front"
+      }
+    },
+    {
+      "id": "scene_pincer",
+      "type": "scene",
+      "path": "scenes/pincer.json",
+      "bytes": 6363,
+      "sha256": "007f5e903eac9eea289bd93a157cceefada37f57a3682f650fcb3aacb68b6dac",
+      "name_ar": "خطة الكماشة",
+      "status": "ready",
+      "meta": {
+        "studio": "strategy",
+        "environment": "war_map"
+      }
+    },
+    {
+      "id": "scene_rain_duel",
+      "type": "scene",
+      "path": "scenes/rain_duel.json",
+      "bytes": 4550,
+      "sha256": "cafd43e3d7e817580326dce67b732e98c611e72346e36236bc90287c2d0d9288",
+      "name_ar": "مواجهة المطر — قتال قريب حقيقي",
+      "status": "ready",
+      "meta": {
+        "studio": "action",
+        "environment": "city_plaza"
+      }
+    },
+    {
+      "id": "scene_real_assets",
+      "type": "scene",
+      "path": "scenes/real_assets.json",
+      "bytes": 2435,
+      "sha256": "e13cf246abc24e9bf4b739a97be6f72bafbea682d4b68632d698d7daee4c585d",
+      "name_ar": "الأصول الحقيقية — أول مشهد",
+      "status": "ready",
+      "meta": {
+        "studio": "story",
+        "environment": "studio_stage"
+      }
+    },
+    {
+      "id": "scene_silk_road",
+      "type": "scene",
+      "path": "scenes/silk_road.json",
+      "bytes": 5995,
+      "sha256": "2ece0b5d5a9cc32624282ee98cfd8ec594aa4e251b3cb29a84d187557a600a05",
+      "name_ar": "كمين طريق الحرير",
+      "status": "ready",
+      "meta": {
+        "studio": "history",
+        "environment": "desert_front"
+      }
+    },
+    {
+      "id": "scene_sultan_council",
+      "type": "scene",
+      "path": "scenes/sultan_council.json",
+      "bytes": 4500,
+      "sha256": "002bacc8e077d6e149858cc6435d300d644143cce2170859d9dd77d4d6a2ab34",
+      "name_ar": "مجلس السلطان",
+      "status": "ready",
+      "meta": {
+        "studio": "history",
+        "environment": "palace_hall"
+      }
+    },
+    {
+      "id": "sfx_cannon",
+      "type": "sfx",
+      "path": "audio/sfx/cannon.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مدفع",
+      "status": "missing",
+      "meta": {
+        "slot": "cannon"
+      }
+    },
+    {
+      "id": "sfx_explosion",
+      "type": "sfx",
+      "path": "audio/sfx/explosion.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "انفجار",
+      "status": "missing",
+      "meta": {
+        "slot": "explosion"
+      }
+    },
+    {
+      "id": "sfx_flare",
+      "type": "sfx",
+      "path": "audio/sfx/flare.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "شعلة مضيئة",
+      "status": "missing",
+      "meta": {
+        "slot": "flare"
+      }
+    },
+    {
+      "id": "sfx_footstep",
+      "type": "sfx",
+      "path": "audio/sfx/footstep.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "خطوة مشي",
+      "status": "missing",
+      "meta": {
+        "slot": "footstep"
+      }
+    },
+    {
+      "id": "sfx_footstep_run",
+      "type": "sfx",
+      "path": "audio/sfx/footstep_run.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "خطوة ركض",
+      "status": "missing",
+      "meta": {
+        "slot": "footstep_run"
+      }
+    },
+    {
+      "id": "sfx_glass",
+      "type": "sfx",
+      "path": "audio/sfx/glass.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "زجاج متهشّم",
+      "status": "missing",
+      "meta": {
+        "slot": "glass"
+      }
+    },
+    {
+      "id": "sfx_gunshot",
+      "type": "sfx",
+      "path": "audio/sfx/gunshot.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "طلقة بندقية",
+      "status": "missing",
+      "meta": {
+        "slot": "gunshot"
+      }
+    },
+    {
+      "id": "sfx_gunshot_heavy",
+      "type": "sfx",
+      "path": "audio/sfx/gunshot_heavy.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "طلقة ثقيلة",
+      "status": "missing",
+      "meta": {
+        "slot": "gunshot_heavy"
+      }
+    },
+    {
+      "id": "sfx_kick",
+      "type": "sfx",
+      "path": "audio/sfx/kick.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ركلة",
+      "status": "missing",
+      "meta": {
+        "slot": "kick"
+      }
+    },
+    {
+      "id": "sfx_missile",
+      "type": "sfx",
+      "path": "audio/sfx/missile.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صاروخ",
+      "status": "missing",
+      "meta": {
+        "slot": "missile"
+      }
+    },
+    {
+      "id": "sfx_punch",
+      "type": "sfx",
+      "path": "audio/sfx/punch.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "لكمة",
+      "status": "missing",
+      "meta": {
+        "slot": "punch"
+      }
+    },
+    {
+      "id": "sfx_recoil",
+      "type": "sfx",
+      "path": "audio/sfx/recoil.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ارتداد السلاح",
+      "status": "missing",
+      "meta": {
+        "slot": "recoil"
+      }
+    },
+    {
+      "id": "sfx_sparks",
+      "type": "sfx",
+      "path": "audio/sfx/sparks.wav",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "شرر",
+      "status": "missing",
+      "meta": {
+        "slot": "sparks"
+      }
+    },
+    {
+      "id": "env_airbase_sky",
+      "type": "sky",
+      "path": "environments/airbase/sky.json",
+      "bytes": 319,
+      "sha256": "b59d6296eea2495c73274174c2384ebe5149835cefd79deac2d59546abe3deaa",
+      "name_ar": "القاعدة الجوية — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_aleppo_street_sky",
+      "type": "sky",
+      "path": "environments/aleppo_street/sky.json",
+      "bytes": 331,
+      "sha256": "1d2a54bd565291714167295b8ad0d589a8db7400f546c98c0a805794aee33bad",
+      "name_ar": "حارة الباب القديمة — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_city_plaza_sky",
+      "type": "sky",
+      "path": "environments/city_plaza/sky.json",
+      "bytes": 325,
+      "sha256": "104173633475c9efd53b5018d3d79cf2320e1cdae0e17074dd651242ca2f6bc3",
+      "name_ar": "ساحة المدينة — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_desert_front_sky",
+      "type": "sky",
+      "path": "environments/desert_front/sky.json",
+      "bytes": 329,
+      "sha256": "79e922f792df8e082706c58dff89b293a716bded76d8f8c84d1f09e7af4e1f7f",
+      "name_ar": "الجبهة الصحراوية — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_forest_dawn_sky",
+      "type": "sky",
+      "path": "environments/forest_dawn/sky.json",
+      "bytes": 327,
+      "sha256": "27fcaf3fc1a564027f71e89353c6bbe70f36553363b6a096b18b2097ef8953e2",
+      "name_ar": "الغابة — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_green_village_sky",
+      "type": "sky",
+      "path": "environments/green_village/sky.json",
+      "bytes": 331,
+      "sha256": "80f4d406784afbb19bdc2841b6fbb395fc842b39aa391356019e4029bfd68be9",
+      "name_ar": "القرية الخضراء — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_harbor_docks_sky",
+      "type": "sky",
+      "path": "environments/harbor_docks/sky.json",
+      "bytes": 329,
+      "sha256": "100dd3d409dc1c3cfb244bb261b57a6951822fdb15bb2ee8a55c916c204caa0d",
+      "name_ar": "ميناء الحاويات — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_mountain_pass_sky",
+      "type": "sky",
+      "path": "environments/mountain_pass/sky.json",
+      "bytes": 331,
+      "sha256": "484c06129e700880bb5921294204aeae5d893ec492443a44854948f5a24fdb4c",
+      "name_ar": "الممر الجبلي — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_palace_hall_sky",
+      "type": "sky",
+      "path": "environments/palace_hall/sky.json",
+      "bytes": 327,
+      "sha256": "f2f6c71ee3e2270da2ea79b79e359c096ec1342a3d922ae5d1ed90b0d2e83f09",
+      "name_ar": "قاعة العرش — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_studio_stage_sky",
+      "type": "sky",
+      "path": "environments/studio_stage/sky.json",
+      "bytes": 329,
+      "sha256": "84698a0d983367c78456cea74081c5839c4e2d18aec676235c14bff432220528",
+      "name_ar": "استوديو التصوير — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_tech_lab_sky",
+      "type": "sky",
+      "path": "environments/tech_lab/sky.json",
+      "bytes": 321,
+      "sha256": "44d6ac1cf11b62cad81ce4070dc276cc20f49461b38eec162b0eb75d81d02960",
+      "name_ar": "المختبر التقني — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "env_war_map_sky",
+      "type": "sky",
+      "path": "environments/war_map/sky.json",
+      "bytes": 319,
+      "sha256": "ea5cbb9d796175a5b1e422e585da2a5378759f58e1eac64035aaf05c9b1e20b6",
+      "name_ar": "خريطة العمليات — سماء",
+      "status": "ready"
+    },
+    {
+      "id": "veh_ambulance",
+      "type": "vehicle",
+      "path": "vehicles/ambulance.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "سيارة الإسعاف",
+      "status": "missing",
+      "meta": {
+        "library_id": "ambulance"
+      }
+    },
+    {
+      "id": "veh_apc",
+      "type": "vehicle",
+      "path": "vehicles/apc.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مدرعة العاصفة",
+      "status": "missing",
+      "meta": {
+        "library_id": "apc"
+      }
+    },
+    {
+      "id": "veh_artillery",
+      "type": "vehicle",
+      "path": "vehicles/artillery.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مدفع ميداني",
+      "status": "missing",
+      "meta": {
+        "library_id": "artillery"
+      }
+    },
+    {
+      "id": "veh_drone",
+      "type": "vehicle",
+      "path": "vehicles/drone.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "طائرة مسيّرة",
+      "status": "missing",
+      "meta": {
+        "library_id": "drone"
+      }
+    },
+    {
+      "id": "veh_fighter_jet",
+      "type": "vehicle",
+      "path": "vehicles/fighter_jet.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مقاتلة الرعد",
+      "status": "missing",
+      "meta": {
+        "library_id": "fighter_jet"
+      }
+    },
+    {
+      "id": "veh_helicopter",
+      "type": "vehicle",
+      "path": "vehicles/helicopter.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "مروحية الصقر",
+      "status": "missing",
+      "meta": {
+        "library_id": "helicopter"
+      }
+    },
+    {
+      "id": "veh_jeep",
+      "type": "vehicle",
+      "path": "vehicles/jeep.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "سيارة تكتيكية 4×4",
+      "status": "missing",
+      "meta": {
+        "library_id": "jeep"
+      }
+    },
+    {
+      "id": "veh_launcher",
+      "type": "vehicle",
+      "path": "vehicles/launcher.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "راجمة الصواريخ",
+      "status": "missing",
+      "meta": {
+        "library_id": "launcher"
+      }
+    },
+    {
+      "id": "veh_motorcycle",
+      "type": "vehicle",
+      "path": "vehicles/motorcycle.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "دراجة نارية",
+      "status": "missing",
+      "meta": {
+        "library_id": "motorcycle"
+      }
+    },
+    {
+      "id": "veh_sedan",
+      "type": "vehicle",
+      "path": "vehicles/sedan.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "سيارة مدنية",
+      "status": "missing",
+      "meta": {
+        "library_id": "sedan"
+      }
+    },
+    {
+      "id": "veh_tank",
+      "type": "vehicle",
+      "path": "vehicles/tank.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "دبابة الكاسر",
+      "status": "missing",
+      "meta": {
+        "library_id": "tank"
+      }
+    },
+    {
+      "id": "veh_truck",
+      "type": "vehicle",
+      "path": "vehicles/truck.glb",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "شاحنة الإمداد",
+      "status": "missing",
+      "meta": {
+        "library_id": "truck"
+      }
+    },
+    {
+      "id": "vfx_crate_smash",
+      "type": "vfx",
+      "path": "vfx/crate_smash.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تحطّم صناديق",
+      "status": "missing",
+      "meta": {
+        "effect": "crate_smash"
+      }
+    },
+    {
+      "id": "vfx_explosion",
+      "type": "vfx",
+      "path": "vfx/explosion.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "انفجار",
+      "status": "missing",
+      "meta": {
+        "effect": "explosion"
+      }
+    },
+    {
+      "id": "vfx_fire",
+      "type": "vfx",
+      "path": "vfx/fire.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "حريق",
+      "status": "missing",
+      "meta": {
+        "effect": "fire"
+      }
+    },
+    {
+      "id": "vfx_flare",
+      "type": "vfx",
+      "path": "vfx/flare.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "شعلة مضيئة",
+      "status": "missing",
+      "meta": {
+        "effect": "flare"
+      }
+    },
+    {
+      "id": "vfx_glass_shatter",
+      "type": "vfx",
+      "path": "vfx/glass_shatter.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "تهشّم زجاج",
+      "status": "missing",
+      "meta": {
+        "effect": "glass_shatter"
+      }
+    },
+    {
+      "id": "vfx_smoke_screen",
+      "type": "vfx",
+      "path": "vfx/smoke_screen.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "ستار دخاني",
+      "status": "missing",
+      "meta": {
+        "effect": "smoke_screen"
+      }
+    },
+    {
+      "id": "vfx_sparks",
+      "type": "vfx",
+      "path": "vfx/sparks.json",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "شرر",
+      "status": "missing",
+      "meta": {
+        "effect": "sparks"
+      }
+    },
+    {
+      "id": "voice_businessman",
+      "type": "voice",
+      "path": "audio/voice/businessman/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت رجل الأعمال",
+      "status": "missing",
+      "meta": {
+        "character": "char_businessman"
+      }
+    },
+    {
+      "id": "voice_cameraman",
+      "type": "voice",
+      "path": "audio/voice/cameraman/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت المصوّر",
+      "status": "missing",
+      "meta": {
+        "character": "char_cameraman"
+      }
+    },
+    {
+      "id": "voice_caravan",
+      "type": "voice",
+      "path": "audio/voice/caravan/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت قائد القافلة",
+      "status": "missing",
+      "meta": {
+        "character": "char_caravan"
+      }
+    },
+    {
+      "id": "voice_dania",
+      "type": "voice",
+      "path": "audio/voice/dania/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت دانيا",
+      "status": "missing",
+      "meta": {
+        "character": "char_dania"
+      }
+    },
+    {
+      "id": "voice_doctor",
+      "type": "voice",
+      "path": "audio/voice/doctor/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الطبيبة هدى",
+      "status": "missing",
+      "meta": {
+        "character": "char_doctor"
+      }
+    },
+    {
+      "id": "voice_fares",
+      "type": "voice",
+      "path": "audio/voice/fares/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت النقيب فارس",
+      "status": "missing",
+      "meta": {
+        "character": "char_fares"
+      }
+    },
+    {
+      "id": "voice_farmer",
+      "type": "voice",
+      "path": "audio/voice/farmer/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الفلاح",
+      "status": "missing",
+      "meta": {
+        "character": "char_farmer"
+      }
+    },
+    {
+      "id": "voice_general",
+      "type": "voice",
+      "path": "audio/voice/general/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الجنرال",
+      "status": "missing",
+      "meta": {
+        "character": "char_general"
+      }
+    },
+    {
+      "id": "voice_guardian",
+      "type": "voice",
+      "path": "audio/voice/guardian/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الحارس الغامض",
+      "status": "missing",
+      "meta": {
+        "character": "char_guardian"
+      }
+    },
+    {
+      "id": "voice_knight",
+      "type": "voice",
+      "path": "audio/voice/knight/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الفارس",
+      "status": "missing",
+      "meta": {
+        "character": "char_knight"
+      }
+    },
+    {
+      "id": "voice_layla",
+      "type": "voice",
+      "path": "audio/voice/layla/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت ليلى",
+      "status": "missing",
+      "meta": {
+        "character": "char_layla"
+      }
+    },
+    {
+      "id": "voice_medic",
+      "type": "voice",
+      "path": "audio/voice/medic/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت سلمى",
+      "status": "missing",
+      "meta": {
+        "character": "char_medic"
+      }
+    },
+    {
+      "id": "voice_merchant",
+      "type": "voice",
+      "path": "audio/voice/merchant/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت التاجر أبو سعيد",
+      "status": "missing",
+      "meta": {
+        "character": "char_merchant"
+      }
+    },
+    {
+      "id": "voice_pilot",
+      "type": "voice",
+      "path": "audio/voice/pilot/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الطيار مازن",
+      "status": "missing",
+      "meta": {
+        "character": "char_pilot"
+      }
+    },
+    {
+      "id": "voice_prisma_human",
+      "type": "voice",
+      "path": "audio/voice/prisma_human/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الإنسان المستورد",
+      "status": "missing",
+      "meta": {
+        "character": "char_prisma_human"
+      }
+    },
+    {
+      "id": "voice_rashid",
+      "type": "voice",
+      "path": "audio/voice/rashid/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت راشد",
+      "status": "missing",
+      "meta": {
+        "character": "char_rashid"
+      }
+    },
+    {
+      "id": "voice_robot",
+      "type": "voice",
+      "path": "audio/voice/robot/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الآلي R-7",
+      "status": "missing",
+      "meta": {
+        "character": "char_robot"
+      }
+    },
+    {
+      "id": "voice_sage",
+      "type": "voice",
+      "path": "audio/voice/sage/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الزاهد",
+      "status": "missing",
+      "meta": {
+        "character": "char_sage"
+      }
+    },
+    {
+      "id": "voice_salim",
+      "type": "voice",
+      "path": "audio/voice/salim/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الشيخ سليم",
+      "status": "missing",
+      "meta": {
+        "character": "char_salim"
+      }
+    },
+    {
+      "id": "voice_scholar",
+      "type": "voice",
+      "path": "audio/voice/scholar/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت العالم الحكيم",
+      "status": "missing",
+      "meta": {
+        "character": "char_scholar"
+      }
+    },
+    {
+      "id": "voice_shadow",
+      "type": "voice",
+      "path": "audio/voice/shadow/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الظل",
+      "status": "missing",
+      "meta": {
+        "character": "char_shadow"
+      }
+    },
+    {
+      "id": "voice_sniper",
+      "type": "voice",
+      "path": "audio/voice/sniper/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت صقر",
+      "status": "missing",
+      "meta": {
+        "character": "char_sniper"
+      }
+    },
+    {
+      "id": "voice_sultan",
+      "type": "voice",
+      "path": "audio/voice/sultan/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت السلطان",
+      "status": "missing",
+      "meta": {
+        "character": "char_sultan"
+      }
+    },
+    {
+      "id": "voice_tariq",
+      "type": "voice",
+      "path": "audio/voice/tariq/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت طارق",
+      "status": "missing",
+      "meta": {
+        "character": "char_tariq"
+      }
+    },
+    {
+      "id": "voice_teacher",
+      "type": "voice",
+      "path": "audio/voice/teacher/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الأستاذ كريم",
+      "status": "missing",
+      "meta": {
+        "character": "char_teacher"
+      }
+    },
+    {
+      "id": "voice_umm_khaled",
+      "type": "voice",
+      "path": "audio/voice/umm_khaled/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت أم خالد",
+      "status": "missing",
+      "meta": {
+        "character": "char_umm_khaled"
+      }
+    },
+    {
+      "id": "voice_worker",
+      "type": "voice",
+      "path": "audio/voice/worker/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت العامل",
+      "status": "missing",
+      "meta": {
+        "character": "char_worker"
+      }
+    },
+    {
+      "id": "voice_yusuf",
+      "type": "voice",
+      "path": "audio/voice/yusuf/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت الطفل يوسف",
+      "status": "missing",
+      "meta": {
+        "character": "char_yusuf"
+      }
+    },
+    {
+      "id": "voice_zaid",
+      "type": "voice",
+      "path": "audio/voice/zaid/greeting.ogg",
+      "bytes": 0,
+      "sha256": null,
+      "name_ar": "صوت زيد",
+      "status": "missing",
+      "meta": {
+        "character": "char_zaid"
+      }
+    }
+  ]
+}

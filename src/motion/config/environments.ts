@@ -14,8 +14,10 @@ export type WeatherId = "clear" | "rain" | "dust" | "snow" | "fog";
 export const WEATHERS: Record<WeatherId, string> = { clear: "صافٍ", rain: "مطر", dust: "غبار", snow: "ثلج", fog: "ضباب" };
 /** كيف تُركَّب أرضية أو مدينة ثلاثية الأبعاد بدل المباني المولَّدة. */
 export interface EnvironmentModelLook {
-  /** ملف الأرضية أو المدينة داخل `public/models/`. */
+  /** ملف الأرضية أو المدينة داخل `public/models/` (توافق قديم). */
   file?: string;
+  /** معرّف الأصل في manifest.json — يُقدَّم على `file`. */
+  asset?: string;
   /** ملفات مبانٍ تُوزَّع حول الخشبة (مبنى واحد أو حي كامل). */
   buildings?: string[];
   /** قوة الإضاءة الخاصة بالموديل (0 = بلا إضاءة مضافة). */

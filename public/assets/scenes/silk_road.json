@@ -1,0 +1,305 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_silk_road",
+  "name_ar": "كمين طريق الحرير",
+  "studio": "history",
+  "blurb": "قافلة وكمين وحارس في عاصفة غبار",
+  "environment": "desert_front",
+  "lights": "rig_sunset",
+  "camera": "cam_establishing",
+  "time_of_day": "sunset",
+  "weather": "dust",
+  "duration": 18,
+  "music": {
+    "track": "desert_wind",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "caravan_1",
+      "asset": "char_caravan",
+      "kind": "character",
+      "label": "قائد القافلة",
+      "start_position": {
+        "x": -9,
+        "y": 0,
+        "z": 1
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "merchant_1",
+      "asset": "char_merchant",
+      "kind": "character",
+      "label": "التاجر",
+      "start_position": {
+        "x": -10.6,
+        "y": 0,
+        "z": 2.2
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "guardian_1",
+      "asset": "char_guardian",
+      "kind": "character",
+      "label": "الحارس",
+      "start_position": {
+        "x": -8,
+        "y": 0,
+        "z": -1.2
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "shadow_1",
+      "asset": "char_shadow",
+      "kind": "character",
+      "label": "الظل",
+      "start_position": {
+        "x": 7,
+        "y": 0,
+        "z": -3
+      },
+      "start_facing": -90,
+      "initial_animation": "anim_idle",
+      "emotion": "angry"
+    },
+    {
+      "id": "tent_1",
+      "asset": "prop_tent",
+      "kind": "prop",
+      "start_position": {
+        "x": 8.4,
+        "y": 0,
+        "z": 3.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "fire_1",
+      "asset": "prop_campfire",
+      "kind": "prop",
+      "start_position": {
+        "x": 6.2,
+        "y": 0,
+        "z": 2
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "palm_1",
+      "asset": "prop_palm_tree",
+      "kind": "prop",
+      "start_position": {
+        "x": -2,
+        "y": 0,
+        "z": -4.6
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "caravan_1",
+      "dur": 3.6
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "طريق الحرير — قبيل الغروب",
+      "dur": 3
+    },
+    {
+      "t": 0.4,
+      "type": "move",
+      "actor": "caravan_1",
+      "to": {
+        "x": -3,
+        "z": 0.8
+      },
+      "speed": "walk",
+      "dur": 4.5
+    },
+    {
+      "t": 0.6,
+      "type": "move",
+      "actor": "merchant_1",
+      "to": {
+        "x": -4.6,
+        "z": 2
+      },
+      "speed": "walk",
+      "dur": 4.5
+    },
+    {
+      "t": 0.8,
+      "type": "move",
+      "actor": "guardian_1",
+      "to": {
+        "x": -2.2,
+        "z": -1
+      },
+      "speed": "walk",
+      "dur": 4.4,
+      "emotion": "focused"
+    },
+    {
+      "t": 5,
+      "type": "camera_cut",
+      "shot": "cam_ground_level",
+      "target": "guardian_1",
+      "dur": 2.4
+    },
+    {
+      "t": 5.3,
+      "type": "animation",
+      "actor": "guardian_1",
+      "animation": "look_around",
+      "dur": 2,
+      "emotion": "focused"
+    },
+    {
+      "t": 5.5,
+      "type": "animation",
+      "actor": "caravan_1",
+      "animation": "point",
+      "dur": 1.8,
+      "emotion": "fear",
+      "look_at": "shadow_1"
+    },
+    {
+      "t": 7,
+      "type": "music",
+      "track": "war_drums",
+      "volume": 0.5,
+      "fade": 0.6
+    },
+    {
+      "t": 7.2,
+      "type": "camera_cut",
+      "shot": "cam_whip_pan",
+      "target": "shadow_1",
+      "dur": 1.8
+    },
+    {
+      "t": 7.3,
+      "type": "move",
+      "actor": "shadow_1",
+      "to": {
+        "x": -0.5,
+        "z": -1.2
+      },
+      "speed": "run",
+      "dur": 2.2,
+      "emotion": "angry"
+    },
+    {
+      "t": 7.6,
+      "type": "animation",
+      "actor": "merchant_1",
+      "animation": "crouch",
+      "dur": 6,
+      "emotion": "fear"
+    },
+    {
+      "t": 9.6,
+      "type": "camera_cut",
+      "shot": "cam_handheld_action",
+      "target": "guardian_1",
+      "dur": 4.2
+    },
+    {
+      "t": 9.7,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "kick",
+      "dur": 1.1,
+      "emotion": "angry",
+      "look_at": "guardian_1"
+    },
+    {
+      "t": 9.9,
+      "type": "animation",
+      "actor": "guardian_1",
+      "animation": "dodge",
+      "dur": 1,
+      "emotion": "focused",
+      "look_at": "shadow_1"
+    },
+    {
+      "t": 11,
+      "type": "animation",
+      "actor": "guardian_1",
+      "animation": "punch",
+      "dur": 1,
+      "emotion": "angry",
+      "look_at": "shadow_1"
+    },
+    {
+      "t": 11.3,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "hit",
+      "dur": 1,
+      "emotion": "fear",
+      "look_at": "guardian_1"
+    },
+    {
+      "t": 12.3,
+      "type": "animation",
+      "actor": "guardian_1",
+      "animation": "kick",
+      "dur": 1.1,
+      "emotion": "angry",
+      "look_at": "shadow_1"
+    },
+    {
+      "t": 12.8,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "fall",
+      "dur": 5
+    },
+    {
+      "t": 13.6,
+      "type": "camera_cut",
+      "shot": "cam_orbit_dramatic",
+      "target": "guardian_1",
+      "dur": 4.2
+    },
+    {
+      "t": 13.8,
+      "type": "music",
+      "track": "desert_wind",
+      "volume": 0.5,
+      "fade": 1.2
+    },
+    {
+      "t": 14,
+      "type": "animation",
+      "actor": "caravan_1",
+      "animation": "celebrate",
+      "dur": 2.6,
+      "emotion": "happy"
+    },
+    {
+      "t": 14.2,
+      "type": "caption",
+      "text": "مرّت القافلة بسلام.",
+      "dur": 3.2
+    }
+  ]
+}

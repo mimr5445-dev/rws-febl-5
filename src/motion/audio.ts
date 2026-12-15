@@ -1,5 +1,6 @@
 import { masterVolume, musicFileFor, type MusicTrackId } from "./catalog";
 import { resolveSoundUrl, userAssetUrl } from "./user-assets";
+import { assetUrl } from "./assets/loader";
 
 /**
  * Zero-latency procedural Web Audio engine for Rakan Motion Studio.
@@ -106,7 +107,24 @@ export class MotionAudio {
   }
 
   private fileUrlFor(sfx: string): string | undefined {
-    return resolveSoundUrl(`sound:sfx:${sfx}`);
+    return resolveSoundUrl(`sound:sfx:${sfx}`) ?? assetUrl(`sfx_${sfx}`);
+  }
+
+  /** صوت شخصية مسجّل من ملف (`audio/voice/…`) — يُشغَّل على باص مستقل. */
+  playVoice(voiceAssetId: string, volume = 1) {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
+    const url = assetUrl(voiceAssetId);
+    if (!url) return;
+    void this.loadFile(url).then((buffer) => {
+      if (!buffer || !this.ctx || !this.master) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      const gain = this.ctx.createGain();
+      gain.gain.value = Math.min(1, Math.max(0, volume));
+      src.connect(gain).connect(this.master);
+      src.start();
+    });
   }
 
   /** يشغّل مؤثرًا حقيقيًا إن وُجد ملفه، وإلا يعيد false ليُشغَّل المولَّد. */
@@ -126,6 +144,62 @@ export class MotionAudio {
       src.start();
     });
     return true;
+  }
+
+  /** يشغّل مؤثرًا بالاسم من الخط الزمني (حدث `sound`). */
+  playSound(name: string, volume = 1) {
+    switch (name) {
+      case "footstep":
+        this.playFootstep(false);
+        break;
+      case "footstep_run":
+        this.playFootstep(true);
+        break;
+      case "punch":
+        this.playPunchOrKick(false);
+        break;
+      case "kick":
+        this.playPunchOrKick(true);
+        break;
+      case "gunshot":
+        this.playGunshot(false);
+        break;
+      case "gunshot_heavy":
+        this.playGunshot(true);
+        break;
+      case "cannon":
+        this.playCannon();
+        break;
+      case "missile":
+        this.playMissileLaunch();
+        break;
+      case "explosion":
+        this.playExplosion();
+        break;
+      case "glass":
+        this.playGlassShatter();
+        break;
+      case "recoil":
+        this.playGunshot(false);
+        break;
+      case "flare":
+        this.playMissileLaunch(0.8);
+        break;
+      default: {
+        const ctx = this.ensure();
+        const url = this.fileUrlFor(name);
+        if (!ctx || !url) return;
+        void this.loadFile(url).then((buffer) => {
+          if (!buffer || !this.ctx || !this.master) return;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+          const gain = this.ctx.createGain();
+          gain.gain.value = Math.min(1, Math.max(0, volume));
+          src.connect(gain).connect(this.master);
+          src.start();
+        });
+      }
+    }
   }
 
   playFootstep(running = false) {
@@ -345,7 +419,8 @@ export class MotionAudio {
     this.stopMusic(0.35);
     this.currentTrack = track;
     // A real music file for this track wins over the generated bed.
-    const musicUrl = userAssetUrl(`sound:music:${track}`) ?? musicFileFor(track);
+    const musicUrl =
+      userAssetUrl(`sound:music:${track}`) ?? assetUrl(`music_${track}`) ?? musicFileFor(track);
     if (musicUrl) {
       const t0 = ctx.currentTime;
       const bus0 = ctx.createGain();

@@ -1,0 +1,455 @@
+{
+  "format": "rakan.animations",
+  "version": 1,
+  "skeleton": "Humanoid (Hips/Spine/Head/Arms/Legs) — Mixamo-compatible",
+  "clips": [
+    {
+      "id": "anim_idle",
+      "clip": "Idle",
+      "name_ar": "وقوف حيّ",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/idle.glb",
+      "aliases": [
+        "Idle",
+        "idle",
+        "Standing Idle",
+        "Breathing Idle"
+      ]
+    },
+    {
+      "id": "anim_walk",
+      "clip": "Walk",
+      "name_ar": "مشي",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/walk.glb",
+      "aliases": [
+        "Walk",
+        "Walking",
+        "walk",
+        "WalkForward"
+      ]
+    },
+    {
+      "id": "anim_run",
+      "clip": "Run",
+      "name_ar": "ركض",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/run.glb",
+      "aliases": [
+        "Run",
+        "Running",
+        "run",
+        "Sprint"
+      ]
+    },
+    {
+      "id": "anim_sneak",
+      "clip": "Sneak",
+      "name_ar": "تسلّل",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/sneak.glb",
+      "aliases": [
+        "Sneak",
+        "CrouchWalk",
+        "Sneaking"
+      ]
+    },
+    {
+      "id": "anim_crawl",
+      "clip": "Crawl",
+      "name_ar": "زحف",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/crawl.glb",
+      "aliases": [
+        "Crawl",
+        "Prone",
+        "Crawling"
+      ]
+    },
+    {
+      "id": "anim_jump",
+      "clip": "Jump",
+      "name_ar": "قفز",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/jump.glb",
+      "aliases": [
+        "Jump",
+        "JumpStart",
+        "JumpUp"
+      ]
+    },
+    {
+      "id": "anim_dodge",
+      "clip": "Dodge",
+      "name_ar": "مراوغة",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/dodge.glb",
+      "aliases": [
+        "Dodge",
+        "Roll",
+        "DodgeForward"
+      ]
+    },
+    {
+      "id": "anim_crouch",
+      "clip": "Crouch",
+      "name_ar": "انخفاض",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/crouch.glb",
+      "aliases": [
+        "Crouch",
+        "CrouchIdle",
+        "Kneel"
+      ]
+    },
+    {
+      "id": "anim_look_around",
+      "clip": "LookAround",
+      "name_ar": "ترقّب",
+      "category": "move",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/look_around.glb",
+      "aliases": [
+        "LookAround",
+        "Scan",
+        "Look"
+      ]
+    },
+    {
+      "id": "anim_aim",
+      "clip": "Aim",
+      "name_ar": "تصويب",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/aim.glb",
+      "aliases": [
+        "Aim",
+        "Aiming",
+        "RifleAim",
+        "AimIdle"
+      ]
+    },
+    {
+      "id": "anim_fire",
+      "clip": "Fire",
+      "name_ar": "إطلاق نار",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/fire.glb",
+      "aliases": [
+        "Fire",
+        "Shoot",
+        "Firing",
+        "RifleFire"
+      ]
+    },
+    {
+      "id": "anim_punch",
+      "clip": "Punch",
+      "name_ar": "لكمة",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/punch.glb",
+      "aliases": [
+        "Punch",
+        "Punching",
+        "Jab",
+        "Hook"
+      ]
+    },
+    {
+      "id": "anim_kick",
+      "clip": "Kick",
+      "name_ar": "ركلة",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/kick.glb",
+      "aliases": [
+        "Kick",
+        "Kicking"
+      ]
+    },
+    {
+      "id": "anim_throw",
+      "clip": "Throw",
+      "name_ar": "رمي قنبلة",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/throw.glb",
+      "aliases": [
+        "Throw",
+        "GrenadeThrow"
+      ]
+    },
+    {
+      "id": "anim_hit",
+      "clip": "Hit",
+      "name_ar": "تأثّر بضربة",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/hit.glb",
+      "aliases": [
+        "Hit",
+        "HitReact",
+        "Damage",
+        "TakeDamage"
+      ]
+    },
+    {
+      "id": "anim_fall",
+      "clip": "Fall",
+      "name_ar": "سقوط",
+      "category": "combat",
+      "duration": 2,
+      "loop": false,
+      "file": "animations/fall.glb",
+      "aliases": [
+        "Fall",
+        "Death",
+        "DeathFall"
+      ]
+    },
+    {
+      "id": "anim_point",
+      "clip": "Point",
+      "name_ar": "إشارة وأمر",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/point.glb",
+      "aliases": [
+        "Point",
+        "Pointing",
+        "Order"
+      ]
+    },
+    {
+      "id": "anim_talk",
+      "clip": "Talk",
+      "name_ar": "حديث",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/talk.glb",
+      "aliases": [
+        "Talk",
+        "Talking",
+        "Talking1",
+        "Talking2"
+      ]
+    },
+    {
+      "id": "anim_wave",
+      "clip": "Wave",
+      "name_ar": "تلويح",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/wave.glb",
+      "aliases": [
+        "Wave",
+        "Waving",
+        "Hello"
+      ]
+    },
+    {
+      "id": "anim_salute",
+      "clip": "Salute",
+      "name_ar": "تحية عسكرية",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/salute.glb",
+      "aliases": [
+        "Salute",
+        "MilitarySalute"
+      ]
+    },
+    {
+      "id": "anim_celebrate",
+      "clip": "Victory",
+      "name_ar": "انتصار",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/celebrate.glb",
+      "aliases": [
+        "Victory",
+        "Celebrate",
+        "Cheer"
+      ]
+    },
+    {
+      "id": "anim_clap",
+      "clip": "Clap",
+      "name_ar": "تصفيق",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/clap.glb",
+      "aliases": [
+        "Clap",
+        "Clapping",
+        "Applaud"
+      ]
+    },
+    {
+      "id": "anim_bow",
+      "clip": "Bow",
+      "name_ar": "انحناءة احترام",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/bow.glb",
+      "aliases": [
+        "Bow",
+        "Bowing"
+      ]
+    },
+    {
+      "id": "anim_shout",
+      "clip": "Shout",
+      "name_ar": "صراخ",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/shout.glb",
+      "aliases": [
+        "Shout",
+        "Yell",
+        "Scream"
+      ]
+    },
+    {
+      "id": "anim_laugh",
+      "clip": "Laugh",
+      "name_ar": "ضحك",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/laugh.glb",
+      "aliases": [
+        "Laugh",
+        "Laughing"
+      ]
+    },
+    {
+      "id": "anim_cry",
+      "clip": "Cry",
+      "name_ar": "بكاء",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/cry.glb",
+      "aliases": [
+        "Cry",
+        "Crying",
+        "Sad"
+      ]
+    },
+    {
+      "id": "anim_think",
+      "clip": "Think",
+      "name_ar": "تفكير",
+      "category": "express",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/think.glb",
+      "aliases": [
+        "Think",
+        "Thinking"
+      ]
+    },
+    {
+      "id": "anim_sit",
+      "clip": "Sit",
+      "name_ar": "جلوس",
+      "category": "life",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/sit.glb",
+      "aliases": [
+        "Sit",
+        "Sitting",
+        "SitDown"
+      ]
+    },
+    {
+      "id": "anim_kneel",
+      "clip": "Kneel",
+      "name_ar": "جثوّ",
+      "category": "life",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/kneel.glb",
+      "aliases": [
+        "Kneel",
+        "Kneeling"
+      ]
+    },
+    {
+      "id": "anim_pray",
+      "clip": "Pray",
+      "name_ar": "دعاء",
+      "category": "life",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/pray.glb",
+      "aliases": [
+        "Pray",
+        "Praying",
+        "Dua"
+      ]
+    },
+    {
+      "id": "anim_handshake",
+      "clip": "Handshake",
+      "name_ar": "مصافحة",
+      "category": "life",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/handshake.glb",
+      "aliases": [
+        "Handshake",
+        "ShakeHands"
+      ]
+    },
+    {
+      "id": "anim_phone",
+      "clip": "Phone",
+      "name_ar": "مكالمة",
+      "category": "life",
+      "duration": 2,
+      "loop": true,
+      "file": "animations/phone.glb",
+      "aliases": [
+        "Phone",
+        "PhoneCall",
+        "Calling"
+      ]
+    }
+  ]
+}

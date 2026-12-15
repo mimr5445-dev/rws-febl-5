@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_tech_lab",
+  "asset_id": "env_tech_lab",
+  "name_ar": "المختبر التقني",
+  "name_en": "TECH LAB",
+  "mood": "مستقبلي",
+  "desc": "أرضية لامعة وخوادم مضيئة وطاولة هولوغرام.",
+  "indoor": true,
+  "time_of_day": "night",
+  "weather": "clear",
+  "swatch": [
+    "#12303a",
+    "#14181f"
+  ],
+  "lights": "rig_indoor",
+  "ground": "env_tech_lab_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": null
+}

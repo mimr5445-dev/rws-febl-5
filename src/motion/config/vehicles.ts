@@ -18,8 +18,10 @@ export const VEHICLE_CLASSES: Record<VehicleClass, string> = {
 };
 /** كيف تُركّب آلية ثلاثية الأبعاد: ملف GLB ونقطة الفوهة والإطارات المتحركة. */
 export interface VehicleModelLook {
-  /** رابط الملف داخل `public/models/` مثل `/models/tank.glb`. */
-  file: string;
+  /** رابط الملف داخل `public/models/` مثل `/models/tank.glb` (توافق قديم). */
+  file?: string;
+  /** معرّف الأصل في manifest.json — يُقدَّم على `file`. */
+  asset?: string;
   /** أسماء العُقد التي تدور (عجلات/مراوح) داخل الملف. */
   spinningNodes?: string[];
   /** اسم العقدة التي تدور نحو الهدف (البرج). */
@@ -32,6 +34,8 @@ export interface VehicleModelLook {
   scale?: number;
   /** إزاحة رأسية إن كان الموديل لا يقف على الأرض. */
   yOffset?: number;
+  /** توسيط الموديل أفقيًا. */
+  centerXZ?: boolean;
 }
 
 interface VehicleBase {

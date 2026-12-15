@@ -1,0 +1,20 @@
+{
+  "format": "rakan.sky",
+  "version": 1,
+  "id": "env_airbase_sky",
+  "place": "airbase",
+  "gradient": [
+    "#2f6fb5",
+    "#7fb3e0",
+    "#d9ecf7"
+  ],
+  "fog_color": "#a9bfd0",
+  "fog_density": {
+    "clear": 0.011,
+    "rain": 0.018,
+    "dust": 0.032,
+    "snow": 0.021,
+    "fog": 0.046
+  },
+  "exposure": 1
+}

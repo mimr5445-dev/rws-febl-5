@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_airbase",
+  "asset_id": "env_airbase",
+  "name_ar": "القاعدة الجوية",
+  "name_en": "AIR BASE",
+  "mood": "عملياتي",
+  "desc": "مدرج وحظائر طائرات وبرج مراقبة ورادار.",
+  "indoor": false,
+  "time_of_day": "day",
+  "weather": "clear",
+  "swatch": [
+    "#7fb3e0",
+    "#3a3d42"
+  ],
+  "lights": "rig_day",
+  "ground": "env_airbase_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_wind"
+}

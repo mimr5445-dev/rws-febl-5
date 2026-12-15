@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_forest_dawn",
+  "asset_id": "env_forest_dawn",
+  "name_ar": "الغابة",
+  "name_en": "DEEP FOREST",
+  "mood": "غامض",
+  "desc": "أشجار كثيفة وصخور وجذع ساقط.",
+  "indoor": false,
+  "time_of_day": "dawn",
+  "weather": "fog",
+  "swatch": [
+    "#c98a6a",
+    "#3f4a2e"
+  ],
+  "lights": "rig_dawn",
+  "ground": "env_forest_dawn_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_wind"
+}

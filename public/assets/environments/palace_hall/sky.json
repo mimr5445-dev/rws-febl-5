@@ -1,0 +1,20 @@
+{
+  "format": "rakan.sky",
+  "version": 1,
+  "id": "env_palace_hall_sky",
+  "place": "palace_hall",
+  "gradient": [
+    "#0b0c10",
+    "#16161c",
+    "#22201e"
+  ],
+  "fog_color": "#121116",
+  "fog_density": {
+    "clear": 0.011,
+    "rain": 0.018,
+    "dust": 0.032,
+    "snow": 0.021,
+    "fog": 0.046
+  },
+  "exposure": 1
+}

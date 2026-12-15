@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_mountain_pass",
+  "asset_id": "env_mountain_pass",
+  "name_ar": "الممر الجبلي",
+  "name_en": "MOUNTAIN PASS",
+  "mood": "قاسٍ",
+  "desc": "قمم مثلجة وأشجار صنوبر وأرض بيضاء.",
+  "indoor": false,
+  "time_of_day": "day",
+  "weather": "snow",
+  "swatch": [
+    "#d9ecf7",
+    "#e6ebf1"
+  ],
+  "lights": "rig_day",
+  "ground": "env_mountain_pass_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_wind"
+}

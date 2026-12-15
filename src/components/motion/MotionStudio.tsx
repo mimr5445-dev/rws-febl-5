@@ -79,6 +79,8 @@ const LANE_COLOR = ["#f59e56", "#4fd1c5", "#64b5f6", "#ef5350", "#b39ddb"];
 function eventSpan(ev: MotionEvent): number {
   if (ev.type === "vfx") return 0.5;
   if (ev.type === "music") return ev.fade ?? 1;
+  if (ev.type === "voice") return 3;
+  if (ev.type === "sound") return 0.6;
   return ev.dur ?? 1;
 }
 
@@ -100,6 +102,10 @@ function eventSummary(ev: MotionEvent): string {
       return `صوت · ${MUSIC_TRACKS[ev.track].name}`;
     case "caption":
       return `نص · ${ev.text.slice(0, 22)}`;
+    case "voice":
+      return `صوت · ${ev.actor}`;
+    case "sound":
+      return `مؤثر · ${ev.sound}`;
   }
 }
 

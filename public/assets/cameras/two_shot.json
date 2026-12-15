@@ -1,0 +1,31 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_two_shot",
+  "mode": "two_shot",
+  "name_ar": "لقطة ثنائية",
+  "description": "تجمع الهدف وأقرب شخصية إليه.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "pair_toward",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 0,
+        "y": 0.34999999999999987,
+        "z": 5.35
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

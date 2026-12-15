@@ -105,6 +105,24 @@ export type MotionEvent =
   | {
       id?: string;
       t: number;
+      type: "voice";
+      /** ممثل من cast. */
+      actor: string;
+      /** معرّف ملف الصوت في manifest.json (مثل voice_rashid). */
+      voice: string;
+      volume?: number;
+    }
+  | {
+      id?: string;
+      t: number;
+      type: "sound";
+      /** اسم مؤثر من `AUDIO_SFX_SLOTS` (مثل explosion). */
+      sound: string;
+      volume?: number;
+    }
+  | {
+      id?: string;
+      t: number;
       type: "caption";
       text: string;
       dur: number;
@@ -355,6 +373,29 @@ export function validateMotionScenario(
           mode: mode as CameraModeId,
           target: typeof ev.target === "string" && castIds.has(ev.target) ? ev.target : undefined,
           dur: Number.isFinite(dur) && dur > 0 ? dur : 3.5,
+        });
+      } else if (type === "voice") {
+        const actor = String(ev.actor ?? "");
+        if (!castIds.has(actor)) return { ok: false, error: `${at}: الممثل "${actor}" غير موجود.` };
+        const voice = String(ev.voice ?? "").trim();
+        if (!voice) return { ok: false, error: `${at}: معرّف الصوت voice مطلوب.` };
+        events.push({
+          id,
+          t,
+          type: "voice",
+          actor,
+          voice,
+          volume: Number.isFinite(Number(ev.volume)) ? Math.min(1, Math.max(0, Number(ev.volume))) : 1,
+        });
+      } else if (type === "sound") {
+        const sound = String(ev.sound ?? "").trim();
+        if (!sound) return { ok: false, error: `${at}: اسم المؤثر sound مطلوب.` };
+        events.push({
+          id,
+          t,
+          type: "sound",
+          sound,
+          volume: Number.isFinite(Number(ev.volume)) ? Math.min(1, Math.max(0, Number(ev.volume))) : 1,
         });
       } else if (type === "music") {
         const tr = String(ev.track ?? "silence");

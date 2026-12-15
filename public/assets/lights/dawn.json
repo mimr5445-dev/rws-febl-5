@@ -1,0 +1,68 @@
+{
+  "format": "rakan.lights",
+  "version": 1,
+  "id": "rig_dawn",
+  "name_ar": "إضاءة dawn",
+  "time_of_day": "dawn",
+  "weather_dim": {
+    "clear": 1,
+    "rain": 0.7,
+    "dust": 0.78,
+    "snow": 0.88,
+    "fog": 0.62
+  },
+  "lights": [
+    {
+      "type": "directional",
+      "color": "#ffcfa0",
+      "intensity": 1.9,
+      "position": [
+        -9,
+        6,
+        7
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "cast_shadow": true
+    },
+    {
+      "type": "directional",
+      "color": "#88a8e0",
+      "intensity": 0.6,
+      "position": [
+        -10,
+        8,
+        -9
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "directional",
+      "color": "#ffb470",
+      "intensity": 0.3,
+      "position": [
+        0,
+        4,
+        12
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "hemisphere",
+      "color": "#a9b4d0",
+      "ground_color": "#3a2c22",
+      "intensity": 0.9
+    }
+  ]
+}

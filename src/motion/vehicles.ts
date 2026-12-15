@@ -3,17 +3,26 @@ import { PROPS, VEHICLES, type PropAssetId, type VehicleAssetId } from "./catalo
 import { buildExtraProp, buildExtraVehicle } from "./vehicles-extra";
 import { cloneModel, loadModel, measure, prepareModel } from "./assets3d";
 import { userAssetUrl } from "./user-assets";
+import { assetUrl, assets } from "./assets/loader";
 
-/** الملف ثلاثي الأبعاد للآلية: من الهاتف أولًا، ثم من `config/vehicles.ts`. */
+/** الملف ثلاثي الأبعاد للآلية: الهاتف، ثم manifest.json، ثم المسار القديم. */
 export function vehicleModelUrl(assetId: VehicleAssetId): string | undefined {
   const spec = VEHICLES[assetId];
-  return userAssetUrl(`model:vehicle:${assetId}`) ?? spec.model?.file;
+  return (
+    userAssetUrl(`model:vehicle:${assetId}`) ??
+    assetUrl(spec.model?.asset ?? `veh_${assetId}`) ??
+    spec.model?.file
+  );
 }
 
-/** الملف ثلاثي الأبعاد للجسم/المبنى: من الهاتف أولًا، ثم من `config/props.ts`. */
+/** الملف ثلاثي الأبعاد للجسم/المبنى: الهاتف، ثم manifest.json، ثم المسار القديم. */
 export function propModelUrl(assetId: PropAssetId): string | undefined {
   const spec = PROPS[assetId];
-  return userAssetUrl(`model:prop:${assetId}`) ?? spec.model?.file;
+  return (
+    userAssetUrl(`model:prop:${assetId}`) ??
+    assetUrl(spec.model?.asset ?? `prop_${assetId}`) ??
+    spec.model?.file
+  );
 }
 
 function makeBadge(text: string): THREE.Sprite {
@@ -416,7 +425,7 @@ export class ArticulatedVehicle {
   /** يُركّب ملف GLB للآلية بدل الهيكل المولَّد ويحافظ على السلوك. */
   async attachRealModel() {
     const spec = VEHICLES[this.assetId];
-    const url = vehicleModelUrl(this.assetId);
+    const url = vehicleModelUrl(this.assetId) ?? (await assets.resolveUrl(spec.model?.asset ?? `veh_${this.assetId}`));
     if (!url) return;
     const loaded = await loadModel(url).catch(() => null);
     if (!loaded) return;
@@ -567,7 +576,7 @@ export class DestructibleProp {
   /** مبنى أو جسم حقيقي من ملف GLB بدل الشكل المولَّد. */
   private async attachRealModelFile() {
     const spec = PROPS[this.assetId];
-    const url = propModelUrl(this.assetId);
+    const url = propModelUrl(this.assetId) ?? (await assets.resolveUrl(spec.model?.asset ?? `prop_${this.assetId}`));
     if (!url) return;
     const loaded = await loadModel(url).catch(() => null);
     if (!loaded) return;

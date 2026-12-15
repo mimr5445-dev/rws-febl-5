@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_establishing",
+  "mode": "establishing",
+  "name_ar": "تأسيسية",
+  "description": "انجراف بطيء يكشف المكان.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": -5.5,
+        "y": 4.5,
+        "z": 13.5
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": -1.3499999999999996,
+        "y": 3.4000000000000004,
+        "z": 11.35
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 2.8000000000000007,
+        "y": 2.3,
+        "z": 9.2
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

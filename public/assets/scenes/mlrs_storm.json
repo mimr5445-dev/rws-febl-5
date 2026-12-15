@@ -1,0 +1,261 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_mlrs_storm",
+  "name_ar": "عاصفة الراجمات — الجبهة الصحراوية",
+  "studio": "battle",
+  "blurb": "راجمة ومدرعة ومسيّرة على الجبهة",
+  "environment": "desert_front",
+  "lights": "rig_sunset",
+  "camera": "cam_top_tactical",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 18,
+  "music": {
+    "track": "war_drums",
+    "volume": 0.55,
+    "fade_in": 1.2,
+    "fade_out": 2
+  },
+  "actors": [
+    {
+      "id": "launcher_1",
+      "asset": "veh_launcher",
+      "kind": "vehicle",
+      "label": "راجمة الصواريخ",
+      "start_position": {
+        "x": -8.5,
+        "y": 0,
+        "z": 2.5
+      },
+      "start_facing": 75,
+      "initial_animation": null
+    },
+    {
+      "id": "apc_1",
+      "asset": "veh_apc",
+      "kind": "vehicle",
+      "label": "مدرعة العاصفة",
+      "start_position": {
+        "x": -7.5,
+        "y": 0,
+        "z": -3.2
+      },
+      "start_facing": 85,
+      "initial_animation": null
+    },
+    {
+      "id": "heli_1",
+      "asset": "veh_helicopter",
+      "kind": "vehicle",
+      "label": "مروحية الصقر",
+      "start_position": {
+        "x": -11,
+        "y": 5.5,
+        "z": -6
+      },
+      "start_facing": 70,
+      "initial_animation": null
+    },
+    {
+      "id": "drone_1",
+      "asset": "veh_drone",
+      "kind": "vehicle",
+      "label": "مسيّرة استطلاع",
+      "start_position": {
+        "x": 3.5,
+        "y": 4.8,
+        "z": 2.5
+      },
+      "start_facing": -120,
+      "initial_animation": null
+    },
+    {
+      "id": "fares_1",
+      "asset": "char_fares",
+      "kind": "character",
+      "label": "النقيب فارس",
+      "start_position": {
+        "x": -3,
+        "y": 0,
+        "z": 4.5
+      },
+      "start_facing": 70,
+      "initial_animation": "anim_idle",
+      "emotion": "focused"
+    },
+    {
+      "id": "barrel_1",
+      "asset": "prop_fuel_barrel",
+      "kind": "prop",
+      "label": "هدف الوقود",
+      "start_position": {
+        "x": 6.8,
+        "y": 0,
+        "z": -1.2
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "crate_1",
+      "asset": "prop_wooden_crate",
+      "kind": "prop",
+      "label": "مستودع الذخيرة",
+      "start_position": {
+        "x": 7.4,
+        "y": 0,
+        "z": 0.2
+      },
+      "start_facing": 15,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_top_tactical",
+      "target": "launcher_1",
+      "dur": 3.5
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "تشكيل الجبهة — تحرّك الراجمة والمدرعة",
+      "dur": 3.2
+    },
+    {
+      "t": 0.4,
+      "type": "vehicle_move",
+      "actor": "launcher_1",
+      "to": {
+        "x": -4.2,
+        "y": 0,
+        "z": 1.8
+      },
+      "dur": 3.8
+    },
+    {
+      "t": 0.6,
+      "type": "vehicle_move",
+      "actor": "apc_1",
+      "to": {
+        "x": -1.2,
+        "y": 0,
+        "z": -2.8
+      },
+      "dur": 4.5
+    },
+    {
+      "t": 1,
+      "type": "animation",
+      "actor": "fares_1",
+      "animation": "salute",
+      "dur": 2,
+      "emotion": "focused"
+    },
+    {
+      "t": 3.6,
+      "type": "camera_cut",
+      "shot": "cam_low_hero",
+      "target": "launcher_1",
+      "dur": 3.6
+    },
+    {
+      "t": 4,
+      "type": "animation",
+      "actor": "fares_1",
+      "animation": "point",
+      "dur": 2.2,
+      "emotion": "angry",
+      "look_at": "barrel_1"
+    },
+    {
+      "t": 4.5,
+      "type": "fire",
+      "actor": "launcher_1",
+      "weapon": "rocket_salvo",
+      "target": {
+        "x": 6.8,
+        "z": -1
+      },
+      "dur": 2
+    },
+    {
+      "t": 5.2,
+      "type": "vehicle_move",
+      "actor": "heli_1",
+      "to": {
+        "x": 4,
+        "y": 5.8,
+        "z": -4.5
+      },
+      "dur": 6
+    },
+    {
+      "t": 6.8,
+      "type": "camera_cut",
+      "shot": "cam_handheld_action",
+      "target": "apc_1",
+      "dur": 4
+    },
+    {
+      "t": 7.2,
+      "type": "fire",
+      "actor": "apc_1",
+      "weapon": "autocannon",
+      "target": {
+        "x": 7.2,
+        "z": 0.2
+      },
+      "dur": 1.8
+    },
+    {
+      "t": 8.6,
+      "type": "vfx",
+      "effect": "crate_smash",
+      "position": {
+        "x": 7.4,
+        "z": 0.2
+      }
+    },
+    {
+      "t": 9.5,
+      "type": "vehicle_move",
+      "actor": "drone_1",
+      "to": {
+        "x": 1,
+        "y": 4.2,
+        "z": -1.5
+      },
+      "dur": 4
+    },
+    {
+      "t": 10.8,
+      "type": "camera_cut",
+      "shot": "cam_crane_rise",
+      "target": "fares_1",
+      "dur": 5.5
+    },
+    {
+      "t": 11.4,
+      "type": "fire",
+      "actor": "heli_1",
+      "weapon": "missile",
+      "target": {
+        "x": 6,
+        "z": -2.5
+      },
+      "dur": 1.4
+    },
+    {
+      "t": 13.5,
+      "type": "animation",
+      "actor": "fares_1",
+      "animation": "celebrate",
+      "dur": 3.2,
+      "emotion": "happy"
+    }
+  ]
+}

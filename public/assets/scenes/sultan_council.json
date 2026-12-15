@@ -1,0 +1,224 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_sultan_council",
+  "name_ar": "مجلس السلطان",
+  "studio": "history",
+  "blurb": "عالم يشير على السلطان في قاعة العرش",
+  "environment": "palace_hall",
+  "lights": "rig_indoor",
+  "camera": "cam_establishing",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 18,
+  "music": {
+    "track": "oud_melody",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "sultan_1",
+      "asset": "char_sultan",
+      "kind": "character",
+      "label": "السلطان",
+      "start_position": {
+        "x": 0,
+        "y": 0,
+        "z": -4.2
+      },
+      "start_facing": 0,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "scholar_1",
+      "asset": "char_scholar",
+      "kind": "character",
+      "label": "العالم الحكيم",
+      "start_position": {
+        "x": -5,
+        "y": 0,
+        "z": 2
+      },
+      "start_facing": 50,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "merchant_1",
+      "asset": "char_merchant",
+      "kind": "character",
+      "label": "التاجر",
+      "start_position": {
+        "x": -6.6,
+        "y": 0,
+        "z": 3
+      },
+      "start_facing": 50,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "knight_1",
+      "asset": "char_knight",
+      "kind": "character",
+      "label": "الفارس",
+      "start_position": {
+        "x": 2.8,
+        "y": 0,
+        "z": -3
+      },
+      "start_facing": -20,
+      "initial_animation": "anim_idle"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "sultan_1",
+      "dur": 3.6
+    },
+    {
+      "t": 0,
+      "type": "animation",
+      "actor": "sultan_1",
+      "animation": "sit",
+      "dur": 9.8
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "قاعة العرش — يومُ المشورة",
+      "dur": 3
+    },
+    {
+      "t": 0.5,
+      "type": "move",
+      "actor": "scholar_1",
+      "to": {
+        "x": -0.9,
+        "z": -0.6
+      },
+      "speed": "walk",
+      "dur": 3.4
+    },
+    {
+      "t": 0.9,
+      "type": "move",
+      "actor": "merchant_1",
+      "to": {
+        "x": -2.6,
+        "z": 0.6
+      },
+      "speed": "walk",
+      "dur": 3.6
+    },
+    {
+      "t": 4.2,
+      "type": "camera_cut",
+      "shot": "cam_two_shot",
+      "target": "scholar_1",
+      "dur": 2.6
+    },
+    {
+      "t": 4.3,
+      "type": "animation",
+      "actor": "scholar_1",
+      "animation": "bow",
+      "dur": 2.2,
+      "emotion": "neutral",
+      "look_at": "sultan_1"
+    },
+    {
+      "t": 4.6,
+      "type": "animation",
+      "actor": "merchant_1",
+      "animation": "bow",
+      "dur": 2.2,
+      "emotion": "neutral",
+      "look_at": "sultan_1"
+    },
+    {
+      "t": 6.8,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "scholar_1",
+      "dur": 3
+    },
+    {
+      "t": 6.9,
+      "type": "animation",
+      "actor": "scholar_1",
+      "animation": "talk",
+      "dur": 2.8,
+      "emotion": "focused",
+      "look_at": "sultan_1"
+    },
+    {
+      "t": 7,
+      "type": "caption",
+      "text": "«العدلُ يا مولاي أساسُ المُلك»",
+      "dur": 3
+    },
+    {
+      "t": 9.8,
+      "type": "camera_cut",
+      "shot": "cam_low_hero",
+      "target": "sultan_1",
+      "dur": 3
+    },
+    {
+      "t": 10,
+      "type": "animation",
+      "actor": "sultan_1",
+      "animation": "think",
+      "dur": 2.4,
+      "emotion": "focused"
+    },
+    {
+      "t": 12.4,
+      "type": "animation",
+      "actor": "sultan_1",
+      "animation": "point",
+      "dur": 2.4,
+      "emotion": "focused",
+      "look_at": "merchant_1"
+    },
+    {
+      "t": 12.5,
+      "type": "caption",
+      "text": "«لتُفتح مخازن القمح للناس»",
+      "dur": 3
+    },
+    {
+      "t": 12.8,
+      "type": "camera_cut",
+      "shot": "cam_orbit_dramatic",
+      "target": "sultan_1",
+      "dur": 4.8
+    },
+    {
+      "t": 13,
+      "type": "animation",
+      "actor": "merchant_1",
+      "animation": "celebrate",
+      "dur": 2.6,
+      "emotion": "happy"
+    },
+    {
+      "t": 13.2,
+      "type": "animation",
+      "actor": "knight_1",
+      "animation": "salute",
+      "dur": 2.6
+    },
+    {
+      "t": 14.6,
+      "type": "music",
+      "track": "heroic_brass",
+      "volume": 0.45,
+      "fade": 1
+    }
+  ]
+}

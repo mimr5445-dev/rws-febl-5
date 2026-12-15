@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_dolly_track",
+  "mode": "dolly_track",
+  "name_ar": "سكة جانبية",
+  "description": "انزلاق جانبي بمحاذاة الهدف.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": -4.5,
+        "y": 1.4000000000000001,
+        "z": 6.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": 0,
+        "y": 1.4000000000000001,
+        "z": 6.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 4.5,
+        "y": 1.4000000000000001,
+        "z": 6.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

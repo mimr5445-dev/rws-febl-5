@@ -1,0 +1,31 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_over_shoulder",
+  "mode": "over_shoulder",
+  "name_ar": "خلف الكتف",
+  "description": "للحوار والمواجهة.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": -1.5,
+        "y": 0.34999999999999987,
+        "z": 2.1
+      },
+      "target": {
+        "x": 1.6,
+        "y": -0.050000000000000044,
+        "z": -1.5
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

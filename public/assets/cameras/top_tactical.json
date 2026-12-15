@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_top_tactical",
+  "mode": "top_tactical",
+  "name_ar": "علوية تكتيكية",
+  "description": "منظور خريطة العمليات.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": -2,
+        "y": 14.2,
+        "z": 8.5
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": 0,
+        "y": 14.2,
+        "z": 8.5
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 2,
+        "y": 14.2,
+        "z": 8.5
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_birds_eye",
+  "mode": "birds_eye",
+  "name_ar": "عين الطائر",
+  "description": "عمودية من الأعلى مع دوران بطيء.",
+  "duration": 3.5,
+  "loop": true,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 0,
+        "y": 17.7,
+        "z": 1.5
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": 1.4815325108927067,
+        "y": 17.7,
+        "z": 0.23465169756034637
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 0.4635254915624213,
+        "y": 17.7,
+        "z": -1.4265847744427302
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

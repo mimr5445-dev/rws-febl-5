@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_aleppo_street",
+  "asset_id": "env_aleppo_street",
+  "name_ar": "حارة الباب القديمة",
+  "name_en": "HISTORIC ALLEY",
+  "mood": "درامي",
+  "desc": "مبانٍ حجرية وقوس ونوافذ مضاءة ومظلات.",
+  "indoor": false,
+  "time_of_day": "sunset",
+  "weather": "clear",
+  "swatch": [
+    "#d48342",
+    "#6b5137"
+  ],
+  "lights": "rig_sunset",
+  "ground": "env_aleppo_street_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_city"
+}

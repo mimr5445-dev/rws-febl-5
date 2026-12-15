@@ -1,0 +1,177 @@
+{
+  "format": "rakan.scenario",
+  "version": 1,
+  "id": "scenario_explainer",
+  "name_ar": "استوديو الشروحات",
+  "studio": "explainer",
+  "stages": [
+    {
+      "id": "stage_machine_learning",
+      "name_ar": "كيف تتعلّم الآلة؟",
+      "scene": "scene_machine_learning",
+      "duration": 17,
+      "transition_in": {
+        "type": "cut",
+        "duration": 0
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_five_seconds",
+      "name_ar": "قاعدة الخمس ثوانٍ",
+      "scene": "scene_five_seconds",
+      "duration": 16,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_bab_clash",
+      "name_ar": "عملية حارة الباب — الاشتباك الأول",
+      "scene": "scene_bab_clash",
+      "duration": 20,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_mlrs_storm",
+      "name_ar": "عاصفة الراجمات — الجبهة الصحراوية",
+      "scene": "scene_mlrs_storm",
+      "duration": 18,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_rain_duel",
+      "name_ar": "مواجهة المطر — قتال قريب حقيقي",
+      "scene": "scene_rain_duel",
+      "duration": 16,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_harbor_chase",
+      "name_ar": "مطاردة الميناء",
+      "scene": "scene_harbor_chase",
+      "duration": 18,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_dawn_farewell",
+      "name_ar": "وداع عند الفجر",
+      "scene": "scene_dawn_farewell",
+      "duration": 18,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_idea_stage",
+      "name_ar": "خشبة الأفكار — سرد وحوار سينمائي",
+      "scene": "scene_idea_stage",
+      "duration": 15,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_pincer",
+      "name_ar": "خطة الكماشة",
+      "scene": "scene_pincer",
+      "duration": 18,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_air_strike",
+      "name_ar": "ضربة جوية دقيقة",
+      "scene": "scene_air_strike",
+      "duration": 16,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_sultan_council",
+      "name_ar": "مجلس السلطان",
+      "scene": "scene_sultan_council",
+      "duration": 18,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 0.6
+      }
+    },
+    {
+      "id": "stage_silk_road",
+      "name_ar": "كمين طريق الحرير",
+      "scene": "scene_silk_road",
+      "duration": 18,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.6
+      },
+      "transition_out": {
+        "type": "fade",
+        "duration": 1.2
+      }
+    }
+  ]
+}

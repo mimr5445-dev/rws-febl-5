@@ -1,0 +1,341 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_harbor_chase",
+  "name_ar": "مطاردة الميناء",
+  "studio": "action",
+  "blurb": "مطاردة ليلية وقنبلة يدوية وقنّاص",
+  "environment": "harbor_docks",
+  "lights": "rig_night",
+  "camera": "cam_establishing",
+  "time_of_day": "night",
+  "weather": "fog",
+  "duration": 18,
+  "music": {
+    "track": "heartbeat",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "shadow_1",
+      "asset": "char_shadow",
+      "kind": "character",
+      "label": "الظل",
+      "start_position": {
+        "x": -8,
+        "y": 0,
+        "z": 2
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle",
+      "emotion": "focused"
+    },
+    {
+      "id": "tariq_1",
+      "asset": "char_tariq",
+      "kind": "character",
+      "label": "طارق",
+      "start_position": {
+        "x": -11,
+        "y": 0,
+        "z": 3
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle",
+      "emotion": "angry"
+    },
+    {
+      "id": "sniper_1",
+      "asset": "char_sniper",
+      "kind": "character",
+      "label": "صقر",
+      "start_position": {
+        "x": 10.5,
+        "y": 0,
+        "z": -2.6
+      },
+      "start_facing": -60,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "moto_1",
+      "asset": "veh_motorcycle",
+      "kind": "vehicle",
+      "label": "دراجة",
+      "start_position": {
+        "x": -12,
+        "y": 0,
+        "z": -1
+      },
+      "start_facing": 90,
+      "initial_animation": null
+    },
+    {
+      "id": "jeep_1",
+      "asset": "veh_jeep",
+      "kind": "vehicle",
+      "label": "مركبة 4×4",
+      "start_position": {
+        "x": -13,
+        "y": 0,
+        "z": -3.4
+      },
+      "start_facing": 90,
+      "initial_animation": null
+    },
+    {
+      "id": "crate_1",
+      "asset": "prop_wooden_crate",
+      "kind": "prop",
+      "start_position": {
+        "x": 2.2,
+        "y": 0,
+        "z": 1.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "barrel_1",
+      "asset": "prop_fuel_barrel",
+      "kind": "prop",
+      "start_position": {
+        "x": 3.6,
+        "y": 0,
+        "z": 2.6
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "lamp_1",
+      "asset": "prop_street_lamp",
+      "kind": "prop",
+      "start_position": {
+        "x": 0,
+        "y": 0,
+        "z": -2.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "shadow_1",
+      "dur": 3.2
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "الميناء — منتصف الليل",
+      "dur": 2.6
+    },
+    {
+      "t": 0.3,
+      "type": "move",
+      "actor": "shadow_1",
+      "to": {
+        "x": -1,
+        "z": 1.6
+      },
+      "speed": "run",
+      "dur": 3,
+      "emotion": "focused"
+    },
+    {
+      "t": 0.8,
+      "type": "move",
+      "actor": "tariq_1",
+      "to": {
+        "x": -4,
+        "z": 2.4
+      },
+      "speed": "run",
+      "dur": 3.2,
+      "emotion": "angry"
+    },
+    {
+      "t": 1,
+      "type": "vehicle_move",
+      "actor": "moto_1",
+      "to": {
+        "x": 1.5,
+        "y": 0,
+        "z": -1.2
+      },
+      "dur": 3
+    },
+    {
+      "t": 3.3,
+      "type": "music",
+      "track": "war_drums",
+      "volume": 0.5,
+      "fade": 0.6
+    },
+    {
+      "t": 3.4,
+      "type": "camera_cut",
+      "shot": "cam_rear_follow",
+      "target": "shadow_1",
+      "dur": 2.6
+    },
+    {
+      "t": 3.5,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "dodge",
+      "dur": 1
+    },
+    {
+      "t": 3.7,
+      "type": "fire",
+      "actor": "tariq_1",
+      "weapon": "rifle",
+      "target": {
+        "x": -0.6,
+        "z": 1.6
+      },
+      "dur": 1
+    },
+    {
+      "t": 4.8,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "jump",
+      "dur": 1.1
+    },
+    {
+      "t": 5.4,
+      "type": "camera_cut",
+      "shot": "cam_handheld_action",
+      "target": "tariq_1",
+      "dur": 3
+    },
+    {
+      "t": 6,
+      "type": "move",
+      "actor": "shadow_1",
+      "to": {
+        "x": 6.4,
+        "z": 5.4
+      },
+      "speed": "run",
+      "dur": 1.8
+    },
+    {
+      "t": 6.1,
+      "type": "animation",
+      "actor": "tariq_1",
+      "animation": "throw",
+      "dur": 1.3,
+      "emotion": "angry"
+    },
+    {
+      "t": 7.9,
+      "type": "camera_cut",
+      "shot": "cam_low_hero",
+      "target": "shadow_1",
+      "dur": 2.4
+    },
+    {
+      "t": 8,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "hit",
+      "dur": 1.2,
+      "emotion": "fear"
+    },
+    {
+      "t": 8.4,
+      "type": "vehicle_move",
+      "actor": "jeep_1",
+      "to": {
+        "x": -2,
+        "y": 0,
+        "z": -3.2
+      },
+      "dur": 3.2
+    },
+    {
+      "t": 9.2,
+      "type": "animation",
+      "actor": "sniper_1",
+      "animation": "aim",
+      "dur": 2,
+      "emotion": "focused",
+      "look_at": "shadow_1"
+    },
+    {
+      "t": 9.5,
+      "type": "camera_cut",
+      "shot": "cam_side_profile",
+      "target": "sniper_1",
+      "dur": 2
+    },
+    {
+      "t": 10.8,
+      "type": "fire",
+      "actor": "sniper_1",
+      "weapon": "rifle",
+      "target": {
+        "x": 6.4,
+        "z": 5.4
+      },
+      "dur": 0.8
+    },
+    {
+      "t": 11.1,
+      "type": "animation",
+      "actor": "shadow_1",
+      "animation": "fall",
+      "dur": 6.5
+    },
+    {
+      "t": 11.5,
+      "type": "camera_cut",
+      "shot": "cam_crane_rise",
+      "target": "shadow_1",
+      "dur": 4.5
+    },
+    {
+      "t": 11.6,
+      "type": "music",
+      "track": "silence",
+      "volume": 0,
+      "fade": 1
+    },
+    {
+      "t": 12.4,
+      "type": "vfx",
+      "effect": "flare",
+      "position": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "t": 12.6,
+      "type": "caption",
+      "text": "انتهت المطاردة.",
+      "dur": 3
+    },
+    {
+      "t": 13,
+      "type": "move",
+      "actor": "tariq_1",
+      "to": {
+        "x": 4.2,
+        "z": 4.6
+      },
+      "speed": "walk",
+      "dur": 3.6,
+      "emotion": "focused"
+    }
+  ]
+}

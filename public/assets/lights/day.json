@@ -1,0 +1,68 @@
+{
+  "format": "rakan.lights",
+  "version": 1,
+  "id": "rig_day",
+  "name_ar": "إضاءة day",
+  "time_of_day": "day",
+  "weather_dim": {
+    "clear": 1,
+    "rain": 0.7,
+    "dust": 0.78,
+    "snow": 0.88,
+    "fog": 0.62
+  },
+  "lights": [
+    {
+      "type": "directional",
+      "color": "#fff4e0",
+      "intensity": 2.5,
+      "position": [
+        6,
+        16,
+        5
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "cast_shadow": true
+    },
+    {
+      "type": "directional",
+      "color": "#88a8e0",
+      "intensity": 0.6,
+      "position": [
+        -10,
+        8,
+        -9
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "directional",
+      "color": "#ffb470",
+      "intensity": 0.3,
+      "position": [
+        0,
+        4,
+        12
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "hemisphere",
+      "color": "#cfe2f5",
+      "ground_color": "#4a4032",
+      "intensity": 1
+    }
+  ]
+}

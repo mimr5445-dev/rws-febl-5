@@ -1,0 +1,46 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_handheld_action",
+  "mode": "handheld_action",
+  "name_ar": "محمولة",
+  "description": "اهتزاز مصوّر للأكشن.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 2.6,
+        "y": 0.6500000000000001,
+        "z": 5.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 2.84,
+        "y": 0.47,
+        "z": 5.6
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": true,
+  "roll": 2
+}

@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_harbor_docks",
+  "asset_id": "env_harbor_docks",
+  "name_ar": "ميناء الحاويات",
+  "name_en": "HARBOR DOCKS",
+  "mood": "أكشن",
+  "desc": "حاويات ورافعة ومياه. للمطاردات والاقتحام.",
+  "indoor": false,
+  "time_of_day": "night",
+  "weather": "fog",
+  "swatch": [
+    "#3b5868",
+    "#20262c"
+  ],
+  "lights": "rig_night",
+  "ground": "env_harbor_docks_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_rain"
+}

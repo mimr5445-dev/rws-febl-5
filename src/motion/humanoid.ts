@@ -4,11 +4,16 @@ import { buildExtraLooks, extraClipPose } from "./humanoid-extra";
 import { cloneModel, clipMap, findClip, measure, prepareModel, type LoadedModel } from "./assets3d";
 import { physicsNow, renderNow } from "./config/overrides";
 import { userAssetUrl } from "./user-assets";
+import { assetUrl, assets } from "./assets/loader";
 
-/** الملف ثلاثي الأبعاد للشخصية: ما اختاره المستخدم من الهاتف، ثم ما في `config/characters.ts`. */
+/** الملف ثلاثي الأبعاد للشخصية: الهاتف، ثم manifest.json، ثم المسار القديم. */
 export function characterModelUrl(assetId: CharacterAssetId): string | undefined {
   const spec = CHARACTERS[assetId];
-  return userAssetUrl(`model:character:${assetId}`) ?? spec.model?.file;
+  return (
+    userAssetUrl(`model:character:${assetId}`) ??
+    assetUrl(spec.model?.asset ?? `char_${assetId}_model`) ??
+    spec.model?.file
+  );
 }
 
 export interface JointPose {
@@ -157,6 +162,18 @@ export class ArticulatedHumanoid {
   private activeModelAction: THREE.AnimationAction | null = null;
   private modelMuzzleNode: THREE.Object3D | null = null;
   private modelReady = false;
+
+  // تحريك الهيكل الحقيقي: عظام GLB نفسها تدور بكل فعل بلا ملف حركة لكل حركة.
+  private modelBones: Record<string, THREE.Bone> = {};
+  private modelRest = new Map<THREE.Bone, THREE.Quaternion>();
+  private modelProcedural = false;
+  private poseScratch = {
+    group: new THREE.Quaternion(),
+    parent: new THREE.Quaternion(),
+    axis: new THREE.Vector3(),
+    delta: new THREE.Quaternion(),
+    target: new THREE.Quaternion(),
+  };
 
   // Motion & blending state
   private currentPose: JointPose = { ...NEUTRAL_POSE };
@@ -653,7 +670,7 @@ export class ArticulatedHumanoid {
   /** يُركّب ملف GLB اختار المستخدم نفسه بدل الجسم المولَّد. */
   async attachRealModel() {
     const spec = CHARACTERS[this.assetId];
-    const url = characterModelUrl(this.assetId);
+    const url = characterModelUrl(this.assetId) ?? (await assets.resolveUrl(`char_${this.assetId}_model`));
     if (!url) return;
     const loaded = await loadCharacterFile(url);
     if (!loaded) return;
@@ -663,6 +680,7 @@ export class ArticulatedHumanoid {
       scale: spec.model?.scale,
       yOffset: spec.model?.yOffset,
       yaw: spec.model?.yaw,
+      centerXZ: spec.model?.centerXZ,
     });
     const size = measure(prepared);
     if (size.height > 0.05) {
@@ -690,6 +708,7 @@ export class ArticulatedHumanoid {
     this.modelMuzzleNode = model.getObjectByName("Muzzle") ?? model.getObjectByName("muzzle") ?? null;
     this.group.add(prepared);
     prepared.userData.isModel = true;
+    this.collectModelBones(model);
     prepared.traverse((n) => (n.userData.castId = this.id));
     this.titleLabelHeight = targetHeight + 0.26;
     this.label.position.y = this.titleLabelHeight;
@@ -716,6 +735,166 @@ export class ArticulatedHumanoid {
     next.play();
     if (this.activeModelAction) this.activeModelAction.crossFadeTo(next, 0.25, false);
     this.activeModelAction = next;
+  }
+
+  /** يجمع عظام الهيكل الحقيقي ويحفظ وضعها الأصلي. */
+  private collectModelBones(root: THREE.Object3D) {
+    const wanted = new Set([
+      "hip", "waist", "chest", "neck", "head",
+      "rightthigh", "rightcalf", "rightfoot",
+      "leftthigh", "leftcalf", "leftfoot",
+      "rightshoulder", "rightupperarm", "rightforearm", "righthand",
+      "leftshoulder", "leftupperarm", "leftforearm", "lefthand",
+    ]);
+    const bones: Record<string, THREE.Bone> = {};
+    root.traverse((node) => {
+      const bone = node as THREE.Bone;
+      if (!bone.isBone) return;
+      const key = bone.name.toLowerCase().replace(/[^a-z]/g, "");
+      if (!wanted.has(key) || bones[key]) return;
+      bones[key] = bone;
+      this.modelRest.set(bone, bone.quaternion.clone());
+    });
+    this.modelBones = bones;
+    const spec = CHARACTERS[this.assetId];
+    this.modelProcedural = (spec.model?.procedural ?? true) && Object.keys(bones).length >= 10;
+  }
+
+  /**
+   * يحرّك الهيكل الحقيقي بكل الأفعال: دوران العظام حول محاور الشخصية
+   * (X جانب، Y أعلى، Z أمام) بغض النظر عن اتجاه العظمة الأصلي في الملف.
+   * يعمل على أي GLB بأسماء عظام Prisma3D/Mixamo، فلا نحتاج 32 ملف حركة.
+   */
+  private animateModelBones(dt: number) {
+    if (!this.modelProcedural || !this.modelRoot) return;
+    const t = this.clipTime;
+    const g = this.gaitPhase;
+    const angles: Record<string, [number, number, number]> = {};
+    const add = (key: string, rx: number, ry = 0, rz = 0) => {
+      const cur = angles[key] ?? [0, 0, 0];
+      angles[key] = [cur[0] + rx, cur[1] + ry, cur[2] + rz];
+    };
+
+    // تنفّس ووقفة حيّة دائمة تحت كل فعل
+    add("chest", Math.sin(t * 1.35) * 0.025, Math.sin(t * 0.5) * 0.02);
+    add("head", Math.sin(t * 1.05) * 0.03, Math.sin(t * 0.62) * 0.06);
+    add("rightupperarm", Math.sin(t * 1.2) * 0.03);
+    add("leftupperarm", -Math.sin(t * 1.2) * 0.03);
+
+    if (this.clip === "walk" || this.clip === "run" || this.clip === "sneak") {
+      const run = this.clip === "run";
+      const sneak = this.clip === "sneak";
+      const amp = run ? 0.9 : sneak ? 0.34 : 0.52;
+      const s = Math.sin(g);
+      add("rightthigh", -amp * s);
+      add("leftthigh", amp * s);
+      const knee = run ? 1.15 : sneak ? 0.6 : 0.78;
+      add("rightcalf", knee * Math.max(0, Math.sin(g + 1.1)) + 0.1);
+      add("leftcalf", knee * Math.max(0, Math.sin(g + Math.PI + 1.1)) + 0.1);
+      add("rightfoot", (run ? 0.25 : 0.16) * s);
+      add("leftfoot", -(run ? 0.25 : 0.16) * s);
+      const arms = run ? 0.8 : sneak ? 0.16 : 0.42;
+      add("rightupperarm", arms * s);
+      add("leftupperarm", -arms * s);
+      add("rightforearm", -(run ? 0.95 : 0.28) - (run ? 0.35 : 0.12) * Math.max(0, s));
+      add("leftforearm", -(run ? 0.95 : 0.28) - (run ? 0.35 : 0.12) * Math.max(0, -s));
+      add("waist", 0, 0.05 * s);
+      add("chest", run ? 0.18 : sneak ? 0.3 : 0.05, -0.07 * s);
+      add("head", run ? -0.1 : 0, 0.04 * s);
+    }
+
+    switch (this.clip) {
+      case "talk":
+        add("head", 0.05 * Math.sin(t * 2.2), 0.09 * Math.sin(t * 1.1));
+        add("rightupperarm", -0.22);
+        add("rightforearm", -0.5 - 0.2 * Math.sin(t * 1.7));
+        break;
+      case "wave":
+        add("rightupperarm", -0.15, 0, -2.2);
+        add("rightforearm", 0, 0, -0.25 + 0.35 * Math.sin(t * 7));
+        add("head", 0, 0.12);
+        break;
+      case "point":
+        add("rightupperarm", -1.45, 0, -0.15);
+        add("rightforearm", -0.1);
+        add("chest", 0, -0.12);
+        break;
+      case "salute":
+        add("rightupperarm", -1.25, 0, -0.35);
+        add("rightforearm", -1.65);
+        add("head", -0.05);
+        break;
+      case "aim":
+      case "fire": {
+        const kick = this.clip === "fire" ? Math.max(this.recoil, 0.4) : 0;
+        add("rightupperarm", -1.42 - kick * 0.12, 0, -0.12);
+        add("rightforearm", -0.2 + kick * 0.2);
+        add("leftupperarm", -1.3, 0, 0.35);
+        add("leftforearm", -0.55);
+        add("chest", 0.05 - kick * 0.08, -0.14);
+        add("head", 0, 0.1);
+        break;
+      }
+      case "hit":
+        add("chest", -0.22);
+        add("head", -0.25);
+        add("rightupperarm", 0.3);
+        add("leftupperarm", 0.3);
+        break;
+      case "celebrate":
+        add("rightupperarm", 0, 0, -2.0);
+        add("leftupperarm", 0, 0, 2.0);
+        add("head", -0.15);
+        break;
+      case "clap":
+        add("rightupperarm", -1.15, 0, -0.3);
+        add("leftupperarm", -1.15, 0, 0.3);
+        add("rightforearm", -0.9);
+        add("leftforearm", -0.9);
+        add("head", 0.03 * Math.sin(t * 6));
+        break;
+      case "jump":
+        add("rightthigh", -0.5);
+        add("leftthigh", -0.5);
+        add("rightcalf", 0.9);
+        add("leftcalf", 0.9);
+        add("rightupperarm", 0, 0, -1.6);
+        add("leftupperarm", 0, 0, 1.6);
+        break;
+      case "look_around":
+        add("head", 0, Math.sin(t * 0.9) * 0.55);
+        break;
+      case "think":
+        add("head", -0.12, 0.18);
+        add("rightupperarm", -0.9, 0, -0.2);
+        add("rightforearm", -1.3);
+        break;
+      default:
+        break;
+    }
+
+    const scratch = this.poseScratch;
+    this.modelRoot.updateMatrixWorld(true);
+    this.group.getWorldQuaternion(scratch.group);
+    const blend = 1 - Math.exp(-16 * Math.max(0.001, dt));
+    for (const key of Object.keys(angles)) {
+      const bone = this.modelBones[key];
+      if (!bone || !bone.parent) continue;
+      const rest = this.modelRest.get(bone);
+      if (!rest) continue;
+      scratch.target.copy(rest);
+      const [rx, ry, rz] = angles[key];
+      for (let i = 0; i < 3; i++) {
+        const angle = i === 0 ? rx : i === 1 ? ry : rz;
+        if (!angle) continue;
+        scratch.axis.set(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0);
+        bone.parent.getWorldQuaternion(scratch.parent).invert();
+        scratch.axis.applyQuaternion(scratch.group).applyQuaternion(scratch.parent).normalize();
+        scratch.delta.setFromAxisAngle(scratch.axis, angle);
+        scratch.target.premultiply(scratch.delta);
+      }
+      bone.quaternion.slerp(scratch.target, blend);
+    }
   }
 
   getFocusPoint(target = new THREE.Vector3()): THREE.Vector3 {
