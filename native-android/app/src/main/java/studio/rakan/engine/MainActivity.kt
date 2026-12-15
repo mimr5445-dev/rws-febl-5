@@ -148,7 +148,9 @@ class MainActivity : Activity() {
                     status.text = "اختر GLB أو glTF مضمّن البيانات أو حزمة ZIP كاملة"
                     return
                 }
-                File(filesDir, "imported-${System.currentTimeMillis()}-$name").also { file ->
+                val importDirectory = newImportDirectory("single-${System.currentTimeMillis()}")
+                if (!importDirectory.mkdirs() && !importDirectory.isDirectory) throw IllegalStateException("تعذر تجهيز مجلد الاستيراد")
+                File(importDirectory, name).also { file ->
                     contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
                         ?: throw IllegalStateException("تعذر فتح الملف")
                 }
@@ -163,8 +165,7 @@ class MainActivity : Activity() {
     }
 
     private fun extractModelPackage(uri: Uri): File {
-        val root = File(filesDir, "model-imports/${System.currentTimeMillis()}").canonicalFile
-        if (!root.mkdirs() && !root.isDirectory) throw IllegalStateException("تعذر تجهيز مجلد الاستيراد")
+        val root = newImportDirectory("package-${System.currentTimeMillis()}").canonicalFile
         var entries = 0
         var expandedBytes = 0L
         val buffer = ByteArray(32 * 1024)
@@ -200,6 +201,14 @@ class MainActivity : Activity() {
         return models.firstOrNull { it.extension.equals("glb", true) }
             ?: models.firstOrNull()
             ?: throw IllegalStateException("لم أجد ملف GLB أو glTF داخل الحزمة")
+    }
+
+    private fun newImportDirectory(name: String): File {
+        val imports = File(filesDir, "model-imports")
+        if (imports.exists() && !imports.deleteRecursively()) throw IllegalStateException("تعذر تنظيف الاستيراد السابق")
+        val directory = File(imports, name)
+        if (!directory.mkdirs() && !directory.isDirectory) throw IllegalStateException("تعذر تجهيز مجلد الاستيراد")
+        return directory
     }
 
     private fun toggleSound(button: Button) {

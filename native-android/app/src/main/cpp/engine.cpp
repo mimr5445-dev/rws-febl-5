@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -46,6 +47,39 @@ float orbit = 0.0f, tilt = 0.08f;
 constexpr int kMaxJoints = 48;
 std::mutex statusMutex;
 std::string statusText = "محرك راكان الأصلي — GLES 3";
+
+cgltf_result safeFileRead(const cgltf_memory_options*, const cgltf_file_options* fileOptions,
+                          const char* path, cgltf_size* size, void** data) {
+    if (!fileOptions || !fileOptions->user_data || !path || !size || !data) return cgltf_result_io_error;
+    try {
+        const auto& root = *static_cast<const std::filesystem::path*>(fileOptions->user_data);
+        std::filesystem::path requested(path);
+        if (requested.is_relative()) requested = root / requested;
+        const auto resolved = std::filesystem::weakly_canonical(requested);
+        const auto relative = resolved.lexically_relative(root);
+        if (relative.empty() || *relative.begin() == "..") return cgltf_result_file_not_found;
+        std::ifstream stream(resolved, std::ios::binary | std::ios::ate);
+        if (!stream) return cgltf_result_file_not_found;
+        const auto length = stream.tellg();
+        if (length < 0 || static_cast<uint64_t>(length) > 200u * 1024u * 1024u) return cgltf_result_io_error;
+        void* contents = std::malloc(static_cast<size_t>(length));
+        if (!contents) return cgltf_result_out_of_memory;
+        stream.seekg(0);
+        if (!stream.read(static_cast<char*>(contents), static_cast<std::streamsize>(length))) {
+            std::free(contents);
+            return cgltf_result_io_error;
+        }
+        *size = static_cast<cgltf_size>(length);
+        *data = contents;
+        return cgltf_result_success;
+    } catch (...) {
+        return cgltf_result_file_not_found;
+    }
+}
+
+void safeFileRelease(const cgltf_memory_options*, const cgltf_file_options*, void* data) {
+    std::free(data);
+}
 
 void setStatus(const std::string& value) {
     std::lock_guard<std::mutex> guard(statusMutex);
@@ -530,6 +564,16 @@ void clearMeshes() {
 bool loadModel(JNIEnv* env, const char* path) {
     if (!ensureProgram()) { setStatus("تعذر تهيئة برنامج الرسم GLES"); return false; }
     cgltf_options options{};
+    std::filesystem::path readRoot;
+    try {
+        readRoot = std::filesystem::weakly_canonical(std::filesystem::path(path).parent_path());
+    } catch (...) {
+        setStatus("مسار ملف النموذج غير صالح");
+        return false;
+    }
+    options.file.read = safeFileRead;
+    options.file.release = safeFileRelease;
+    options.file.user_data = &readRoot;
     cgltf_data* data = nullptr;
     cgltf_result result = cgltf_parse_file(&options, path, &data);
     if (result != cgltf_result_success || !data) {
