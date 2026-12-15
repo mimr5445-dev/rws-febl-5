@@ -18,3 +18,5 @@ The audio panel lists bundled demo clips and imported files. Import accepts WAV,
 ## Build
 
 GitHub Actions workflow `Rakan Native Android` builds a debug APK and publishes it as a workflow artifact. The existing Android film workflow remains separate.
+
+Phone-first installation and asset-import instructions are in [`docs/NATIVE-ANDROID.md`](../docs/NATIVE-ANDROID.md).
