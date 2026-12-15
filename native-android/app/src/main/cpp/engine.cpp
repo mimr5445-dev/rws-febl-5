@@ -359,13 +359,17 @@ struct PendingMesh {
 };
 
 bool decodeBase64(const std::string& input, std::vector<uint8_t>& output) {
-    static const std::string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     int accumulator = 0, bits = -8;
     for (unsigned char c : input) {
         if (c == '=') break;
-        const size_t value = alphabet.find(static_cast<char>(c));
-        if (value == std::string::npos) continue;
-        accumulator = (accumulator << 6) | static_cast<int>(value);
+        int value = -1;
+        if (c >= 'A' && c <= 'Z') value = c - 'A';
+        else if (c >= 'a' && c <= 'z') value = c - 'a' + 26;
+        else if (c >= '0' && c <= '9') value = c - '0' + 52;
+        else if (c == '+') value = 62;
+        else if (c == '/') value = 63;
+        if (value < 0) continue;
+        accumulator = (accumulator << 6) | value;
         bits += 6;
         if (bits >= 0) {
             output.push_back(static_cast<uint8_t>((accumulator >> bits) & 0xff));
