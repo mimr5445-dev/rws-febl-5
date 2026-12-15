@@ -1,5 +1,13 @@
 name: Rakan Native Android
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/native-rakan-engine
+    paths:
+      - native-android/**
+      - public/assets/**
+      - .github/workflows/native-android.yml
 permissions:
   contents: read
 jobs:
