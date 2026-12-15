@@ -15,6 +15,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.opengl.GLSurfaceView
 import java.io.File
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.util.zip.ZipInputStream
 
 class MainActivity : Activity() {
     private lateinit var surface: GLSurfaceView
@@ -94,7 +97,7 @@ class MainActivity : Activity() {
         }
         val actions = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.VERTICAL }
         val fileAndSound = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
-        val importButton = Button(this).apply { text = "استيراد GLB / glTF"; setOnClickListener { pickModel() } }
+        val importButton = Button(this).apply { text = "استيراد أصل 3D"; setOnClickListener { pickModel() } }
         val sound = Button(this).apply { text = "تشغيل صوت الرياح"; setOnClickListener { toggleSound(this) } }
         val animationButton = Button(this)
         animationButton.text = "إيقاف الحركة"
@@ -122,7 +125,7 @@ class MainActivity : Activity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("model/gltf-binary", "model/gltf+json", "application/octet-stream"))
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("model/gltf-binary", "model/gltf+json", "application/zip", "application/x-zip-compressed", "application/octet-stream"))
         }
         startActivityForResult(intent, PICK_MODEL)
     }
@@ -136,20 +139,67 @@ class MainActivity : Activity() {
             val name = (contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst()) it.getString(0) else null
             } ?: "imported.glb").replace(Regex("[^A-Za-z0-9._-]"), "_")
-            if (!name.endsWith(".glb", true) && !name.endsWith(".gltf", true)) {
-                status.text = "اختر ملف GLB أو glTF"
+            if (!name.endsWith(".glb", true) && !name.endsWith(".gltf", true) && !name.endsWith(".zip", true)) {
+                status.text = "اختر GLB أو glTF أو حزمة ZIP كاملة"
                 return
             }
-            val dest = File(filesDir, "imported-$name")
-            contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use { output -> input.copyTo(output) } }
-                ?: throw IllegalStateException("تعذر فتح الملف")
+            val dest = if (name.endsWith(".zip", true)) extractModelPackage(uri) else {
+                if (!name.endsWith(".glb", true) && !name.endsWith(".gltf", true)) {
+                    status.text = "اختر GLB أو glTF مضمّن البيانات أو حزمة ZIP كاملة"
+                    return
+                }
+                File(filesDir, "imported-${System.currentTimeMillis()}-$name").also { file ->
+                    contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                        ?: throw IllegalStateException("تعذر فتح الملف")
+                }
+            }
             surface.queueEvent {
                 val loaded = nativeLoadModel(dest.absolutePath)
-                runOnUiThread { status.text = if (loaded) "تم تحميل $name — اسحب لتدوير العرض" else nativeStatus() }
+                runOnUiThread { status.text = if (loaded) "تم تحميل ${dest.name} — اسحب لتدوير العرض" else nativeStatus() }
             }
         } catch (error: Exception) {
             status.text = "تعذر استيراد الملف: ${error.localizedMessage ?: "خطأ غير معروف"}"
         }
+    }
+
+    private fun extractModelPackage(uri: Uri): File {
+        val root = File(filesDir, "model-imports/${System.currentTimeMillis()}").canonicalFile
+        if (!root.mkdirs() && !root.isDirectory) throw IllegalStateException("تعذر تجهيز مجلد الاستيراد")
+        var entries = 0
+        var expandedBytes = 0L
+        val buffer = ByteArray(32 * 1024)
+        val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("تعذر فتح حزمة ZIP")
+        ZipInputStream(BufferedInputStream(source)).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                entries++
+                if (entries > 1000) throw IllegalStateException("الحزمة تحتوي ملفات كثيرة جدًا")
+                val outputFile = File(root, entry.name).canonicalFile
+                if (outputFile.path != root.path && !outputFile.path.startsWith(root.path + File.separator)) {
+                    throw IllegalStateException("الحزمة تحتوي مسارًا خارج مجلدها")
+                }
+                if (entry.isDirectory) {
+                    if (!outputFile.mkdirs() && !outputFile.isDirectory) throw IllegalStateException("تعذر إنشاء مجلد داخل الحزمة")
+                } else {
+                    val parent = outputFile.parentFile ?: throw IllegalStateException("مسار ملف غير صالح")
+                    if (!parent.mkdirs() && !parent.isDirectory) throw IllegalStateException("تعذر إنشاء مجلد الملفات")
+                    BufferedOutputStream(outputFile.outputStream()).use { output ->
+                        while (true) {
+                            val count = zip.read(buffer)
+                            if (count < 0) break
+                            expandedBytes += count
+                            if (expandedBytes > 200L * 1024L * 1024L) throw IllegalStateException("حجم الملفات بعد فك الضغط يتجاوز 200 ميغابايت")
+                            output.write(buffer, 0, count)
+                        }
+                    }
+                }
+                zip.closeEntry()
+            }
+        }
+        val models = root.walkTopDown().filter { it.isFile && (it.extension.equals("glb", true) || it.extension.equals("gltf", true)) }.toList()
+        return models.firstOrNull { it.extension.equals("glb", true) }
+            ?: models.firstOrNull()
+            ?: throw IllegalStateException("لم أجد ملف GLB أو glTF داخل الحزمة")
     }
 
     private fun toggleSound(button: Button) {
