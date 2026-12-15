@@ -609,7 +609,7 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
                 auto* normalView = &primitive->material->normal_texture;
                 if (normalView->texture && normalView->texcoord == 0) {
                     item.normalImage = normalView->texture->image;
-                    item.normalScale = primitive->material->normal_scale;
+                    item.normalScale = normalView->scale;
                 }
             }
             item.data.reserve(positions->count * 16);

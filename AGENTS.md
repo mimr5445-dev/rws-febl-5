@@ -6,6 +6,7 @@
 - مكتبة **الويب**: 29 شخصية (28 منشورة + `prisma_human` المستوردة)، 12 آلية، 12 بيئة، 14 جسمًا، 32 حركة، 8 مشاعر، 22 كاميرا، 14 مسارًا صوتيًا، 7 مؤثرات، 13 مشهدًا جاهزًا، ووقت اليوم والطقس لكل مشهد. مصدرها `public/assets/` عبر `public/assets/manifest.json` (المولّد: `node scripts/build-assets.mjs`).
 - الأقدم، محفوظ ولا يُحذف: `/studio` (استوديو اللوحات المصوّرة، `src/studio/`)، `/studio/classic` (المسرح الأول، `src/engine/`)، `/read` (غرفة الدستور، 17 فصلًا).
 - `android/` تطبيق أندرويد لصيغة اللوحات `rakan.film`. `native-android/` تطبيق Android مستقل بمحرك C++/OpenGL ES يقرأ GLB/glTF، ويدعم خامة اللون الأساسي وعوامل PBR والحركة الهيكلية، واستيراد ZIP والصوت من الهاتف. عينات `Cozmo` والأرض في `native-android/app/src/main/assets/samples/` نُسخت إلى المشروع من أرشيف المالك؛ لا تمس الأرشيف الأصلي. هذا التطبيق ما زال نموذجًا أوليًا، ولا يستخدم محرك Three.js أو `src/motion/engine.ts`. تعليمات الاستخدام في `docs/NATIVE-ANDROID.md`، وبناء APK التلقائي في `native-android/README.md`.
+- قبل عمل Android native اقرأ `docs/NATIVE-ANDROID-STRATEGY.md` للحالة المثبتة وخطة الإصدارات ومراحل الاختبار، ثم راجع سجل CI الحالي. الخارطة المقترحة ليست دليلًا على تنفيذ المزايا.
 
 ## ترتيب القراءة
 1. هذا الملف، ثم `docs/ASSETS.md` (جدول كل ملف وما يفعله وكيف يُستبدل: شخصيات GLB، مبانٍ، أصوات حقيقية، فيزياء)، ثم `docs/ASSET-ARCHITECTURE.md` (جرد الأصول وشجرة `public/assets/` والمخططات الخمسة والمخاطر وخطة الاختبار)، ثم `docs/MOTION-EXTENSIONS.md` (كيف تُضاف شخصية أو آلية أو حركة…).
