@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         surface = GLSurfaceView(this).apply {
             setEGLContextClientVersion(3)
             preserveEGLContextOnPause = true
-            setRenderer(object : Renderer {
+            setRenderer(object : GLSurfaceView.Renderer {
                 override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
                     val initial = File(filesDir, "prisma-human.gltf")
                     if (!initial.exists()) assets.open("characters/prisma_human/model.gltf").use { input -> initial.outputStream().use { output -> input.copyTo(output) } }
