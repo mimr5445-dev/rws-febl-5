@@ -26,6 +26,8 @@ struct DrawMesh {
     GLuint texture = 0;
     GLsizei indexCount = 0;
     float color[4] = {0.78f, 0.72f, 0.62f, 1.0f};
+    float metallic = 0.0f;
+    float roughness = 1.0f;
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
 };
@@ -43,6 +45,7 @@ GLint angleLocation = -1, tiltLocation = -1, aspectLocation = -1, colorLocation 
 GLint nodeLocation = -1, fitLocation = -1, jointsLocation = -1;
 GLint hasTextureLocation = -1, textureLocation = -1;
 GLint zoomLocation = -1;
+GLint materialLocation = -1;
 int viewportWidth = 1, viewportHeight = 1;
 float orbit = 0.0f, tilt = 0.08f, zoom = 1.0f;
 constexpr int kMaxJoints = 48;
@@ -150,14 +153,38 @@ bool ensureProgram() {
         uniform vec4 uColor;
         uniform sampler2D uTexture;
         uniform int uHasTexture;
+        uniform vec2 uMaterial;
         out vec4 fragColor;
         void main() {
-            vec3 light = normalize(vec3(-0.35, 0.8, 0.5));
-            float diffuse = max(dot(normalize(vNormal), light), 0.0);
-            float shade = 0.34 + diffuse * 0.66;
-            vec4 surface = uColor;
-            if (uHasTexture == 1) surface *= texture(uTexture, vUV);
-            fragColor = vec4(surface.rgb * shade, surface.a);
+            const float PI = 3.14159265359;
+            vec3 N = normalize(vNormal);
+            vec3 V = vec3(0.0, 0.0, 1.0);
+            vec3 L = normalize(vec3(-0.35, 0.8, 0.5));
+            vec3 H = normalize(V + L);
+            vec4 texel = uHasTexture == 1 ? texture(uTexture, vUV) : vec4(1.0);
+            vec3 albedo = pow(max(texel.rgb, vec3(0.0)), vec3(2.2)) * uColor.rgb;
+            float alpha = texel.a * uColor.a;
+            float metallic = clamp(uMaterial.x, 0.0, 1.0);
+            float roughness = clamp(uMaterial.y, 0.045, 1.0);
+            float nDotL = max(dot(N, L), 0.0);
+            float nDotV = max(dot(N, V), 0.001);
+            float nDotH = max(dot(N, H), 0.0);
+            float vDotH = max(dot(V, H), 0.0);
+            vec3 f0 = mix(vec3(0.04), albedo, metallic);
+            vec3 F = f0 + (1.0 - f0) * pow(1.0 - vDotH, 5.0);
+            float a = roughness * roughness;
+            float a2 = a * a;
+            float d = nDotH * nDotH * (a2 - 1.0) + 1.0;
+            float D = a2 / max(PI * d * d, 0.001);
+            float k = (roughness + 1.0) * (roughness + 1.0) / 8.0;
+            float Gv = nDotV / (nDotV * (1.0 - k) + k);
+            float Gl = nDotL / (nDotL * (1.0 - k) + k);
+            vec3 specular = D * Gv * Gl * F / max(4.0 * nDotV * nDotL, 0.001);
+            vec3 diffuse = (1.0 - F) * (1.0 - metallic) * albedo / PI;
+            vec3 color = albedo * 0.12 * (1.0 - metallic * 0.7) + (diffuse + specular) * vec3(3.2) * nDotL;
+            color = color / (color + vec3(1.0));
+            color = pow(max(color, vec3(0.0)), vec3(1.0 / 2.2));
+            fragColor = vec4(color, alpha);
         })";
     GLuint vs = compile(GL_VERTEX_SHADER, vertexSource);
     GLuint fs = compile(GL_FRAGMENT_SHADER, fragmentSource);
@@ -188,6 +215,7 @@ bool ensureProgram() {
     hasTextureLocation = glGetUniformLocation(program, "uHasTexture");
     textureLocation = glGetUniformLocation(program, "uTexture");
     zoomLocation = glGetUniformLocation(program, "uZoom");
+    materialLocation = glGetUniformLocation(program, "uMaterial");
     return true;
 }
 
@@ -356,6 +384,8 @@ struct PendingMesh {
     std::vector<float> data;
     std::vector<uint32_t> indices;
     float color[4];
+    float metallic = 0.0f;
+    float roughness = 1.0f;
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
     cgltf_image* image = nullptr;
@@ -522,6 +552,8 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
             if (primitive->material && primitive->material->has_pbr_metallic_roughness) {
                 const float* factor = primitive->material->pbr_metallic_roughness.base_color_factor;
                 for (int c = 0; c < 4; ++c) item.color[c] = factor[c];
+                item.metallic = primitive->material->pbr_metallic_roughness.metallic_factor;
+                item.roughness = primitive->material->pbr_metallic_roughness.roughness_factor;
                 auto* view = &primitive->material->pbr_metallic_roughness.base_color_texture;
                 if (view->texture && view->texcoord == 0) item.image = view->texture->image;
             }
@@ -648,6 +680,8 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
         mesh.node = item.node;
         mesh.skin = item.skin;
         mesh.texture = uploadTexture(env, item.image, path, readRoot);
+        mesh.metallic = item.metallic;
+        mesh.roughness = item.roughness;
         std::copy(item.color, item.color + 4, mesh.color);
         mesh.indexCount = static_cast<GLsizei>(item.indices.size());
         glGenBuffers(1, &mesh.vertices);
@@ -751,6 +785,7 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
             }
         }
         glUniform4fv(colorLocation, 1, mesh.color);
+        glUniform2f(materialLocation, mesh.metallic, mesh.roughness);
         glUniform1i(hasTextureLocation, mesh.texture ? 1 : 0);
         glUniform1i(textureLocation, 0);
         glActiveTexture(GL_TEXTURE0);
