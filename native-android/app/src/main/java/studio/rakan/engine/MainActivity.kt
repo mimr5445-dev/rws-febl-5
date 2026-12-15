@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     private external fun nativeResize(width: Int, height: Int)
     private external fun nativeDraw()
     private external fun nativeRotate(deltaX: Float, deltaY: Float)
+    private external fun nativeToggleAnimation(): Boolean
     private external fun nativeStatus(): String
 
     companion object {
@@ -91,11 +92,23 @@ class MainActivity : Activity() {
             textSize = 15f
             gravity = Gravity.CENTER
         }
-        val actions = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
+        val actions = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.VERTICAL }
+        val fileAndSound = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
         val importButton = Button(this).apply { text = "استيراد GLB / glTF"; setOnClickListener { pickModel() } }
         val sound = Button(this).apply { text = "تشغيل صوت الرياح"; setOnClickListener { toggleSound(this) } }
-        actions.addView(importButton)
-        actions.addView(sound)
+        val animationButton = Button(this).apply {
+            text = "إيقاف الحركة"
+            setOnClickListener {
+                surface.queueEvent {
+                    val playing = nativeToggleAnimation()
+                    runOnUiThread { animationButton.text = if (playing) "إيقاف الحركة" else "تشغيل الحركة" }
+                }
+            }
+        }
+        fileAndSound.addView(importButton)
+        fileAndSound.addView(sound)
+        actions.addView(fileAndSound)
+        actions.addView(animationButton)
         panel.addView(status)
         panel.addView(actions)
 
