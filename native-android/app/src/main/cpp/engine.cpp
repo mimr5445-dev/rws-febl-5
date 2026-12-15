@@ -25,10 +25,12 @@ struct DrawMesh {
     GLuint indices = 0;
     GLuint texture = 0;
     GLuint metallicRoughnessTexture = 0;
+    GLuint normalTexture = 0;
     GLsizei indexCount = 0;
     float color[4] = {0.78f, 0.72f, 0.62f, 1.0f};
     float metallic = 0.0f;
     float roughness = 1.0f;
+    float normalScale = 1.0f;
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
 };
@@ -46,6 +48,7 @@ GLint angleLocation = -1, tiltLocation = -1, aspectLocation = -1, colorLocation 
 GLint nodeLocation = -1, fitLocation = -1, jointsLocation = -1;
 GLint hasTextureLocation = -1, textureLocation = -1;
 GLint hasMetalRoughTextureLocation = -1, metalRoughTextureLocation = -1;
+GLint hasNormalTextureLocation = -1, normalTextureLocation = -1, normalScaleLocation = -1;
 GLint zoomLocation = -1;
 GLint materialLocation = -1;
 int viewportWidth = 1, viewportHeight = 1;
@@ -126,6 +129,7 @@ bool ensureProgram() {
         uniform mat4 uFit;
         uniform mat4 uJoints[48];
         out vec3 vNormal;
+        out vec3 vPosition;
         out vec2 vUV;
         void main() {
             mat4 skin = uJoints[int(aJoints.x)] * aWeights.x +
@@ -145,23 +149,38 @@ bool ensureProgram() {
             gl_Position = vec4(focal*uZoom*p.x/uAspect, focal*uZoom*p.y,
                 ((farPlane+nearPlane)/(nearPlane-farPlane))*p.z + (2.0*farPlane*nearPlane)/(nearPlane-farPlane), -p.z);
             vNormal = normalize(n);
+            vPosition = p;
             vUV = aUV;
         })";
     static const char* fragmentSource = R"(
         #version 300 es
         precision highp float;
         in vec3 vNormal;
+        in vec3 vPosition;
         in vec2 vUV;
         uniform vec4 uColor;
         uniform sampler2D uTexture;
         uniform int uHasTexture;
         uniform sampler2D uMetalRoughTexture;
         uniform int uHasMetalRoughTexture;
+        uniform sampler2D uNormalTexture;
+        uniform int uHasNormalTexture;
+        uniform float uNormalScale;
         uniform vec2 uMaterial;
         out vec4 fragColor;
         void main() {
             const float PI = 3.14159265359;
             vec3 N = normalize(vNormal);
+            if (uHasNormalTexture == 1) {
+                vec3 dp1 = dFdx(vPosition), dp2 = dFdy(vPosition);
+                vec2 duv1 = dFdx(vUV), duv2 = dFdy(vUV);
+                vec3 T = dp1 * duv2.y - dp2 * duv1.y;
+                vec3 B = -dp1 * duv2.x + dp2 * duv1.x;
+                float invMax = inversesqrt(max(dot(T,T), dot(B,B)));
+                vec3 mapN = texture(uNormalTexture, vUV).xyz * 2.0 - 1.0;
+                mapN.xy *= uNormalScale;
+                N = normalize(mat3(T * invMax, B * invMax, N) * normalize(mapN));
+            }
             vec3 V = vec3(0.0, 0.0, 1.0);
             vec3 L = normalize(vec3(-0.35, 0.8, 0.5));
             vec3 H = normalize(V + L);
@@ -221,6 +240,9 @@ bool ensureProgram() {
     textureLocation = glGetUniformLocation(program, "uTexture");
     hasMetalRoughTextureLocation = glGetUniformLocation(program, "uHasMetalRoughTexture");
     metalRoughTextureLocation = glGetUniformLocation(program, "uMetalRoughTexture");
+    hasNormalTextureLocation = glGetUniformLocation(program, "uHasNormalTexture");
+    normalTextureLocation = glGetUniformLocation(program, "uNormalTexture");
+    normalScaleLocation = glGetUniformLocation(program, "uNormalScale");
     zoomLocation = glGetUniformLocation(program, "uZoom");
     materialLocation = glGetUniformLocation(program, "uMaterial");
     return true;
@@ -393,10 +415,12 @@ struct PendingMesh {
     float color[4];
     float metallic = 0.0f;
     float roughness = 1.0f;
+    float normalScale = 1.0f;
     cgltf_node* node = nullptr;
     cgltf_skin* skin = nullptr;
     cgltf_image* image = nullptr;
     cgltf_image* metallicRoughnessImage = nullptr;
+    cgltf_image* normalImage = nullptr;
 };
 
 bool decodeBase64(const std::string& input, std::vector<uint8_t>& output) {
@@ -568,6 +592,13 @@ void collectNode(cgltf_node* node, std::vector<PendingMesh>& pending,
                 if (materialView->texture && materialView->texcoord == 0)
                     item.metallicRoughnessImage = materialView->texture->image;
             }
+            if (primitive->material) {
+                auto* normalView = &primitive->material->normal_texture;
+                if (normalView->texture && normalView->texcoord == 0) {
+                    item.normalImage = normalView->texture->image;
+                    item.normalScale = primitive->material->normal_scale;
+                }
+            }
             item.data.reserve(positions->count * 16);
             for (cgltf_size i = 0; i < positions->count; ++i) {
                 float source[3]{}, point[3]{}, normal[3] = {0.0f, 1.0f, 0.0f};
@@ -610,6 +641,7 @@ void clearMeshes() {
         if (mesh.indices) glDeleteBuffers(1, &mesh.indices);
         if (mesh.texture) glDeleteTextures(1, &mesh.texture);
         if (mesh.metallicRoughnessTexture) glDeleteTextures(1, &mesh.metallicRoughnessTexture);
+        if (mesh.normalTexture) glDeleteTextures(1, &mesh.normalTexture);
     }
     meshes.clear();
 }
@@ -694,8 +726,10 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
         mesh.skin = item.skin;
         mesh.texture = uploadTexture(env, item.image, path, readRoot);
         mesh.metallicRoughnessTexture = uploadTexture(env, item.metallicRoughnessImage, path, readRoot);
+        mesh.normalTexture = uploadTexture(env, item.normalImage, path, readRoot);
         mesh.metallic = item.metallic;
         mesh.roughness = item.roughness;
+        mesh.normalScale = item.normalScale;
         std::copy(item.color, item.color + 4, mesh.color);
         mesh.indexCount = static_cast<GLsizei>(item.indices.size());
         glGenBuffers(1, &mesh.vertices);
@@ -711,6 +745,8 @@ bool loadModel(JNIEnv* env, const char* path, const char* rootPath) {
         return mesh.texture != 0;
     }) + std::count_if(meshes.begin(), meshes.end(), [](const DrawMesh& mesh) {
         return mesh.metallicRoughnessTexture != 0;
+    }) + std::count_if(meshes.begin(), meshes.end(), [](const DrawMesh& mesh) {
+        return mesh.normalTexture != 0;
     });
     std::string loadedStatus = "تم تحميل الأصل: مجسمات " + std::to_string(meshes.size()) + "، خرائط خامات " + std::to_string(textureCount);
     if (activeAnimation && animationDuration > 0.0f)
@@ -812,6 +848,11 @@ Java_studio_rakan_nativeapp_MainActivity_nativeDraw(JNIEnv*, jobject) {
         glUniform1i(metalRoughTextureLocation, 1);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, mesh.metallicRoughnessTexture);
+        glUniform1i(hasNormalTextureLocation, mesh.normalTexture ? 1 : 0);
+        glUniform1i(normalTextureLocation, 2);
+        glUniform1f(normalScaleLocation, mesh.normalScale);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, mesh.normalTexture);
         glUniformMatrix4fv(nodeLocation,1,GL_FALSE,nodeWorld.data());
         glUniformMatrix4fv(jointsLocation,kMaxJoints,GL_FALSE,jointMatrices[0].data());
         glBindBuffer(GL_ARRAY_BUFFER, mesh.vertices);
