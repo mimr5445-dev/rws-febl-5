@@ -8,6 +8,7 @@
  *
  * الأولوية عند التشغيل:
  *   1) ملف اختاره المستخدم من الهاتف (IndexedDB)
+ *   1ب) ملف من المكتبة السحابية `/library` مرتبط بالفتحة (يظهر على كل الأجهزة)
  *   2) ملف مكتوب في `public/models` أو `public/audio` ومذكور في `config/`
  *   3) الشكل/الصوت المولَّد داخل المتصفح (لا يتعطل شيء أبدًا)
  *
@@ -100,8 +101,42 @@ interface StoredAsset {
   updated: number;
 }
 
+/* ───────────── المكتبة السحابية (Vercel Blob + PostgreSQL) ───────────── */
+const cloudCache = new Map<string, { url: string; name: string; bytes: number }>();
+let cloudPromise: Promise<number> | null = null;
+
+/** يجلب الملفات المرتبطة بفتحات من المكتبة السحابية — تعمل على أي جهاز. */
+export function hydrateCloudAssets(force = false): Promise<number> {
+  if (typeof window === "undefined") return Promise.resolve(0);
+  if (cloudPromise && !force) return cloudPromise;
+  cloudPromise = fetch("/api/library/assets", { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : []))
+    .then((items: { slotKey: string | null; url: string; name: string; bytes: number }[]) => {
+      cloudCache.clear();
+      for (const item of Array.isArray(items) ? items : []) {
+        if (item.slotKey) cloudCache.set(item.slotKey, { url: item.url, name: item.name, bytes: item.bytes });
+      }
+      return cloudCache.size;
+    })
+    .catch(() => {
+      cloudPromise = null;
+      return 0;
+    });
+  return cloudPromise;
+}
+
+/** الملف السحابي المرتبط بهذه الفتحة إن وُجد. */
+export function cloudAssetMeta(key: string) {
+  return cloudCache.get(key);
+}
+
 /** يُشغَّل مرة عند فتح الاستوديو: يجعل كل ملفات المستخدم متاحة فورًا. */
 export async function hydrateUserAssets(): Promise<number> {
+  const [local] = await Promise.all([hydrateLocalAssets(), hydrateCloudAssets()]);
+  return local + cloudCache.size;
+}
+
+async function hydrateLocalAssets(): Promise<number> {
   const db = await openDb();
   if (!db) return 0;
   const entries = await new Promise<[string, StoredAsset][]>((resolve) => {
@@ -126,9 +161,12 @@ export async function hydrateUserAssets(): Promise<number> {
   return entries.length;
 }
 
-/** رابط الملف الذي اختاره المستخدم لهذه الفتحة، أو undefined ليبقى الافتراضي. */
+/**
+ * رابط الملف البديل لهذه الفتحة، أو undefined ليبقى الافتراضي.
+ * ملف الهاتف المحلي أولًا (تجربة خاصة بهذا الجهاز)، ثم المكتبة السحابية.
+ */
 export function userAssetUrl(key: string): string | undefined {
-  return urlCache.get(key);
+  return urlCache.get(key) ?? cloudCache.get(key)?.url;
 }
 
 /** بيانات الملف المحفوظ (للعرض في الواجهة). */

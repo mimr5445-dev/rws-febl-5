@@ -44,9 +44,14 @@ export default function StudiosHub() {
           <strong className="latin">RAKAN STUDIOS</strong>
           <small className="latin">v{MOTION_VERSION}</small>
         </div>
-        <Link href="/read" className="hub-toplink">
-          غرفة الدستور
-        </Link>
+        <nav className="hub-toplinks" aria-label="روابط">
+          <Link href="/library" className="hub-toplink">
+            مكتبة الأصول
+          </Link>
+          <Link href="/read" className="hub-toplink">
+            غرفة الدستور
+          </Link>
+        </nav>
       </header>
 
       <section className="hub-hero">
