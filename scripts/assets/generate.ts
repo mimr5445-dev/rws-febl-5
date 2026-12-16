@@ -53,6 +53,8 @@ type Declared = {
   rel: string; // relative to public/assets
   name_ar?: string;
   meta?: Record<string, string | number | boolean>;
+  source?: string;
+  license?: string;
 };
 
 const declared: Declared[] = [];
@@ -150,6 +152,12 @@ for (const [libraryId, spec] of Object.entries(CHARACTERS)) {
     rel: `${dir}/${modelFile}`,
     name_ar: spec.name,
     meta: { library_id: libraryId, kind: "model" },
+    ...(libraryId === "prisma_human"
+      ? {
+          source: "أنشأه المستخدم؛ أكد المستخدم ملكيته في المحادثة بتاريخ 2026-12-14.",
+          license: "مملوك للمستخدم؛ أذن المستخدم بإضافته إلى هذا التطبيق.",
+        }
+      : {}),
   });
 }
 
@@ -800,6 +808,8 @@ for (const item of declared) {
     name_ar: item.name_ar,
     status: exists ? "ready" : "missing",
     meta: item.meta,
+    ...(item.source ? { source: item.source } : {}),
+    ...(item.license ? { license: item.license } : {}),
   });
 }
 
