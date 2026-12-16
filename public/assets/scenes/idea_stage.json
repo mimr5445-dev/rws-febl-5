@@ -1,0 +1,163 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_idea_stage",
+  "name_ar": "خشبة الأفكار — سرد وحوار سينمائي",
+  "studio": "story",
+  "blurb": "حوار ثلاثي على خشبة التصوير",
+  "environment": "studio_stage",
+  "lights": "rig_indoor",
+  "camera": "cam_establishing",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 15,
+  "music": {
+    "track": "emotional_piano",
+    "volume": 0.5,
+    "fade_in": 1.5,
+    "fade_out": 2
+  },
+  "actors": [
+    {
+      "id": "zaid_1",
+      "asset": "char_zaid",
+      "kind": "character",
+      "label": "زيد",
+      "start_position": {
+        "x": -4,
+        "y": 0,
+        "z": 0.8
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle",
+      "emotion": "happy"
+    },
+    {
+      "id": "layla_1",
+      "asset": "char_layla",
+      "kind": "character",
+      "label": "ليلى",
+      "start_position": {
+        "x": 2.2,
+        "y": 0,
+        "z": 0.2
+      },
+      "start_facing": -75,
+      "initial_animation": "anim_idle",
+      "emotion": "neutral"
+    },
+    {
+      "id": "salim_1",
+      "asset": "char_salim",
+      "kind": "character",
+      "label": "الشيخ سليم",
+      "start_position": {
+        "x": 0.2,
+        "y": 0,
+        "z": -2.4
+      },
+      "start_facing": 0,
+      "initial_animation": "anim_idle",
+      "emotion": "neutral"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "zaid_1",
+      "dur": 3.2
+    },
+    {
+      "t": 0.3,
+      "type": "move",
+      "actor": "zaid_1",
+      "to": {
+        "x": -1,
+        "z": 0.6
+      },
+      "speed": "walk",
+      "dur": 3,
+      "emotion": "happy"
+    },
+    {
+      "t": 0.6,
+      "type": "animation",
+      "actor": "layla_1",
+      "animation": "wave",
+      "dur": 2,
+      "emotion": "happy",
+      "look_at": "zaid_1"
+    },
+    {
+      "t": 3.4,
+      "type": "camera_cut",
+      "shot": "cam_over_shoulder",
+      "target": "zaid_1",
+      "dur": 3.5
+    },
+    {
+      "t": 3.5,
+      "type": "animation",
+      "actor": "zaid_1",
+      "animation": "talk",
+      "dur": 3.2,
+      "emotion": "focused",
+      "look_at": "layla_1"
+    },
+    {
+      "t": 3.5,
+      "type": "caption",
+      "text": "الفكرة العظيمة تحتاج استوديو يحفظ العالم كما هو",
+      "dur": 3.4
+    },
+    {
+      "t": 7,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "layla_1",
+      "dur": 3.2
+    },
+    {
+      "t": 7.2,
+      "type": "animation",
+      "actor": "layla_1",
+      "animation": "talk",
+      "dur": 3,
+      "emotion": "happy",
+      "look_at": "zaid_1"
+    },
+    {
+      "t": 7.2,
+      "type": "caption",
+      "text": "والشخصيات تتحرك بفيزياء حقيقية في كل مشهد",
+      "dur": 3
+    },
+    {
+      "t": 10.4,
+      "type": "camera_cut",
+      "shot": "cam_orbit_dramatic",
+      "target": "salim_1",
+      "dur": 4.4
+    },
+    {
+      "t": 10.6,
+      "type": "move",
+      "actor": "salim_1",
+      "to": {
+        "x": 0.2,
+        "z": -0.6
+      },
+      "speed": "walk",
+      "dur": 3.4,
+      "emotion": "neutral"
+    },
+    {
+      "t": 11.2,
+      "type": "caption",
+      "text": "هنا تبدأ قصتك القادمة — Rakan Motion Studio",
+      "dur": 3.5
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_rain_duel",
+  "name_ar": "مواجهة المطر — قتال قريب حقيقي",
+  "studio": "action",
+  "blurb": "لكم وركل وسقوط تحت المطر",
+  "environment": "city_plaza",
+  "lights": "rig_night",
+  "camera": "cam_low_hero",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 16,
+  "music": {
+    "track": "city_rain",
+    "volume": 0.55,
+    "fade_in": 1,
+    "fade_out": 1.5
+  },
+  "actors": [
+    {
+      "id": "rashid_1",
+      "asset": "char_rashid",
+      "kind": "character",
+      "label": "راشد",
+      "start_position": {
+        "x": -4.2,
+        "y": 0,
+        "z": 0.4
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle",
+      "emotion": "angry"
+    },
+    {
+      "id": "tariq_1",
+      "asset": "char_tariq",
+      "kind": "character",
+      "label": "طارق",
+      "start_position": {
+        "x": 4.2,
+        "y": 0,
+        "z": 0.4
+      },
+      "start_facing": -90,
+      "initial_animation": "anim_idle",
+      "emotion": "angry"
+    },
+    {
+      "id": "glass_1",
+      "asset": "prop_glass_wall",
+      "kind": "prop",
+      "label": "زجاج المتجر",
+      "start_position": {
+        "x": 2.3,
+        "y": 0,
+        "z": -1.8
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "jeep_1",
+      "asset": "veh_jeep",
+      "kind": "vehicle",
+      "label": "مركبة 4×4",
+      "start_position": {
+        "x": -9.5,
+        "y": 0,
+        "z": -4.2
+      },
+      "start_facing": 85,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_low_hero",
+      "target": "rashid_1",
+      "dur": 3
+    },
+    {
+      "t": 0.2,
+      "type": "vehicle_move",
+      "actor": "jeep_1",
+      "to": {
+        "x": -3.2,
+        "y": 0,
+        "z": -4
+      },
+      "dur": 3.5
+    },
+    {
+      "t": 0.4,
+      "type": "move",
+      "actor": "rashid_1",
+      "to": {
+        "x": -0.9,
+        "z": 0.4
+      },
+      "speed": "walk",
+      "dur": 3,
+      "emotion": "angry"
+    },
+    {
+      "t": 0.4,
+      "type": "move",
+      "actor": "tariq_1",
+      "to": {
+        "x": 0.9,
+        "z": 0.4
+      },
+      "speed": "walk",
+      "dur": 3,
+      "emotion": "angry"
+    },
+    {
+      "t": 3.4,
+      "type": "camera_cut",
+      "shot": "cam_over_shoulder",
+      "target": "rashid_1",
+      "dur": 2.6
+    },
+    {
+      "t": 3.5,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "talk",
+      "dur": 2,
+      "emotion": "angry",
+      "look_at": "tariq_1"
+    },
+    {
+      "t": 3.5,
+      "type": "caption",
+      "text": "لم يعد هناك مجال للتراجع!",
+      "dur": 2.2
+    },
+    {
+      "t": 5.6,
+      "type": "music",
+      "track": "war_drums",
+      "volume": 0.55,
+      "fade": 0.6
+    },
+    {
+      "t": 5.8,
+      "type": "camera_cut",
+      "shot": "cam_handheld_action",
+      "target": "rashid_1",
+      "dur": 5.5
+    },
+    {
+      "t": 6,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "punch",
+      "dur": 1,
+      "emotion": "angry",
+      "look_at": "tariq_1"
+    },
+    {
+      "t": 6.4,
+      "type": "animation",
+      "actor": "tariq_1",
+      "animation": "hit",
+      "dur": 1,
+      "emotion": "fear",
+      "look_at": "rashid_1"
+    },
+    {
+      "t": 7.5,
+      "type": "animation",
+      "actor": "tariq_1",
+      "animation": "kick",
+      "dur": 1.1,
+      "emotion": "angry",
+      "look_at": "rashid_1"
+    },
+    {
+      "t": 7.9,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "hit",
+      "dur": 1,
+      "emotion": "angry",
+      "look_at": "tariq_1"
+    },
+    {
+      "t": 9.2,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "kick",
+      "dur": 1.2,
+      "emotion": "angry",
+      "look_at": "tariq_1"
+    },
+    {
+      "t": 9.6,
+      "type": "vfx",
+      "effect": "glass_shatter",
+      "position": {
+        "x": 2.3,
+        "z": -1.8
+      }
+    },
+    {
+      "t": 9.7,
+      "type": "animation",
+      "actor": "tariq_1",
+      "animation": "fall",
+      "dur": 4.5,
+      "emotion": "fear"
+    },
+    {
+      "t": 11.4,
+      "type": "camera_cut",
+      "shot": "cam_orbit_dramatic",
+      "target": "rashid_1",
+      "dur": 4.2
+    },
+    {
+      "t": 11.8,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "idle",
+      "dur": 3.5,
+      "emotion": "focused"
+    }
+  ]
+}

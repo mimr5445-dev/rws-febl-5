@@ -1,0 +1,31 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_free_orbit",
+  "mode": "free_orbit",
+  "name_ar": "حرة (لمس)",
+  "description": "تدوير وتقريب باليد.",
+  "duration": 3.5,
+  "loop": true,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 7.0562775905639,
+        "y": 4.755702149213715,
+        "z": 11.509081047803328
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

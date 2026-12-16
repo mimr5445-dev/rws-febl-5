@@ -4,12 +4,13 @@ import type { TextureBundle } from "./textures";
 import { cloneModel, loadModel, measure, prepareModel } from "./assets3d";
 import { RENDER } from "./config/physics";
 import { userAssetUrl } from "./user-assets";
+import { assetUrl, assets } from "./assets/loader";
 
-/** الملف ثلاثي الأبعاد للأرض أو المباني: من الهاتف أولًا، ثم من `config/environments.ts`. */
+/** الملف ثلاثي الأبعاد للأرض أو المباني: الهاتف، ثم manifest.json، ثم المسار القديم. */
 export function environmentModelUrls(env: EnvironmentId): { ground?: string; buildings: string[] } {
   const spec = ENVIRONMENTS[env];
   return {
-    ground: userAssetUrl(`model:environment:${env}`) ?? spec.model?.file,
+    ground: userAssetUrl(`model:environment:${env}`) ?? assetUrl(spec.model?.asset ?? `env_${env}_ground`) ?? spec.model?.file,
     buildings: spec.model?.buildings ?? [],
   };
 }
@@ -424,10 +425,15 @@ export function buildEnvironment(
   scene.add(group);
 
   // Real 3D buildings / ground (GLB): replaces the drawn building set when a file exists.
-  const envKeyModel = environmentModelUrls(env);
-  if (envKeyModel.ground || envKeyModel.buildings.length > 0) {
-    void attachRealEnvironment(group, envKeyModel, ground);
-  }
+  void (async () => {
+    let files = environmentModelUrls(env);
+    // قد يكون الفهرس لم يُقرأ بعد لحظة بناء البيئة: ننتظره ثم نعيد المحاولة.
+    if (!files.ground && files.buildings.length === 0) {
+      const groundUrl = await assets.resolveUrl(`env_${env}_ground`);
+      if (groundUrl) files = { ...files, ground: groundUrl };
+    }
+    if (files.ground || files.buildings.length > 0) await attachRealEnvironment(group, files, ground);
+  })();
 
   return {
     group,

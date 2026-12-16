@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(rakan_engine LANGUAGES C CXX)
+add_library(rakan_engine SHARED engine.cpp)
+target_include_directories(rakan_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vendor)
+find_library(log-lib log)
+find_library(gles-lib GLESv3)
+find_library(jnigraphics-lib jnigraphics)
+target_link_libraries(rakan_engine ${log-lib} ${gles-lib} ${jnigraphics-lib} android)

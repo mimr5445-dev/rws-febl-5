@@ -23,6 +23,7 @@ import { createTextureBundle, type TextureBundle } from "./textures";
 import { ArticulatedVehicle, DestructibleProp } from "./vehicles";
 import { VfxSystem } from "./vfx";
 import { physicsNow, renderNow } from "./config/overrides";
+import { assets } from "./assets/loader";
 
 export interface EngineSnapshot {
   time: number;
@@ -134,6 +135,9 @@ export class MotionEngine {
 
     this.tex = createTextureBundle();
     this.vfx = new VfxSystem(this.scene, this.tex);
+
+    // فهرس الأصول: قبل أي تحميل موديل أو صوت، حتى تُحل المعرّفات إلى ملفات حقيقية.
+    void assets.loadManifest();
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -703,6 +707,13 @@ export class MotionEngine {
       this.cameraTargetId = ev.target ?? this.cameraTargetId;
       this.cameraStart = this.time;
       this.cameraDur = ev.dur;
+    } else if (ev.type === "sound") {
+      if (withAudioAndVfx) this.audio.playSound(ev.sound, ev.volume ?? 1);
+    } else if (ev.type === "voice") {
+      if (withAudioAndVfx) {
+        this.audio.playVoice(ev.voice, ev.volume ?? 1);
+        this.characters.get(ev.actor)?.setClip("talk", false);
+      }
     } else if (ev.type === "music") {
       if (withAudioAndVfx) {
         this.audio.setMusic(ev.track, ev.volume ?? 0.45, ev.fade ?? 1.2);

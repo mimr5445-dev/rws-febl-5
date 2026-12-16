@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_desert_front",
+  "asset_id": "env_desert_front",
+  "name_ar": "الجبهة الصحراوية",
+  "name_en": "DESERT FRONT",
+  "mood": "ملحمي",
+  "desc": "هضاب صخرية وكثبان وأفق مفتوح للمعارك.",
+  "indoor": false,
+  "time_of_day": "sunset",
+  "weather": "clear",
+  "swatch": [
+    "#e8a85c",
+    "#8a6a44"
+  ],
+  "lights": "rig_sunset",
+  "ground": "env_desert_front_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_wind"
+}

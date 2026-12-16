@@ -1,0 +1,194 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_machine_learning",
+  "name_ar": "كيف تتعلّم الآلة؟",
+  "studio": "explainer",
+  "blurb": "مهندسة وآلي يشرحان تعلّم الآلة",
+  "environment": "tech_lab",
+  "lights": "rig_indoor",
+  "camera": "cam_establishing",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 17,
+  "music": {
+    "track": "tech_pulse",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "layla_1",
+      "asset": "char_layla",
+      "kind": "character",
+      "label": "ليلى",
+      "start_position": {
+        "x": -2.4,
+        "y": 0,
+        "z": 1
+      },
+      "start_facing": 80,
+      "initial_animation": "anim_idle",
+      "emotion": "happy"
+    },
+    {
+      "id": "robot_1",
+      "asset": "char_robot",
+      "kind": "character",
+      "label": "R-7",
+      "start_position": {
+        "x": 2.2,
+        "y": 0,
+        "z": 0.6
+      },
+      "start_facing": -80,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "screen_1",
+      "asset": "prop_screen",
+      "kind": "prop",
+      "start_position": {
+        "x": 0,
+        "y": 0,
+        "z": -2.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "layla_1",
+      "dur": 3.2
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "سؤال اليوم: كيف تتعلّم الآلة؟",
+      "dur": 3
+    },
+    {
+      "t": 0.4,
+      "type": "animation",
+      "actor": "layla_1",
+      "animation": "wave",
+      "dur": 1.8,
+      "emotion": "happy"
+    },
+    {
+      "t": 2.4,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "layla_1",
+      "dur": 3
+    },
+    {
+      "t": 2.5,
+      "type": "animation",
+      "actor": "layla_1",
+      "animation": "talk",
+      "dur": 3,
+      "emotion": "happy",
+      "look_at": "robot_1"
+    },
+    {
+      "t": 2.6,
+      "type": "caption",
+      "text": "١ — نعطيها أمثلة كثيرة جدًا",
+      "dur": 2.8
+    },
+    {
+      "t": 5.6,
+      "type": "camera_cut",
+      "shot": "cam_two_shot",
+      "target": "layla_1",
+      "dur": 3.4
+    },
+    {
+      "t": 5.8,
+      "type": "animation",
+      "actor": "layla_1",
+      "animation": "point",
+      "dur": 2.2,
+      "emotion": "focused",
+      "look_at": "screen_1"
+    },
+    {
+      "t": 6,
+      "type": "animation",
+      "actor": "robot_1",
+      "animation": "look_around",
+      "dur": 2.8
+    },
+    {
+      "t": 6,
+      "type": "caption",
+      "text": "٢ — تخمّن ثم تقارن تخمينها بالجواب الصحيح",
+      "dur": 3
+    },
+    {
+      "t": 9.2,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "robot_1",
+      "dur": 2.8
+    },
+    {
+      "t": 9.3,
+      "type": "animation",
+      "actor": "robot_1",
+      "animation": "think",
+      "dur": 2.6
+    },
+    {
+      "t": 9.4,
+      "type": "caption",
+      "text": "٣ — تعدّل نفسها قليلًا في كل مرة",
+      "dur": 2.8
+    },
+    {
+      "t": 10.4,
+      "type": "vfx",
+      "effect": "sparks",
+      "position": {
+        "x": 2.9,
+        "z": 0.2
+      }
+    },
+    {
+      "t": 12.2,
+      "type": "camera_cut",
+      "shot": "cam_orbit_dramatic",
+      "target": "robot_1",
+      "dur": 4.4
+    },
+    {
+      "t": 12.4,
+      "type": "animation",
+      "actor": "robot_1",
+      "animation": "celebrate",
+      "dur": 2.6,
+      "emotion": "happy"
+    },
+    {
+      "t": 12.6,
+      "type": "animation",
+      "actor": "layla_1",
+      "animation": "clap",
+      "dur": 2.8,
+      "emotion": "happy",
+      "look_at": "robot_1"
+    },
+    {
+      "t": 12.8,
+      "type": "caption",
+      "text": "وهكذا آلاف المرات… حتى تُتقن.",
+      "dur": 3.6
+    }
+  ]
+}

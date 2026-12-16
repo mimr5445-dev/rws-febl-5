@@ -1,0 +1,335 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_pincer",
+  "name_ar": "خطة الكماشة",
+  "studio": "strategy",
+  "blurb": "شرح كماشة من ثلاث مراحل على الخريطة",
+  "environment": "war_map",
+  "lights": "rig_indoor",
+  "camera": "cam_top_tactical",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 18,
+  "music": {
+    "track": "tech_pulse",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "general_1",
+      "asset": "char_general",
+      "kind": "character",
+      "label": "الجنرال",
+      "start_position": {
+        "x": -9.5,
+        "y": 0,
+        "z": 1.2
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "tank_a",
+      "asset": "veh_tank",
+      "kind": "vehicle",
+      "label": "الجناح الشمالي",
+      "start_position": {
+        "x": -11,
+        "y": 0,
+        "z": 6.5
+      },
+      "start_facing": 80,
+      "initial_animation": null
+    },
+    {
+      "id": "tank_b",
+      "asset": "veh_tank",
+      "kind": "vehicle",
+      "label": "الجناح الجنوبي",
+      "start_position": {
+        "x": -11,
+        "y": 0,
+        "z": -6.5
+      },
+      "start_facing": 100,
+      "initial_animation": null
+    },
+    {
+      "id": "apc_1",
+      "asset": "veh_apc",
+      "kind": "vehicle",
+      "label": "قوة التثبيت",
+      "start_position": {
+        "x": -12,
+        "y": 0,
+        "z": 0
+      },
+      "start_facing": 90,
+      "initial_animation": null
+    },
+    {
+      "id": "launcher_1",
+      "asset": "veh_launcher",
+      "kind": "vehicle",
+      "label": "راجمة",
+      "start_position": {
+        "x": -12.5,
+        "y": 0,
+        "z": 3.2
+      },
+      "start_facing": 80,
+      "initial_animation": null
+    },
+    {
+      "id": "jet_1",
+      "asset": "veh_fighter_jet",
+      "kind": "vehicle",
+      "label": "مقاتلة",
+      "start_position": {
+        "x": -13,
+        "y": 7,
+        "z": 9
+      },
+      "start_facing": 100,
+      "initial_animation": null
+    },
+    {
+      "id": "barrel_1",
+      "asset": "prop_fuel_barrel",
+      "kind": "prop",
+      "start_position": {
+        "x": 8.6,
+        "y": 0,
+        "z": 0.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "crate_1",
+      "asset": "prop_wooden_crate",
+      "kind": "prop",
+      "start_position": {
+        "x": 9.2,
+        "y": 0,
+        "z": 1.8
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "tower_1",
+      "asset": "prop_watchtower",
+      "kind": "prop",
+      "start_position": {
+        "x": 10.4,
+        "y": 0,
+        "z": -1.6
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "flag_1",
+      "asset": "prop_flag",
+      "kind": "prop",
+      "start_position": {
+        "x": 9.8,
+        "y": 0,
+        "z": 3
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_top_tactical",
+      "target": "general_1",
+      "dur": 4
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "المرحلة ١ — تثبيت الجبهة من الوسط",
+      "dur": 3.2
+    },
+    {
+      "t": 0.5,
+      "type": "animation",
+      "actor": "general_1",
+      "animation": "point",
+      "dur": 2.4,
+      "emotion": "focused",
+      "look_at": "tower_1"
+    },
+    {
+      "t": 1,
+      "type": "vehicle_move",
+      "actor": "apc_1",
+      "to": {
+        "x": -2,
+        "y": 0,
+        "z": 0
+      },
+      "dur": 4.5
+    },
+    {
+      "t": 4,
+      "type": "caption",
+      "text": "المرحلة ٢ — جناحا الكماشة يتقدمان",
+      "dur": 3.2
+    },
+    {
+      "t": 4.2,
+      "type": "camera_cut",
+      "shot": "cam_birds_eye",
+      "target": "apc_1",
+      "dur": 5
+    },
+    {
+      "t": 4.4,
+      "type": "vehicle_move",
+      "actor": "tank_a",
+      "to": {
+        "x": 4,
+        "y": 0,
+        "z": 7
+      },
+      "dur": 5
+    },
+    {
+      "t": 4.4,
+      "type": "vehicle_move",
+      "actor": "tank_b",
+      "to": {
+        "x": 4,
+        "y": 0,
+        "z": -7
+      },
+      "dur": 5
+    },
+    {
+      "t": 6,
+      "type": "fire",
+      "actor": "launcher_1",
+      "weapon": "rocket_salvo",
+      "target": {
+        "x": 8.8,
+        "z": 0.6
+      },
+      "dur": 2
+    },
+    {
+      "t": 9.6,
+      "type": "caption",
+      "text": "المرحلة ٣ — الإطباق والضربة الجوية",
+      "dur": 3.2
+    },
+    {
+      "t": 9.8,
+      "type": "camera_cut",
+      "shot": "cam_crane_rise",
+      "target": "tank_a",
+      "dur": 4
+    },
+    {
+      "t": 10,
+      "type": "vehicle_move",
+      "actor": "tank_a",
+      "to": {
+        "x": 8,
+        "y": 0,
+        "z": 4
+      },
+      "dur": 3
+    },
+    {
+      "t": 10,
+      "type": "vehicle_move",
+      "actor": "tank_b",
+      "to": {
+        "x": 8,
+        "y": 0,
+        "z": -4.4
+      },
+      "dur": 3
+    },
+    {
+      "t": 10.6,
+      "type": "vehicle_move",
+      "actor": "jet_1",
+      "to": {
+        "x": 12,
+        "y": 6.5,
+        "z": -2
+      },
+      "dur": 3.4
+    },
+    {
+      "t": 12.2,
+      "type": "fire",
+      "actor": "jet_1",
+      "weapon": "missile",
+      "target": {
+        "x": 10.2,
+        "z": -1.4
+      },
+      "dur": 1.2
+    },
+    {
+      "t": 13.3,
+      "type": "fire",
+      "actor": "tank_a",
+      "weapon": "cannon",
+      "target": {
+        "x": 9.4,
+        "z": 1.8
+      },
+      "dur": 0.9
+    },
+    {
+      "t": 13.5,
+      "type": "fire",
+      "actor": "tank_b",
+      "weapon": "cannon",
+      "target": {
+        "x": 9.8,
+        "z": 2.8
+      },
+      "dur": 0.9
+    },
+    {
+      "t": 14.6,
+      "type": "camera_cut",
+      "shot": "cam_top_tactical",
+      "target": "tank_a",
+      "dur": 3.4
+    },
+    {
+      "t": 14.8,
+      "type": "music",
+      "track": "heroic_brass",
+      "volume": 0.5,
+      "fade": 1
+    },
+    {
+      "t": 15,
+      "type": "animation",
+      "actor": "general_1",
+      "animation": "salute",
+      "dur": 2.6
+    },
+    {
+      "t": 15,
+      "type": "caption",
+      "text": "أُغلقت الكماشة.",
+      "dur": 2.8
+    }
+  ]
+}

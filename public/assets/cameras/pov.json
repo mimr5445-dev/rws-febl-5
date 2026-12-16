@@ -1,0 +1,31 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_pov",
+  "mode": "pov",
+  "name_ar": "منظور الشخصية",
+  "description": "ترى ما تراه الشخصية.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "actor_forward",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 0,
+        "y": 0.19999999999999996,
+        "z": 0.24
+      },
+      "target": {
+        "x": 0,
+        "y": -0.10000000000000009,
+        "z": 8
+      },
+      "fov": 62,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

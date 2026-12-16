@@ -1,0 +1,211 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_five_seconds",
+  "name_ar": "قاعدة الخمس ثوانٍ",
+  "studio": "explainer",
+  "blurb": "مقدّم وجمهور وقاعدة للتنمية الذاتية",
+  "environment": "studio_stage",
+  "lights": "rig_indoor",
+  "camera": "cam_establishing",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 16,
+  "music": {
+    "track": "emotional_piano",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "zaid_1",
+      "asset": "char_zaid",
+      "kind": "character",
+      "label": "زيد",
+      "start_position": {
+        "x": -3.6,
+        "y": 0,
+        "z": 1
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle",
+      "emotion": "happy"
+    },
+    {
+      "id": "teacher_1",
+      "asset": "char_teacher",
+      "kind": "character",
+      "label": "الأستاذ كريم",
+      "start_position": {
+        "x": 3.4,
+        "y": 0,
+        "z": 3.4
+      },
+      "start_facing": -140,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "exec_1",
+      "asset": "char_businessman",
+      "kind": "character",
+      "label": "رجل الأعمال",
+      "start_position": {
+        "x": 4.8,
+        "y": 0,
+        "z": 2.4
+      },
+      "start_facing": -130,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "podium_1",
+      "asset": "prop_podium",
+      "kind": "prop",
+      "start_position": {
+        "x": 0.9,
+        "y": 0,
+        "z": 0.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "zaid_1",
+      "dur": 3
+    },
+    {
+      "t": 0.1,
+      "type": "animation",
+      "actor": "teacher_1",
+      "animation": "sit",
+      "dur": 12.4
+    },
+    {
+      "t": 0.1,
+      "type": "animation",
+      "actor": "exec_1",
+      "animation": "sit",
+      "dur": 12.4
+    },
+    {
+      "t": 0.4,
+      "type": "move",
+      "actor": "zaid_1",
+      "to": {
+        "x": -0.3,
+        "z": 1.1
+      },
+      "speed": "walk",
+      "dur": 2.6,
+      "emotion": "happy"
+    },
+    {
+      "t": 3.2,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "zaid_1",
+      "dur": 3
+    },
+    {
+      "t": 3.3,
+      "type": "animation",
+      "actor": "zaid_1",
+      "animation": "talk",
+      "dur": 3,
+      "emotion": "focused"
+    },
+    {
+      "t": 3.4,
+      "type": "caption",
+      "text": "حين تتردد… عُدّ: ٥، ٤، ٣، ٢، ١",
+      "dur": 3.2
+    },
+    {
+      "t": 6.6,
+      "type": "camera_cut",
+      "shot": "cam_push_in",
+      "target": "zaid_1",
+      "dur": 3
+    },
+    {
+      "t": 6.8,
+      "type": "animation",
+      "actor": "zaid_1",
+      "animation": "think",
+      "dur": 2.4
+    },
+    {
+      "t": 7,
+      "type": "caption",
+      "text": "خمس ثوانٍ تكفي ليبدأ عقلك بالتبرير",
+      "dur": 3
+    },
+    {
+      "t": 9.8,
+      "type": "camera_cut",
+      "shot": "cam_low_hero",
+      "target": "zaid_1",
+      "dur": 2.8
+    },
+    {
+      "t": 10,
+      "type": "animation",
+      "actor": "zaid_1",
+      "animation": "point",
+      "dur": 2.2,
+      "emotion": "focused"
+    },
+    {
+      "t": 10.2,
+      "type": "caption",
+      "text": "تحرّك قبل أن يقنعك بالبقاء.",
+      "dur": 3
+    },
+    {
+      "t": 12.6,
+      "type": "camera_cut",
+      "shot": "cam_two_shot",
+      "target": "teacher_1",
+      "dur": 3.2
+    },
+    {
+      "t": 12.8,
+      "type": "animation",
+      "actor": "teacher_1",
+      "animation": "clap",
+      "dur": 3,
+      "emotion": "happy",
+      "look_at": "zaid_1"
+    },
+    {
+      "t": 12.9,
+      "type": "animation",
+      "actor": "exec_1",
+      "animation": "clap",
+      "dur": 3,
+      "emotion": "happy",
+      "look_at": "zaid_1"
+    },
+    {
+      "t": 13,
+      "type": "animation",
+      "actor": "zaid_1",
+      "animation": "bow",
+      "dur": 2.4,
+      "emotion": "happy"
+    },
+    {
+      "t": 13.2,
+      "type": "music",
+      "track": "heroic_brass",
+      "volume": 0.4,
+      "fade": 1
+    }
+  ]
+}

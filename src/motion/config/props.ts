@@ -10,8 +10,10 @@ import { withIds } from "./util";
 
 /** كيف يُركَّب جسم أو مبنى ثلاثي الأبعاد بدل الشكل المولَّد. */
 export interface PropModelLook {
-  /** رابط الملف داخل `public/models/` مثل `/models/crate.glb`. */
-  file: string;
+  /** رابط الملف داخل `public/models/` مثل `/models/crate.glb` (توافق قديم). */
+  file?: string;
+  /** معرّف الأصل في manifest.json — يُقدَّم على `file`. */
+  asset?: string;
   /** ضبط الحجم إن كان الملف بمقاس مختلف. */
   scale?: number;
   /** إزاحة رأسية إن كان الموديل لا يقف على الأرض. */

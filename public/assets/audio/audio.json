@@ -1,0 +1,642 @@
+{
+  "format": "rakan.audio",
+  "version": 1,
+  "master": 0.85,
+  "music": [
+    {
+      "id": "music_epic_tension",
+      "name_ar": "توتر ملحمي",
+      "path": "audio/music/epic_tension.wav",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "ready"
+    },
+    {
+      "id": "music_war_drums",
+      "name_ar": "طبول المعركة",
+      "path": "audio/music/war_drums.wav",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "ready"
+    },
+    {
+      "id": "music_heroic_brass",
+      "name_ar": "نصر بطولي",
+      "path": "audio/music/heroic_brass.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_heartbeat",
+      "name_ar": "نبض القلب",
+      "path": "audio/music/heartbeat.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_mystery_drone",
+      "name_ar": "غموض",
+      "path": "audio/music/mystery_drone.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_emotional_piano",
+      "name_ar": "بيانو دافئ",
+      "path": "audio/music/emotional_piano.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_sad_strings",
+      "name_ar": "أوتار حزينة",
+      "path": "audio/music/sad_strings.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_oud_melody",
+      "name_ar": "نغمة شرقية",
+      "path": "audio/music/oud_melody.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_tech_pulse",
+      "name_ar": "نبض تقني",
+      "path": "audio/music/tech_pulse.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    },
+    {
+      "id": "music_desert_wind",
+      "name_ar": "رياح الصحراء",
+      "path": "audio/music/desert_wind.wav",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "music_city_rain",
+      "name_ar": "مطر المدينة",
+      "path": "audio/music/city_rain.wav",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "music_market_ambience",
+      "name_ar": "ضجيج السوق",
+      "path": "audio/music/market_ambience.wav",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "music_night_crickets",
+      "name_ar": "ليل هادئ",
+      "path": "audio/music/night_crickets.wav",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "music_silence",
+      "name_ar": "صمت مكتوب",
+      "path": "audio/music/silence.mp3",
+      "volume": 0.5,
+      "loop": true,
+      "duration": 12,
+      "role": "music",
+      "status": "missing"
+    }
+  ],
+  "sfx": [
+    {
+      "id": "sfx_footstep",
+      "name_ar": "خطوة مشي",
+      "path": "audio/sfx/footstep.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_footstep_run",
+      "name_ar": "خطوة ركض",
+      "path": "audio/sfx/footstep_run.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_punch",
+      "name_ar": "لكمة",
+      "path": "audio/sfx/punch.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_kick",
+      "name_ar": "ركلة",
+      "path": "audio/sfx/kick.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_gunshot",
+      "name_ar": "طلقة بندقية",
+      "path": "audio/sfx/gunshot.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_gunshot_heavy",
+      "name_ar": "طلقة ثقيلة",
+      "path": "audio/sfx/gunshot_heavy.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_cannon",
+      "name_ar": "مدفع",
+      "path": "audio/sfx/cannon.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_missile",
+      "name_ar": "صاروخ",
+      "path": "audio/sfx/missile.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_explosion",
+      "name_ar": "انفجار",
+      "path": "audio/sfx/explosion.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_glass",
+      "name_ar": "زجاج متهشّم",
+      "path": "audio/sfx/glass.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_recoil",
+      "name_ar": "ارتداد السلاح",
+      "path": "audio/sfx/recoil.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_flare",
+      "name_ar": "شعلة مضيئة",
+      "path": "audio/sfx/flare.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    },
+    {
+      "id": "sfx_sparks",
+      "name_ar": "شرر",
+      "path": "audio/sfx/sparks.wav",
+      "volume": 0.8,
+      "loop": false,
+      "duration": 1,
+      "role": "sfx",
+      "status": "missing"
+    }
+  ],
+  "ambience": [
+    {
+      "id": "ambience_wind",
+      "name_ar": "ريح الصحراء",
+      "path": "audio/ambience/wind.wav",
+      "volume": 0.35,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "ambience_rain",
+      "name_ar": "مطر المدينة",
+      "path": "audio/ambience/rain.wav",
+      "volume": 0.35,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "ambience_city",
+      "name_ar": "ضجيج المدينة",
+      "path": "audio/ambience/city.wav",
+      "volume": 0.35,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    },
+    {
+      "id": "ambience_night",
+      "name_ar": "ليل هادئ",
+      "path": "audio/ambience/night.wav",
+      "volume": 0.35,
+      "loop": true,
+      "duration": 12,
+      "role": "ambience",
+      "status": "ready"
+    }
+  ],
+  "voice": [
+    {
+      "id": "voice_rashid",
+      "name_ar": "صوت راشد",
+      "path": "audio/voice/rashid/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_rashid",
+      "status": "missing"
+    },
+    {
+      "id": "voice_fares",
+      "name_ar": "صوت النقيب فارس",
+      "path": "audio/voice/fares/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_fares",
+      "status": "missing"
+    },
+    {
+      "id": "voice_tariq",
+      "name_ar": "صوت طارق",
+      "path": "audio/voice/tariq/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_tariq",
+      "status": "missing"
+    },
+    {
+      "id": "voice_sniper",
+      "name_ar": "صوت صقر",
+      "path": "audio/voice/sniper/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_sniper",
+      "status": "missing"
+    },
+    {
+      "id": "voice_medic",
+      "name_ar": "صوت سلمى",
+      "path": "audio/voice/medic/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_medic",
+      "status": "missing"
+    },
+    {
+      "id": "voice_pilot",
+      "name_ar": "صوت الطيار مازن",
+      "path": "audio/voice/pilot/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_pilot",
+      "status": "missing"
+    },
+    {
+      "id": "voice_general",
+      "name_ar": "صوت الجنرال",
+      "path": "audio/voice/general/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_general",
+      "status": "missing"
+    },
+    {
+      "id": "voice_dania",
+      "name_ar": "صوت دانيا",
+      "path": "audio/voice/dania/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_dania",
+      "status": "missing"
+    },
+    {
+      "id": "voice_salim",
+      "name_ar": "صوت الشيخ سليم",
+      "path": "audio/voice/salim/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_salim",
+      "status": "missing"
+    },
+    {
+      "id": "voice_yusuf",
+      "name_ar": "صوت الطفل يوسف",
+      "path": "audio/voice/yusuf/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_yusuf",
+      "status": "missing"
+    },
+    {
+      "id": "voice_umm_khaled",
+      "name_ar": "صوت أم خالد",
+      "path": "audio/voice/umm_khaled/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_umm_khaled",
+      "status": "missing"
+    },
+    {
+      "id": "voice_merchant",
+      "name_ar": "صوت التاجر أبو سعيد",
+      "path": "audio/voice/merchant/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_merchant",
+      "status": "missing"
+    },
+    {
+      "id": "voice_farmer",
+      "name_ar": "صوت الفلاح",
+      "path": "audio/voice/farmer/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_farmer",
+      "status": "missing"
+    },
+    {
+      "id": "voice_worker",
+      "name_ar": "صوت العامل",
+      "path": "audio/voice/worker/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_worker",
+      "status": "missing"
+    },
+    {
+      "id": "voice_layla",
+      "name_ar": "صوت ليلى",
+      "path": "audio/voice/layla/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_layla",
+      "status": "missing"
+    },
+    {
+      "id": "voice_zaid",
+      "name_ar": "صوت زيد",
+      "path": "audio/voice/zaid/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_zaid",
+      "status": "missing"
+    },
+    {
+      "id": "voice_doctor",
+      "name_ar": "صوت الطبيبة هدى",
+      "path": "audio/voice/doctor/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_doctor",
+      "status": "missing"
+    },
+    {
+      "id": "voice_teacher",
+      "name_ar": "صوت الأستاذ كريم",
+      "path": "audio/voice/teacher/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_teacher",
+      "status": "missing"
+    },
+    {
+      "id": "voice_businessman",
+      "name_ar": "صوت رجل الأعمال",
+      "path": "audio/voice/businessman/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_businessman",
+      "status": "missing"
+    },
+    {
+      "id": "voice_cameraman",
+      "name_ar": "صوت المصوّر",
+      "path": "audio/voice/cameraman/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_cameraman",
+      "status": "missing"
+    },
+    {
+      "id": "voice_sultan",
+      "name_ar": "صوت السلطان",
+      "path": "audio/voice/sultan/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_sultan",
+      "status": "missing"
+    },
+    {
+      "id": "voice_knight",
+      "name_ar": "صوت الفارس",
+      "path": "audio/voice/knight/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_knight",
+      "status": "missing"
+    },
+    {
+      "id": "voice_scholar",
+      "name_ar": "صوت العالم الحكيم",
+      "path": "audio/voice/scholar/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_scholar",
+      "status": "missing"
+    },
+    {
+      "id": "voice_sage",
+      "name_ar": "صوت الزاهد",
+      "path": "audio/voice/sage/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_sage",
+      "status": "missing"
+    },
+    {
+      "id": "voice_caravan",
+      "name_ar": "صوت قائد القافلة",
+      "path": "audio/voice/caravan/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_caravan",
+      "status": "missing"
+    },
+    {
+      "id": "voice_guardian",
+      "name_ar": "صوت الحارس الغامض",
+      "path": "audio/voice/guardian/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_guardian",
+      "status": "missing"
+    },
+    {
+      "id": "voice_shadow",
+      "name_ar": "صوت الظل",
+      "path": "audio/voice/shadow/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_shadow",
+      "status": "missing"
+    },
+    {
+      "id": "voice_robot",
+      "name_ar": "صوت الآلي R-7",
+      "path": "audio/voice/robot/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_robot",
+      "status": "missing"
+    },
+    {
+      "id": "voice_prisma_human",
+      "name_ar": "صوت الإنسان المستورد",
+      "path": "audio/voice/prisma_human/greeting.ogg",
+      "volume": 1,
+      "loop": false,
+      "duration": null,
+      "role": "voice",
+      "character": "char_prisma_human",
+      "status": "missing"
+    }
+  ]
+}

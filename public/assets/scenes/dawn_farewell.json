@@ -1,0 +1,257 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_dawn_farewell",
+  "name_ar": "وداع عند الفجر",
+  "studio": "story",
+  "blurb": "أمّ وطفل ووداع عند شاحنة الرحيل",
+  "environment": "green_village",
+  "lights": "rig_dawn",
+  "camera": "cam_establishing",
+  "time_of_day": "dawn",
+  "weather": "clear",
+  "duration": 18,
+  "music": {
+    "track": "sad_strings",
+    "volume": 0.5,
+    "fade_in": 1.2,
+    "fade_out": 1.8
+  },
+  "actors": [
+    {
+      "id": "umm_1",
+      "asset": "char_umm_khaled",
+      "kind": "character",
+      "label": "أم خالد",
+      "start_position": {
+        "x": -1,
+        "y": 0,
+        "z": 0.6
+      },
+      "start_facing": 80,
+      "initial_animation": "anim_idle",
+      "emotion": "sad"
+    },
+    {
+      "id": "yusuf_1",
+      "asset": "char_yusuf",
+      "kind": "character",
+      "label": "يوسف",
+      "start_position": {
+        "x": 0.5,
+        "y": 0,
+        "z": 0.7
+      },
+      "start_facing": -90,
+      "initial_animation": "anim_idle",
+      "emotion": "sad"
+    },
+    {
+      "id": "farmer_1",
+      "asset": "char_farmer",
+      "kind": "character",
+      "label": "الفلاح",
+      "start_position": {
+        "x": 6.5,
+        "y": 0,
+        "z": -2
+      },
+      "start_facing": -90,
+      "initial_animation": "anim_idle"
+    },
+    {
+      "id": "truck_1",
+      "asset": "veh_truck",
+      "kind": "vehicle",
+      "label": "شاحنة",
+      "start_position": {
+        "x": 11,
+        "y": 0,
+        "z": 3.6
+      },
+      "start_facing": -90,
+      "initial_animation": null
+    },
+    {
+      "id": "palm_1",
+      "asset": "prop_palm_tree",
+      "kind": "prop",
+      "start_position": {
+        "x": -4.2,
+        "y": 0,
+        "z": -3
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    },
+    {
+      "id": "fire_1",
+      "asset": "prop_campfire",
+      "kind": "prop",
+      "start_position": {
+        "x": -3,
+        "y": 0,
+        "z": 2.6
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "umm_1",
+      "dur": 3.6
+    },
+    {
+      "t": 0.3,
+      "type": "caption",
+      "text": "قرية صغيرة… وفجرٌ لا يشبه غيره",
+      "dur": 3.2
+    },
+    {
+      "t": 0.5,
+      "type": "animation",
+      "actor": "umm_1",
+      "animation": "kneel",
+      "dur": 3.2,
+      "emotion": "sad",
+      "look_at": "yusuf_1"
+    },
+    {
+      "t": 0.8,
+      "type": "animation",
+      "actor": "yusuf_1",
+      "animation": "talk",
+      "dur": 2.6,
+      "emotion": "sad",
+      "look_at": "umm_1"
+    },
+    {
+      "t": 3.6,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "umm_1",
+      "dur": 3
+    },
+    {
+      "t": 3.8,
+      "type": "animation",
+      "actor": "umm_1",
+      "animation": "cry",
+      "dur": 2.7,
+      "emotion": "sad"
+    },
+    {
+      "t": 3.8,
+      "type": "caption",
+      "text": "«سأعود يا أمي… أعدكِ»",
+      "dur": 2.8
+    },
+    {
+      "t": 6.6,
+      "type": "camera_cut",
+      "shot": "cam_two_shot",
+      "target": "umm_1",
+      "dur": 3
+    },
+    {
+      "t": 6.7,
+      "type": "animation",
+      "actor": "umm_1",
+      "animation": "pray",
+      "dur": 2.6,
+      "emotion": "sad"
+    },
+    {
+      "t": 7,
+      "type": "animation",
+      "actor": "yusuf_1",
+      "animation": "wave",
+      "dur": 2,
+      "emotion": "happy",
+      "look_at": "umm_1"
+    },
+    {
+      "t": 9.2,
+      "type": "vehicle_move",
+      "actor": "truck_1",
+      "to": {
+        "x": 4.6,
+        "y": 0,
+        "z": 3.4
+      },
+      "dur": 3.4
+    },
+    {
+      "t": 9.4,
+      "type": "camera_cut",
+      "shot": "cam_side_profile",
+      "target": "yusuf_1",
+      "dur": 3
+    },
+    {
+      "t": 9.6,
+      "type": "move",
+      "actor": "yusuf_1",
+      "to": {
+        "x": 3.4,
+        "z": 2.2
+      },
+      "speed": "walk",
+      "dur": 3.2,
+      "emotion": "sad"
+    },
+    {
+      "t": 10,
+      "type": "move",
+      "actor": "farmer_1",
+      "to": {
+        "x": 2.4,
+        "z": -0.8
+      },
+      "speed": "walk",
+      "dur": 3
+    },
+    {
+      "t": 13.1,
+      "type": "animation",
+      "actor": "farmer_1",
+      "animation": "wave",
+      "dur": 2.4,
+      "emotion": "neutral",
+      "look_at": "yusuf_1"
+    },
+    {
+      "t": 13.2,
+      "type": "camera_cut",
+      "shot": "cam_pull_back",
+      "target": "umm_1",
+      "dur": 4.6
+    },
+    {
+      "t": 13.4,
+      "type": "animation",
+      "actor": "umm_1",
+      "animation": "wave",
+      "dur": 3.2,
+      "emotion": "sad",
+      "look_at": "yusuf_1"
+    },
+    {
+      "t": 13.8,
+      "type": "music",
+      "track": "silence",
+      "volume": 0,
+      "fade": 1.6
+    },
+    {
+      "t": 14.2,
+      "type": "caption",
+      "text": "بعض الوداعات… بداية.",
+      "dur": 3.4
+    }
+  ]
+}

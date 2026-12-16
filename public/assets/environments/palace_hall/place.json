@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_palace_hall",
+  "asset_id": "env_palace_hall",
+  "name_ar": "قاعة العرش",
+  "name_en": "THRONE HALL",
+  "mood": "مهيب",
+  "desc": "أعمدة رخامية وسجادة قرمزية وعرش وفوانيس.",
+  "indoor": true,
+  "time_of_day": "night",
+  "weather": "clear",
+  "swatch": [
+    "#3a2a1e",
+    "#cfc4b0"
+  ],
+  "lights": "rig_indoor",
+  "ground": "env_palace_hall_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": null
+}

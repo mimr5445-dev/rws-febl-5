@@ -1,0 +1,109 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_real_assets",
+  "name_ar": "الأصول الحقيقية — أول مشهد",
+  "studio": "story",
+  "blurb": "الشخصية المرفقة وراشد في استوديو التصوير: ملفات GLB حقيقية بلا رسم برمجي.",
+  "environment": "studio_stage",
+  "lights": "rig_indoor",
+  "camera": "cam_establishing",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 12,
+  "music": {
+    "track": "emotional_piano",
+    "volume": 0.45,
+    "fade_in": 1.2,
+    "fade_out": 1.6
+  },
+  "actors": [
+    {
+      "id": "prisma_1",
+      "asset": "char_prisma_human",
+      "kind": "character",
+      "label": "الإنسان المستورد",
+      "start_position": {
+        "x": -2.2,
+        "y": 0,
+        "z": 0.6
+      },
+      "start_facing": 80,
+      "initial_animation": "anim_idle",
+      "emotion": "neutral"
+    },
+    {
+      "id": "rashid_1",
+      "asset": "char_rashid",
+      "kind": "character",
+      "label": "راشد",
+      "start_position": {
+        "x": 2.2,
+        "y": 0,
+        "z": 0.4
+      },
+      "start_facing": -80,
+      "initial_animation": "anim_idle",
+      "emotion": "focused"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "prisma_1",
+      "dur": 3.2
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "كل ما تراه الآن ملف حقيقي داخل public/assets",
+      "dur": 3.2
+    },
+    {
+      "t": 3.4,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "prisma_1",
+      "dur": 2.6
+    },
+    {
+      "t": 3.6,
+      "type": "animation",
+      "actor": "prisma_1",
+      "animation": "idle",
+      "dur": 4,
+      "emotion": "neutral"
+    },
+    {
+      "t": 6.2,
+      "type": "camera_cut",
+      "shot": "cam_two_shot",
+      "target": "prisma_1",
+      "dur": 2.8
+    },
+    {
+      "t": 6.4,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "point",
+      "dur": 2.4,
+      "emotion": "focused",
+      "look_at": "prisma_1"
+    },
+    {
+      "t": 9.2,
+      "type": "camera_cut",
+      "shot": "cam_pull_back",
+      "target": "prisma_1",
+      "dur": 2.6
+    },
+    {
+      "t": 9.4,
+      "type": "caption",
+      "text": "استبدل أي ملف من تبويب الأصول وسيُستخدم فورًا",
+      "dur": 2.4
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_green_village",
+  "asset_id": "env_green_village",
+  "name_ar": "القرية الخضراء",
+  "name_en": "GREEN VILLAGE",
+  "mood": "دافئ",
+  "desc": "بيوت طينية ونخيل وبئر وحقول.",
+  "indoor": false,
+  "time_of_day": "dawn",
+  "weather": "clear",
+  "swatch": [
+    "#f2c79a",
+    "#55723e"
+  ],
+  "lights": "rig_dawn",
+  "ground": "env_green_village_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_night"
+}

@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_ground_level",
+  "mode": "ground_level",
+  "name_ar": "مستوى الأرض",
+  "description": "ملاصقة للأرض تتابع الأقدام والعجلات.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": -2.6,
+        "y": -1.08,
+        "z": 3.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": -0.7000000000000002,
+        "y": -1.08,
+        "z": 3.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 1.1999999999999997,
+        "y": -1.08,
+        "z": 3.4
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

@@ -1,0 +1,332 @@
+{
+  "format": "rakan.scene",
+  "version": 1,
+  "id": "scene_bab_clash",
+  "name_ar": "عملية حارة الباب — الاشتباك الأول",
+  "studio": "battle",
+  "blurb": "جنود ودبابة ومروحية وزجاج يتهشّم",
+  "environment": "aleppo_street",
+  "lights": "rig_sunset",
+  "camera": "cam_establishing",
+  "time_of_day": null,
+  "weather": null,
+  "duration": 20,
+  "music": {
+    "track": "epic_tension",
+    "volume": 0.48,
+    "fade_in": 1.4,
+    "fade_out": 2
+  },
+  "actors": [
+    {
+      "id": "rashid_1",
+      "asset": "char_rashid",
+      "kind": "character",
+      "label": "راشد",
+      "start_position": {
+        "x": -7.2,
+        "y": 0,
+        "z": 2
+      },
+      "start_facing": 85,
+      "initial_animation": "anim_idle",
+      "emotion": "angry"
+    },
+    {
+      "id": "fares_1",
+      "asset": "char_fares",
+      "kind": "character",
+      "label": "النقيب فارس",
+      "start_position": {
+        "x": -5.2,
+        "y": 0,
+        "z": -2.2
+      },
+      "start_facing": 90,
+      "initial_animation": "anim_idle",
+      "emotion": "focused"
+    },
+    {
+      "id": "dania_1",
+      "asset": "char_dania",
+      "kind": "character",
+      "label": "دانيا",
+      "start_position": {
+        "x": -3.5,
+        "y": 0,
+        "z": 4.2
+      },
+      "start_facing": 40,
+      "initial_animation": "anim_idle",
+      "emotion": "fear"
+    },
+    {
+      "id": "tank_1",
+      "asset": "veh_tank",
+      "kind": "vehicle",
+      "label": "دبابة الكاسر",
+      "start_position": {
+        "x": 9.5,
+        "y": 0,
+        "z": -0.6
+      },
+      "start_facing": -90,
+      "initial_animation": null
+    },
+    {
+      "id": "heli_1",
+      "asset": "veh_helicopter",
+      "kind": "vehicle",
+      "label": "مروحية الصقر",
+      "start_position": {
+        "x": 13,
+        "y": 6.2,
+        "z": -7.5
+      },
+      "start_facing": -115,
+      "initial_animation": null
+    },
+    {
+      "id": "glass_1",
+      "asset": "prop_glass_wall",
+      "kind": "prop",
+      "label": "واجهة زجاجية",
+      "start_position": {
+        "x": -1.8,
+        "y": 0,
+        "z": -1.2
+      },
+      "start_facing": 90,
+      "initial_animation": null
+    },
+    {
+      "id": "barrel_1",
+      "asset": "prop_fuel_barrel",
+      "kind": "prop",
+      "label": "برميل وقود",
+      "start_position": {
+        "x": -1.4,
+        "y": 0,
+        "z": -0.4
+      },
+      "start_facing": 0,
+      "initial_animation": null
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "type": "camera_cut",
+      "shot": "cam_establishing",
+      "target": "rashid_1",
+      "dur": 3.4
+    },
+    {
+      "t": 0.2,
+      "type": "caption",
+      "text": "حارة الباب — لحظة دخول الآليات",
+      "dur": 3
+    },
+    {
+      "t": 0.4,
+      "type": "move",
+      "actor": "rashid_1",
+      "to": {
+        "x": -2.4,
+        "z": 1.5
+      },
+      "speed": "run",
+      "dur": 2.8,
+      "emotion": "angry"
+    },
+    {
+      "t": 0.8,
+      "type": "move",
+      "actor": "fares_1",
+      "to": {
+        "x": -3,
+        "z": -2.4
+      },
+      "speed": "sneak",
+      "dur": 2.5,
+      "emotion": "focused"
+    },
+    {
+      "t": 1.2,
+      "type": "move",
+      "actor": "dania_1",
+      "to": {
+        "x": -5.8,
+        "z": 3.8
+      },
+      "speed": "run",
+      "dur": 2.2,
+      "emotion": "fear"
+    },
+    {
+      "t": 3.2,
+      "type": "camera_cut",
+      "shot": "cam_close_up",
+      "target": "rashid_1",
+      "dur": 2.2
+    },
+    {
+      "t": 3.3,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "point",
+      "dur": 2,
+      "emotion": "angry",
+      "look_at": "tank_1"
+    },
+    {
+      "t": 3.4,
+      "type": "animation",
+      "actor": "dania_1",
+      "animation": "crouch",
+      "dur": 4.5,
+      "emotion": "fear"
+    },
+    {
+      "t": 3.5,
+      "type": "animation",
+      "actor": "fares_1",
+      "animation": "aim",
+      "dur": 2.4,
+      "emotion": "focused",
+      "look_at": "tank_1"
+    },
+    {
+      "t": 4,
+      "type": "vehicle_move",
+      "actor": "tank_1",
+      "to": {
+        "x": 4.4,
+        "y": 0,
+        "z": -0.5
+      },
+      "dur": 4.2
+    },
+    {
+      "t": 5.5,
+      "type": "camera_cut",
+      "shot": "cam_dolly_track",
+      "target": "tank_1",
+      "dur": 3.2
+    },
+    {
+      "t": 5.6,
+      "type": "caption",
+      "text": "دبابة الكاسر تتقدم وتوجّه الفوهة نحو الساتر",
+      "dur": 2.8
+    },
+    {
+      "t": 6,
+      "type": "fire",
+      "actor": "fares_1",
+      "weapon": "rifle",
+      "target": {
+        "x": 4.6,
+        "z": -0.5
+      },
+      "dur": 1
+    },
+    {
+      "t": 7.4,
+      "type": "animation",
+      "actor": "rashid_1",
+      "animation": "crouch",
+      "dur": 3.2,
+      "emotion": "focused"
+    },
+    {
+      "t": 8.6,
+      "type": "camera_cut",
+      "shot": "cam_handheld_action",
+      "target": "tank_1",
+      "dur": 4.4
+    },
+    {
+      "t": 8.8,
+      "type": "fire",
+      "actor": "tank_1",
+      "weapon": "missile",
+      "target": {
+        "x": -1.6,
+        "z": -0.8
+      },
+      "dur": 1.3
+    },
+    {
+      "t": 10.1,
+      "type": "vfx",
+      "effect": "glass_shatter",
+      "position": {
+        "x": -1.8,
+        "z": -1.2
+      }
+    },
+    {
+      "t": 10.2,
+      "type": "animation",
+      "actor": "fares_1",
+      "animation": "hit",
+      "dur": 1.4,
+      "emotion": "fear"
+    },
+    {
+      "t": 11.4,
+      "type": "vehicle_move",
+      "actor": "heli_1",
+      "to": {
+        "x": -4.5,
+        "y": 5.2,
+        "z": 2
+      },
+      "dur": 6.5
+    },
+    {
+      "t": 12.6,
+      "type": "camera_cut",
+      "shot": "cam_crane_rise",
+      "target": "rashid_1",
+      "dur": 4.5
+    },
+    {
+      "t": 13,
+      "type": "fire",
+      "actor": "heli_1",
+      "weapon": "missile",
+      "target": {
+        "x": 4.4,
+        "z": -0.5
+      },
+      "dur": 1.3
+    },
+    {
+      "t": 14.5,
+      "type": "music",
+      "track": "silence",
+      "volume": 0,
+      "fade": 1
+    },
+    {
+      "t": 15.2,
+      "type": "move",
+      "actor": "rashid_1",
+      "to": {
+        "x": -0.2,
+        "z": 1.4
+      },
+      "speed": "walk",
+      "dur": 3.5,
+      "emotion": "focused"
+    },
+    {
+      "t": 15.4,
+      "type": "caption",
+      "text": "الصمت بعد العاصفة…",
+      "dur": 3.8
+    }
+  ]
+}

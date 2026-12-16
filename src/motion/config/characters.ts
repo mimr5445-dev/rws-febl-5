@@ -26,8 +26,10 @@ export type CharacterProp =
 
 /** كيف تُلبس شخصية ثلاثية الأبعاد على الهيكل العظمي: أي ملف، وأي حركة لكل فعل. */
 export interface ModelLook {
-  /** رابط الملف داخل `public/models/` مثل `/models/rashid.glb`. */
-  file: string;
+  /** رابط الملف داخل `public/models/` (توافق قديم). الأفضل تعريفه في manifest.json. */
+  file?: string;
+  /** معرّف الأصل في manifest.json — يُقدَّم على `file`. */
+  asset?: string;
   /** اسم الحركة داخل الملف لتصويب/إطلاق النار (اختياري). */
   aimClip?: string;
   /** اسم حركة الإطلاق (اختياري). */
@@ -40,6 +42,10 @@ export interface ModelLook {
   yOffset?: number;
   /** دوران إضافي بالدرجات إن كان الموديل متجهًا للخلف. */
   yaw?: number;
+  /** توسيط الموديل أفقيًا: للملفات المصدرة بإزاحة عن المركز. */
+  centerXZ?: boolean;
+  /** تحريك الهيكل الحقيقي برمجيًا بكل الأفعال (افتراضي: نعم عند وجود عظام كافية). */
+  procedural?: boolean;
 }
 
 export interface CharacterBase {
@@ -208,6 +214,10 @@ const CHARACTER_DEFS = {
     "هيكل معدني فضي بخوذة وواقٍ داكن وتفاصيل سماوية. لشروحات الذكاء الاصطناعي والتقنية.",
     [0xaeb6bd, 0x6f7780, 0x8a929a, 0xc9d0d6, 0x30363c, 0x38c8e0],
     { height: 1.04, build: 1.1, headgear: "helmet" }),
+  prisma_human: person("الإنسان المستورد", "PRISMA HUMAN", "نموذج ثلاثي الأبعاد حقيقي", "epic",
+    "الشخصية المرفقة New Project.gltf: هيكل عظمي كامل وحركة مضمّنة. تُستبدل بملفك من تبويب الأصول.",
+    [0x3b4450, 0x2a313a, 0x232830, 0xc79b78, 0x1a1714, 0x6aa6c8],
+    { height: 0.98, build: 1, model: { idleClip: "Animation", centerXZ: true } }),
 };
 export type CharacterAssetId = keyof typeof CHARACTER_DEFS;
 export interface CharacterSpec extends CharacterBase {

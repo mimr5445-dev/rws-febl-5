@@ -1,0 +1,31 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_side_profile",
+  "mode": "side_profile",
+  "name_ar": "جانبية",
+  "description": "بروفايل جانبي ثابت.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 5.4,
+        "y": 0.10000000000000009,
+        "z": 0.2
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

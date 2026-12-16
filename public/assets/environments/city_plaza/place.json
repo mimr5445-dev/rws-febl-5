@@ -1,0 +1,22 @@
+{
+  "format": "rakan.place",
+  "version": 1,
+  "id": "env_city_plaza",
+  "asset_id": "env_city_plaza",
+  "name_ar": "ساحة المدينة",
+  "name_en": "CITY PLAZA",
+  "mood": "غامض",
+  "desc": "واجهات زجاجية وأعمدة إنارة وأسفلت.",
+  "indoor": false,
+  "time_of_day": "night",
+  "weather": "rain",
+  "swatch": [
+    "#2a3b52",
+    "#1b1e24"
+  ],
+  "lights": "rig_night",
+  "ground": "env_city_plaza_ground",
+  "buildings": [],
+  "props": [],
+  "ambience": "ambience_rain"
+}

@@ -1,0 +1,68 @@
+{
+  "format": "rakan.lights",
+  "version": 1,
+  "id": "rig_sunset",
+  "name_ar": "إضاءة sunset",
+  "time_of_day": "sunset",
+  "weather_dim": {
+    "clear": 1,
+    "rain": 0.7,
+    "dust": 0.78,
+    "snow": 0.88,
+    "fog": 0.62
+  },
+  "lights": [
+    {
+      "type": "directional",
+      "color": "#ffc88a",
+      "intensity": 2.1,
+      "position": [
+        10,
+        7,
+        8
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "cast_shadow": true
+    },
+    {
+      "type": "directional",
+      "color": "#88a8e0",
+      "intensity": 0.6,
+      "position": [
+        -10,
+        8,
+        -9
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "directional",
+      "color": "#ffb470",
+      "intensity": 0.3,
+      "position": [
+        0,
+        4,
+        12
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "hemisphere",
+      "color": "#8b86a4",
+      "ground_color": "#2a1f16",
+      "intensity": 0.85
+    }
+  ]
+}

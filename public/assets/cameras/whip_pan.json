@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_whip_pan",
+  "mode": "whip_pan",
+  "name_ar": "مسح خاطف",
+  "description": "التفاتة سريعة نحو الهدف.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 1.2,
+        "y": 0.5999999999999999,
+        "z": 5.2
+      },
+      "target": {
+        "x": 7.276467634376311,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": 1.2,
+        "y": 0.5999999999999999,
+        "z": 5.2
+      },
+      "target": {
+        "x": 4.01043312027646,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 1.2,
+        "y": 0.5999999999999999,
+        "z": 5.2
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 46,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

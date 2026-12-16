@@ -1,0 +1,20 @@
+{
+  "format": "rakan.sky",
+  "version": 1,
+  "id": "env_desert_front_sky",
+  "place": "desert_front",
+  "gradient": [
+    "#1b2336",
+    "#6a3a26",
+    "#dc8a45"
+  ],
+  "fog_color": "#4a3426",
+  "fog_density": {
+    "clear": 0.011,
+    "rain": 0.018,
+    "dust": 0.032,
+    "snow": 0.021,
+    "fog": 0.046
+  },
+  "exposure": 1
+}

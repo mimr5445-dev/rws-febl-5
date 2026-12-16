@@ -57,6 +57,12 @@ export async function loadModel(url: string): Promise<LoadedModel | null> {
 /** نسخة مستقلة من الموديل مع الحفاظ على الهيكل العظمي (SkinnedMesh). */
 export function cloneModel(source: THREE.Object3D): THREE.Group {
   const clone = source.clone(true);
+  // ملفات بعض المصدّرات تحمل كاميرات وأضواءً مضمّنة: تُزال حتى لا تغيّر إضاءة المشهد.
+  const embedded: THREE.Object3D[] = [];
+  clone.traverse((node) => {
+    if ((node as THREE.Light).isLight || (node as THREE.Camera).isCamera) embedded.push(node);
+  });
+  for (const node of embedded) node.removeFromParent();
   const boneMap = new Map<string, THREE.Bone>();
   source.traverse((node) => {
     if ((node as THREE.Bone).isBone) boneMap.set(node.name, node as THREE.Bone);
@@ -79,11 +85,35 @@ export function cloneModel(source: THREE.Object3D): THREE.Group {
 /** يحضّر الموديل للمشهد: ظل، حجم، موضع، واتجاه. */
 export function prepareModel(
   model: THREE.Object3D,
-  opts: { scale?: number; yOffset?: number; yaw?: number; castShadow?: boolean } = {},
+  opts: { scale?: number; yOffset?: number; yaw?: number; castShadow?: boolean; centerXZ?: boolean } = {},
 ) {
   const wrap = new THREE.Group();
   const inner = new THREE.Group();
   inner.add(model);
+  // التوسيط قبل التحجيم: بعض الملفات (Prisma3D) تُصدَّر بإزاحة أفقية عن المركز.
+  // للهياكل العظمية نعتمد على أول عظمة (الحوض) لأن صندوق الهندسة لا يتحرك مع الهيكل.
+  if (opts.centerXZ) {
+    model.updateMatrixWorld(true);
+    const base = new THREE.Vector3().setFromMatrixPosition(model.matrixWorld);
+    let bone: THREE.Bone | null = null;
+    model.traverse((node) => {
+      const mesh = node as THREE.SkinnedMesh;
+      if (!bone && mesh.isSkinnedMesh && mesh.skeleton?.bones.length) bone = mesh.skeleton.bones[0];
+    });
+    let cx: number;
+    let cz: number;
+    if (bone) {
+      const p = (bone as THREE.Bone).getWorldPosition(new THREE.Vector3());
+      cx = p.x - base.x;
+      cz = p.z - base.z;
+    } else {
+      const c = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+      cx = c.x - base.x;
+      cz = c.z - base.z;
+    }
+    model.position.x -= cx;
+    model.position.z -= cz;
+  }
   if (opts.scale && opts.scale !== 1) inner.scale.setScalar(opts.scale);
   if (opts.yaw) inner.rotation.y = THREE.MathUtils.degToRad(opts.yaw);
   inner.position.y = opts.yOffset ?? 0;

@@ -1,0 +1,61 @@
+{
+  "format": "rakan.camera",
+  "version": 1,
+  "id": "cam_vertigo",
+  "mode": "vertigo",
+  "name_ar": "دوخة (دولي زوم)",
+  "description": "اقتراب مع اتساع العدسة لإحساس الصدمة.",
+  "duration": 3.5,
+  "loop": false,
+  "space": "actor",
+  "anchor": "target_position",
+  "keys": [
+    {
+      "t": 0,
+      "position": {
+        "x": 0.5,
+        "y": 0.19999999999999996,
+        "z": 9
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 24,
+      "ease": "smooth"
+    },
+    {
+      "t": 0.5,
+      "position": {
+        "x": 0.5,
+        "y": 0.19999999999999996,
+        "z": 5.8
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 49,
+      "ease": "smooth"
+    },
+    {
+      "t": 1,
+      "position": {
+        "x": 0.5,
+        "y": 0.19999999999999996,
+        "z": 2.5999999999999996
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "fov": 74,
+      "ease": "smooth"
+    }
+  ],
+  "handheld": false,
+  "roll": 0
+}

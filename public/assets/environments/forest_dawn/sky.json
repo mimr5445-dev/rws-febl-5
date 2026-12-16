@@ -1,0 +1,20 @@
+{
+  "format": "rakan.sky",
+  "version": 1,
+  "id": "env_forest_dawn_sky",
+  "place": "forest_dawn",
+  "gradient": [
+    "#2a3a5c",
+    "#c98a6a",
+    "#f2c79a"
+  ],
+  "fog_color": "#8a7468",
+  "fog_density": {
+    "clear": 0.011,
+    "rain": 0.018,
+    "dust": 0.032,
+    "snow": 0.021,
+    "fog": 0.046
+  },
+  "exposure": 1
+}
