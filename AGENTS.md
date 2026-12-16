@@ -26,3 +26,6 @@
 1. `npx next typegen` ثم `npm exec tsc -- --noEmit` ثم `npm run build`.
 2. `node scripts/check-assets-config.mjs` (كل ملف مذكور موجود، وكل حركة لها أسماء GLB)، ثم `node scripts/build-assets.mjs` إن أضفت ملفًا، ثم `node scripts/validate-assets.mjs` (كل ملف بيانات يُفحص بمخططه وكل مشهد يُحوَّل ويقبله المحرك)، ثم شغّل المعاينة و`node scripts/studios-smoke.cjs`: يبني **كل** أصل ويشغّل كل حركة وكاميرا وبيئة وطقس ومؤثر، ويفشل عند أي خطأ تشغيل. `CAPTURE=1` يعيد التقاط أغلفة `public/hub/`.
 3. لتغييرات Android شغّل `python scripts/check-native-android-assets.py`؛ دفع تغييرات `native-android/` يشغّل بناء APK تلقائيًا في GitHub Actions. سجّل في `CHANGELOG.md`: ماذا ولماذا وما الدليل وما الذي لم يُختبر. أضف الخلل وسببه إلى `docs/ERRORS.md`.
+
+## تسليم
+- للدخول إلى مهمة Android native: اقرأ القسم 0 من `docs/NATIVE-ANDROID-STRATEGY.md` أولاً؛ يحتوي الحالة الموثقة وقواعد الملكية والمهام المفتوحة مرتبة حسب من ينفذها.
