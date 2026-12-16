@@ -1,7 +1,7 @@
 {
   "format": "rakan.assets",
   "version": 1,
-  "generated": "2026-12-16T00:21:51.573Z",
+  "generated": "2026-12-16T00:28:51.280Z",
   "assets": [
     {
       "id": "ambience_city",
@@ -918,6 +918,21 @@
         "library_id": "pilot",
         "kind": "model"
       }
+    },
+    {
+      "id": "char_prisma_cozmo_model",
+      "type": "character",
+      "path": "characters/prisma_cozmo/model.gltf",
+      "bytes": 11363678,
+      "sha256": "c0ecd2075af1382ef6a02498716f8ac16974280b7b90d1f7429e8da5b5acc2d4",
+      "name_ar": "كوزمو — نموذج المستخدم (Prisma3D)",
+      "status": "ready",
+      "meta": {
+        "library_id": "prisma_cozmo",
+        "kind": "model"
+      },
+      "source": "أنشأه المستخدم في Prisma3D Pro؛ رفعه المستخدم في المحادثة.",
+      "license": "مملوك للمستخدم؛ أذن المستخدم بإضافته إلى هذا التطبيق."
     },
     {
       "id": "char_prisma_human_model",

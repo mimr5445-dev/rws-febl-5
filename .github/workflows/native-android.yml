@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/native-rakan-engine
+      - main
     paths:
       - native-android/**
       - public/assets/**

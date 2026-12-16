@@ -161,6 +161,17 @@ for (const [libraryId, spec] of Object.entries(CHARACTERS)) {
   });
 }
 
+// نموذج Prisma3D الثاني الذي رفعه المستخدم (ثمانية أجزاء بهيكل 31 عظماً وحركة واحدة وخامات).
+declare({
+  id: "char_prisma_cozmo_model",
+  type: "character",
+  rel: "characters/prisma_cozmo/model.gltf",
+  name_ar: "كوزمو — نموذج المستخدم (Prisma3D)",
+  meta: { library_id: "prisma_cozmo", kind: "model" },
+  source: "أنشأه المستخدم في Prisma3D Pro؛ رفعه المستخدم في المحادثة.",
+  license: "مملوك للمستخدم؛ أذن المستخدم بإضافته إلى هذا التطبيق.",
+});
+
 /* ------------------------------------------------------------------ */
 /* 3) الحركات                                                          */
 /* ------------------------------------------------------------------ */

@@ -1,3 +1,10 @@
+## Integration (main)
+
+- دمج فرع codex/native-rakan-engine في main، مع اعتماد فهرس `rakan.assets` v1.
+- تسجيل نموذج Prisma3D الثاني كأصل `char_prisma_cozmo_model`.
+- تشغيل سير عمل بناء APK الأصلي على main أيضاً.
+- إزالة النسخة المكررة من `user-created-prisma.gltf` (مطابقة بايت لبايت لـ`prisma_human`).
+
 # بصمات الإصدار
 
 ## المرحلة الخامسة — بنية الصوت المعتمدة على الأصول الحقيقية (قيد المراجعة)
