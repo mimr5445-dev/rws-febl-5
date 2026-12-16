@@ -5,7 +5,7 @@ This is a new Android application and native C++ rendering engine. It does not e
 ## Current slice
 
 - Native C++ renderer using OpenGL ES 3.0 through the Android NDK.
-- glTF 2.0 / GLB mesh, base-color PNG/JPEG textures, metallic/roughness and normal maps, alpha `OPAQUE`/`MASK`/`BLEND`, material factors, skin, and linear skeletal-animation loading using vendored `cgltf` (MIT). The latest map and alpha changes are awaiting a passing Android CI build and on-device visual checks; do not treat source support as verified APK support yet.
+- glTF 2.0 / GLB mesh, base-color PNG/JPEG textures, metallic/roughness and normal maps, alpha `OPAQUE`/`MASK`/`BLEND`, material factors, skin, and linear skeletal-animation loading using vendored `cgltf` (MIT). The latest map and alpha changes passed the asset check and APK build in GitHub Actions run `49678358860`; visual checks on an actual phone remain outstanding.
 - Touch orbit, play/pause for the model's first animation, import from GLB / self-contained glTF / a ZIP model package, and browse/import local audio files.
 - Ready-made model list: the rigged Prisma human, the textured animated Cozmo robot, and a textured Earth mesh. The Cozmo and Earth samples came from the project owner's supplied archive.
 - The last successfully loaded model is reopened on the next app launch; a missing or unreadable stored model falls back to Prisma.
