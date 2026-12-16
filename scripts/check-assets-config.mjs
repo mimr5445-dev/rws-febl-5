@@ -114,7 +114,7 @@ if (!existsSync(manifestFile)) {
     const declared = new Set([...rels].map((p) => "/assets/" + p.replaceAll("\\", "/")));
     for (const url of publicFiles) {
       if (!url.startsWith("/assets/")) continue;
-      if (url === "/assets/manifest.json" || url.endsWith("/README.md")) continue;
+      if (url === "/assets/manifest.json" || url.endsWith("/README.md") || url.endsWith("/.gitkeep")) continue;
       if (!declared.has(url)) {
         failures.push(`ملف في public${url} غير مذكور في manifest.json — شغّل node scripts/build-assets.mjs`);
       }
