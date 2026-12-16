@@ -61,6 +61,18 @@ export const motionProjects = pgTable("motion_projects", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const libraryAssets = pgTable("library_assets", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  name: text("name").notNull(),
+  fileName: text("file_name").notNull(),
+  contentType: text("content_type").notNull(),
+  bytes: integer("bytes").notNull(),
+  pathname: text("pathname").notNull().unique(),
+  slotKey: text("slot_key").unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const constitutionLedger = pgTable("constitution_ledger", {
   id: serial("id").primaryKey(),
   kind: text("kind").notNull(),

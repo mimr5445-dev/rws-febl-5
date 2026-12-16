@@ -147,6 +147,13 @@ export function AssetsPanel({ onChanged }: { onChanged?: () => void }) {
         الشخصيات والمباني بصيغة <code className="latin">.glb</code>، والأصوات <code className="latin">mp3 · wav · m4a</code>.
         أي شيء تتركه فارغًا يبقى كما هو — لا يتعطل المشهد أبدًا.
       </p>
+      <p className="ms-hint">
+        تريد الملف على كل أجهزتك؟ ارفعه إلى{" "}
+        <a href="/library" style={{ color: "#f5924d", textDecoration: "underline" }}>
+          مكتبة الأصول السحابية
+        </a>{" "}
+        واربطه بالفتحة نفسها.
+      </p>
 
       <div className="ms-subtabs">
         {sections.map((name) => {
