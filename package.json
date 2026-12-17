@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "build:engine": "node scripts/build-engine-bundle.mjs",
+    "test:engine-core": "node scripts/engine-core-smoke.mjs",
     "assets:build": "node scripts/build-assets.mjs",
     "assets:validate": "node scripts/validate-assets.mjs",
     "check:assets": "node scripts/check-assets-config.mjs && node scripts/validate-assets.mjs",

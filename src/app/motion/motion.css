@@ -233,6 +233,23 @@
   font-style: normal;
 }
 
+/* حاكم الأداء: يُظهر الإطارات والجودة التي اختارها المحرك تلقائيًا */
+.ms-perf-chip {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+
+.ms-perf-chip.perf-balanced {
+  color: #ffe0a8;
+  border-color: rgba(245, 190, 90, 0.4);
+}
+
+.ms-perf-chip.perf-low {
+  color: #ffb085;
+  border-color: rgba(245, 146, 77, 0.5);
+}
+
 .ms-tool-rail {
   position: absolute;
   left: 8px;

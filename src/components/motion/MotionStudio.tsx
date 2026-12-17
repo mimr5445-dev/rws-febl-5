@@ -9,12 +9,14 @@ import {
 } from "lucide-react";
 import {
   ANIMATIONS, ANIM_CATEGORIES, buildMotionDirectorGuide, CAMERA_MODES, CHARACTERS, CHARACTER_GROUPS, EMOTIONS,
-  ENVIRONMENTS, LIBRARY_COUNTS, MOTION_VERSION, MUSIC_TRACKS, PHYSICS, PROPS, TIMES_OF_DAY, VEHICLES, VFX_EFFECTS, WEATHERS,
+  ENVIRONMENTS, LIBRARY_COUNTS, MOTION_VERSION, MUSIC_TRACKS, PROPS, TIMES_OF_DAY, VEHICLES, VFX_EFFECTS, WEATHERS,
   type AnimCategory, type AnimClipId, type CameraModeId, type CharacterAssetId, type CharacterGroup,
   type CharacterSpec, type EmotionId, type EnvironmentId, type MusicTrackId, type PropAssetId, type TimeOfDayId,
   type VehicleAssetId, type VehicleClass, type VfxEffectId, type WeatherId,
 } from "@/motion/catalog";
 import { MotionEngine, type EngineSnapshot } from "@/motion/engine";
+import { QUALITY_LABELS } from "@/motion/core/perf";
+import { physicsNow } from "@/motion/config/overrides";
 import { presetsFor } from "@/motion/presets";
 import { validateMotionScenario, type CastMember, type MotionEvent, type MotionScenario } from "@/motion/schema";
 import { STUDIOS, type StudioId } from "@/motion/studios";
@@ -184,7 +186,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
   const [savedList, setSavedList] = useState<SavedProject[]>([]);
   const [snap, setSnap] = useState<EngineSnapshot>({
     time: 0, duration: first.duration, playing: false, caption: null, cameraMode: "establishing",
-    selectedId: null, recordingVideo: false, exportProgress: 0,
+    selectedId: null, recordingVideo: false, exportProgress: 0, fps: 0, quality: "high",
   });
   const [drawer, setDrawer] = useState<DrawerTab>("none");
   const [libCat, setLibCat] = useState<LibCat>("characters");
@@ -385,7 +387,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
       x: Number((Math.cos(angle) * radius).toFixed(1)),
       z: Number((Math.sin(angle) * radius).toFixed(1)),
       facing: 0,
-      ...(kind === "vehicle" && VEHICLES[asset as VehicleAssetId].flying ? { y: PHYSICS.defaultAltitude } : {}),
+      ...(kind === "vehicle" && VEHICLES[asset as VehicleAssetId].flying ? { y: physicsNow().defaultAltitude } : {}),
       ...(kind === "character" ? { emotion: CHARACTERS[asset as CharacterAssetId].defaultEmotion } : {}),
     };
     applyScenario({ ...scenario, cast: [...scenario.cast, member] });
@@ -452,7 +454,7 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
     if (!selectedCast) return;
     const pos = engineRef.current?.getActorPosition(selectedCast.id);
     if (!pos) return;
-    const toY = Math.min(PHYSICS.maxAltitude, Math.max(1.2, pos.y + delta));
+    const toY = Math.min(physicsNow().maxAltitude, Math.max(1.2, pos.y + delta));
     appendEvent({ t: snap.time, type: "vehicle_move", actor: selectedCast.id, toX: Number(pos.x.toFixed(1)), toZ: Number(pos.z.toFixed(1)), toY: Number(toY.toFixed(1)), dur: 1.6 });
     notify(`الارتفاع ${toY.toFixed(1)} م.`);
   };
@@ -585,6 +587,12 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
             </button>
             <span className="ms-hud-chip ms-hud-wide">
               <Camera size={11} /> {CAMERA_MODES[snap.cameraMode].name}
+            </span>
+            <span
+              className={`ms-hud-chip latin ms-perf-chip perf-${snap.quality}`}
+              title={`حاكم الأداء يضبط جودة الرسوم تلقائيًا · ${QUALITY_LABELS[snap.quality]}`}
+            >
+              {snap.fps > 0 ? `${snap.fps} FPS · ${QUALITY_LABELS[snap.quality]}` : "قياس الأداء…"}
             </span>
           </div>
         </div>
@@ -1032,9 +1040,13 @@ export function MotionStudio({ studioId = "free" }: { studioId?: StudioId }) {
                     </div>
                     {tuneTab === "physics" ? (
                       <PhysicsPanel
-                        onApplied={() => {
-                          // يُعاد بناء المشهد ليطبّق السلوك الجديد من بدايته.
-                          engineRef.current?.loadScenario(scenario, false);
+                        onApplied={(needsRebuild) => {
+                          // معظم الأرقام تُقرأ من المحرك في كل إطار فلا تحتاج إعادة بناء.
+                          // ما يُبنى مع البيئة (كثافة المطر) يحتاج إعادة تركيب المشهد.
+                          const engine = engineRef.current;
+                          if (!engine) return;
+                          if (needsRebuild) engine.loadScenario(scenario, false);
+                          else engine.refreshRenderSettings();
                         }}
                       />
                     ) : (

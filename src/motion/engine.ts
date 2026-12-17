@@ -12,6 +12,7 @@ import {
   type CameraModeId,
   type CharacterAssetId,
   type EmotionId,
+  type MusicTrackId,
   type PropAssetId,
   type VehicleAssetId,
   type WeaponId,
@@ -24,6 +25,11 @@ import { ArticulatedVehicle, DestructibleProp } from "./vehicles";
 import { VfxSystem } from "./vfx";
 import { physicsNow, renderNow } from "./config/overrides";
 import { assets } from "./assets/loader";
+import { TimeScheduler } from "./core/scheduler";
+import { hashString, rand, randRange, seedRandom } from "./core/random";
+import { PerformanceGovernor, type QualityLevel } from "./core/perf";
+import { disposeActor3D } from "./core/disposal";
+import { damp, moveProgress, smoothAngle } from "./core/motion-math";
 
 export interface EngineSnapshot {
   time: number;
@@ -34,6 +40,10 @@ export interface EngineSnapshot {
   selectedId: string | null;
   recordingVideo: boolean;
   exportProgress: number;
+  /** متوسط الإطارات المقيس (0 حتى تكتمل أول ثانية). */
+  fps: number;
+  /** جودة الرسوم التي اختارها حاكم الأداء تلقائيًا. */
+  quality: QualityLevel;
 }
 
 interface ActiveMove {
@@ -71,6 +81,13 @@ export class MotionEngine {
   readonly audio = new MotionAudio();
   private env: BuiltEnvironment | null = null;
   private envKey = "";
+  private bloomPass: UnrealBloomPass | null = null;
+  /** حاكم الأداء: يُنزل الجودة تلقائيًا على الهاتف البطيء ويرفعها عند التحسّن. */
+  private perf: PerformanceGovernor;
+  /** ساعة المهام المؤجلة: تحل مكان setTimeout فتُلغى مع الإيقاف والقفز والإغلاق. */
+  private scheduler = new TimeScheduler();
+  private viewport = { width: 1, height: 1 };
+  private lastSnapshot: EngineSnapshot | null = null;
   private characters = new Map<string, ArticulatedHumanoid>();
   private vehicles = new Map<string, ArticulatedVehicle>();
   private props = new Map<string, DestructibleProp>();
@@ -84,6 +101,8 @@ export class MotionEngine {
   private moves = new Map<string, ActiveMove>();
   private actions = new Map<string, ActiveAction>();
   private captions: { text: string; until: number }[] = [];
+  /** آخر مسار موسيقي فعّال (من المشهد أو من حدث على الخط الزمني). */
+  private activeMusic: MusicTrackId | null = null;
 
   // Camera state
   private cameraMode: CameraModeId = "establishing";
@@ -95,6 +114,14 @@ export class MotionEngine {
   private orbitDist = 13.5;
   private orbitCenter = new THREE.Vector3(0, 1.2, 0);
   private shake = 0;
+  /** نظر الكاميرا يُنعَّم بدل القفز بين الجهات. */
+  private lookTarget = new THREE.Vector3(0, 1.3, 0);
+  private lookReady = false;
+  /** ميل الكاميرا (Dutch) يُنعَّم حتى لا يرتجف عند تبديل الوضعية. */
+  private camRoll = 0;
+  /** موضع إعادة استخدام لتقليل إنشاء الكائنات في كل إطار. */
+  private scratchDir = new THREE.Vector3();
+  private scratchVec = new THREE.Vector3();
 
   // Selection & Touch state
   private selectedId: string | null = null;
@@ -105,6 +132,11 @@ export class MotionEngine {
   private disposed = false;
   private lastEmit = 0;
   private resizeObserver: ResizeObserver;
+  private visibilityHandler: () => void;
+  private contextLostHandler: (event: Event) => void;
+  private contextRestoredHandler: () => void;
+  /** فقدان سياق WebGL يوقف الرسم حتى استعادته؛ بدون preventDefault لا يُستعاد أبدًا. */
+  private contextLost = false;
 
   // Video export state
   private recorder: MediaRecorder | null = null;
@@ -117,6 +149,7 @@ export class MotionEngine {
     container: HTMLElement,
     private onSnapshot: (snap: EngineSnapshot) => void,
   ) {
+    this.perf = new PerformanceGovernor((level) => this.applyQuality(level));
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: "high-performance",
@@ -142,22 +175,38 @@ export class MotionEngine {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     if (renderNow().bloom) {
-      const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), renderNow().bloomStrength, 0.6, 0.96);
-      this.composer.addPass(bloom);
+      this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), renderNow().bloomStrength, 0.6, 0.96);
+      this.composer.addPass(this.bloomPass);
     }
     this.composer.addPass(new OutputPass());
 
-    const handleResize = () => {
-      const w = Math.max(240, container.clientWidth);
-      const h = Math.max(200, container.clientHeight);
-      this.renderer.setSize(w, h, false);
-      this.composer.setSize(w, h);
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-    };
-    this.resizeObserver = new ResizeObserver(handleResize);
+    this.resizeObserver = new ResizeObserver((entries) => {
+      const box = entries[0]?.contentRect;
+      this.resize(box?.width ?? container.clientWidth, box?.height ?? container.clientHeight);
+    });
     this.resizeObserver.observe(container);
-    handleResize();
+    this.resize(container.clientWidth, container.clientHeight);
+
+    // التبويب المخفي لا يرسم ولا يقيس أداءً: نوفر البطارية، ونمنع قفزة زمنية عند العودة.
+    this.visibilityHandler = () => {
+      this.lastRender = performance.now();
+      if (!document.hidden) this.perf.reset(this.perf.quality);
+    };
+    document.addEventListener("visibilitychange", this.visibilityHandler);
+
+    // الهاتف قد يفقد سياق الرسوم (تبويب آخر، ذاكرة منخفضة). نمنع الفقد النهائي
+    // ونعيد القياس بعد الاستعادة بدل أن يبقى المشهد أسود.
+    this.contextLostHandler = (event) => {
+      event.preventDefault();
+      this.contextLost = true;
+    };
+    this.contextRestoredHandler = () => {
+      this.contextLost = false;
+      this.lastRender = performance.now();
+      this.perf.reset(this.perf.quality);
+    };
+    this.renderer.domElement.addEventListener("webglcontextlost", this.contextLostHandler);
+    this.renderer.domElement.addEventListener("webglcontextrestored", this.contextRestoredHandler);
 
     this.lastRender = performance.now();
     const tick = () => {
@@ -165,6 +214,11 @@ export class MotionEngine {
       const now = performance.now();
       const dt = Math.min(0.05, (now - this.lastRender) / 1000);
       this.lastRender = now;
+      if (document.hidden || this.contextLost) {
+        this.raf = requestAnimationFrame(tick);
+        return;
+      }
+      this.perf.frame(dt);
       this.step(dt, now / 1000);
       this.composer.render();
       if (now - this.lastEmit > 85) {
@@ -174,6 +228,64 @@ export class MotionEngine {
       this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);
+  }
+
+  /**
+   * يضبط مقاس الرسم ويحفظه، لأن تغيير جودة الأداء يحتاج إعادة ضبط المقاس
+   * بعد تغيير نسبة البكسل (وإلا بقي الرسم بدقته القديمة).
+   */
+  private resize(width: number, height: number) {
+    const w = Math.max(240, width);
+    const h = Math.max(200, height);
+    this.viewport = { width: w, height: h };
+    this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /**
+   * تطبيق مستوى الجودة الذي اختاره حاكم الأداء.
+   * الدقة تتبع نسبة البكسل المختارة من المخرج، والظلال والتوهج يُطفآن
+   * في المستوى السريع فقط. لا يلمس شيئًا اختاره المستخدم في تبويب «المشهد».
+   */
+  private applyQuality(level: QualityLevel) {
+    if (this.disposed) return;
+    const render = renderNow();
+    this.renderer.toneMappingExposure = render.exposure;
+    const cap = render.pixelRatio;
+    const device = window.devicePixelRatio || 1;
+    const target = Math.min(cap, device) * (level === "high" ? 1 : level === "balanced" ? 0.78 : 0.58);
+    const ratio = THREE.MathUtils.clamp(target, 0.75, Math.min(cap, device));
+    if (Math.abs(this.renderer.getPixelRatio() - ratio) > 0.01) {
+      this.renderer.setPixelRatio(ratio);
+      this.resize(this.viewport.width, this.viewport.height);
+    }
+    const shadows = render.shadows && level !== "low";
+    if (this.renderer.shadowMap.enabled !== shadows) {
+      this.renderer.shadowMap.enabled = shadows;
+      // تغيير الظلال يحتاج إعادة ترجمة الخامات، وإلا بقي الأثر القديم.
+      this.scene.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
+        if (!material) return;
+        if (Array.isArray(material)) material.forEach((m) => (m.needsUpdate = true));
+        else material.needsUpdate = true;
+      });
+    }
+    if (this.bloomPass) {
+      this.bloomPass.strength = render.bloomStrength;
+      this.bloomPass.enabled = render.bloom && level === "high";
+    }
+    this.emit();
+  }
+
+  /**
+   * يعيد تطبيق إعدادات الصورة (تعريض، توهج، ظلال، دقة) فورًا بعد تعديلها
+   * من تبويب «المشهد»، بلا إعادة بناء المشهد وبلا تصفير الخط الزمني.
+   */
+  refreshRenderSettings() {
+    this.applyQuality(this.perf.quality);
   }
 
   getCanvas(): HTMLCanvasElement {
@@ -196,6 +308,13 @@ export class MotionEngine {
     this.duration = scenario.duration;
     this.playing = false;
     this.audio.stopMusic(0.15);
+    this.activeMusic = scenario.music.track;
+    this.scheduler.clear();
+    this.perf.reset(this.perf.quality);
+    // بذرة المشهد: شكل الانفجارات وارتجاف الكاميرا يتكرران في المعاينة والتصدير.
+    seedRandom(hashString(`${scenario.title}|${scenario.environment}|${scenario.duration}`));
+    this.lookReady = false;
+    this.camRoll = 0;
 
     this.clearStage();
     const envDef = ENVIRONMENTS[scenario.environment];
@@ -264,9 +383,10 @@ export class MotionEngine {
 
   private clearStage() {
     this.vfx.clear();
-    for (const c of this.characters.values()) this.scene.remove(c.group);
-    for (const v of this.vehicles.values()) this.scene.remove(v.group);
-    for (const p of this.props.values()) this.scene.remove(p.group);
+    // تحرير فعلي لهندسة وخامات الجهات لا مجرد إزالتها من المشهد.
+    for (const c of this.characters.values()) disposeActor3D(c.group);
+    for (const v of this.vehicles.values()) disposeActor3D(v.group);
+    for (const p of this.props.values()) disposeActor3D(p.group);
     this.characters.clear();
     this.vehicles.clear();
     this.props.clear();
@@ -279,6 +399,9 @@ export class MotionEngine {
     this.actions.clear();
     this.captions = [];
     this.shake = 0;
+    this.scheduler.clear();
+    this.camRoll = 0;
+    this.activeMusic = this.scenario?.music.track ?? null;
     this.vfx.clear();
 
     if (!this.scenario) return;
@@ -310,11 +433,14 @@ export class MotionEngine {
       this.resetTimelineState();
     }
     this.audio.ensure();
-    if (this.time < 0.25) {
+    // الموسيقى تعود أيضًا عند التشغيل من منتصف المشهد. كانت لا تبدأ إلا في
+    // أول ربع ثانية، فمن يوقف ثم يكمل يبقى بلا موسيقى إلى نهاية اللقطة.
+    const track = this.activeMusic ?? this.scenario.music.track;
+    if (track !== "silence") {
       this.audio.setMusic(
-        this.scenario.music.track,
+        track,
         this.scenario.music.volume,
-        this.scenario.music.fadeIn,
+        this.time < 0.25 ? this.scenario.music.fadeIn : 0.6,
       );
     }
     this.playing = true;
@@ -337,7 +463,14 @@ export class MotionEngine {
     this.speed = rate;
   }
 
-  /** Scrub deterministically to any timestamp by simulating fast-forward from 0. */
+  /**
+   * قفز حتمي إلى أي لحظة في الخط الزمني.
+   *
+   * الطريقة القديمة كانت تعيد محاكاة المشهد من الصفر بثلاثين إطارًا لكل ثانية،
+   * فقفزة في مشهد من دقيقتين تعني 3600 خطوة تحدّث كل شخصية وآلية. الطريقة
+   * الحالية تنفّذ الأحداث حتى اللحظة المطلوبة فقط، ثم تحسب مواضع الحركات
+   * بمعادلة واحدة لكل حركة. النتيجة مطابقة، والتكلفة أجزاء من الألف.
+   */
   seek(targetTime: number) {
     if (!this.scenario) return;
     const wasPlaying = this.playing;
@@ -345,15 +478,44 @@ export class MotionEngine {
     this.audio.stopMusic(0.15);
     this.resetTimelineState();
     const clamped = THREE.MathUtils.clamp(targetTime, 0, this.duration);
-    const dt = 1 / 30;
-    let sim = 0;
-    while (sim < clamped) {
-      const stepDt = Math.min(dt, clamped - sim);
-      sim += stepDt;
-      this.time = sim;
-      this.dispatchEventsSilent();
-      this.updateActiveKinematics(stepDt, sim, false);
+
+    // 1) كل حدث يبدأ من موضع جهته الصحيح عند لحظته هو.
+    let cursor = 0;
+    let consumed = 0;
+    for (const ev of this.scenario.events) {
+      if (ev.t > clamped) break;
+      const step = Math.max(0.001, ev.t - cursor);
+      for (const mv of this.moves.values()) this.applyMoveSample(mv, ev.t, step, false);
+      cursor = ev.t;
+      this.time = ev.t;
+      this.executeEvent(ev, false);
+      consumed++;
     }
+    // مؤشر التشغيل يقف عند أول حدث لم يقع بعد، وإلا أُعيد تنفيذ الماضي عند المتابعة.
+    this.nextEventIdx = consumed;
+
+    // 2) ثم إلى اللحظة المطلوبة بالضبط.
+    this.time = clamped;
+    const tail = Math.max(0.001, clamped - cursor);
+    for (const mv of this.moves.values()) this.applyMoveSample(mv, clamped, tail, false);
+
+    // 3) الحركات المنتهية تُزال، والباقي يوجّه نظره إلى هدفه فورًا.
+    for (const [id, act] of this.actions) {
+      if (act.until <= clamped && act.anim !== "fall" && act.anim !== "crouch") {
+        this.actions.delete(id);
+        continue;
+      }
+      const ch = this.characters.get(id);
+      const other = act.lookAt ? this.getActorPosition(act.lookAt) : null;
+      if (ch && other) {
+        ch.group.rotation.y = Math.atan2(other.x - ch.group.position.x, other.z - ch.group.position.z);
+      }
+    }
+    for (const [id, ch] of this.characters) {
+      if (!this.moves.has(id) && !this.actions.has(id)) ch.setClip("idle", false);
+      ch.update(0, clamped);
+    }
+
     this.updateCamera(0.05, clamped, true);
     if (wasPlaying && clamped < this.duration - 0.05) {
       this.play();
@@ -522,17 +684,6 @@ export class MotionEngine {
     this.emit();
   }
 
-  private dispatchEventsSilent() {
-    if (!this.scenario) return;
-    while (
-      this.nextEventIdx < this.scenario.events.length &&
-      this.scenario.events[this.nextEventIdx].t <= this.time
-    ) {
-      this.executeEvent(this.scenario.events[this.nextEventIdx], false);
-      this.nextEventIdx++;
-    }
-  }
-
   private executeEvent(ev: MotionEvent, withAudioAndVfx: boolean) {
     if (ev.type === "move") {
       const ch = this.characters.get(ev.actor);
@@ -578,10 +729,9 @@ export class MotionEngine {
           const to = aim
             ? new THREE.Vector3(aim.x, 0.2, aim.z)
             : new THREE.Vector3(ch.group.position.x + Math.sin(yaw) * 6.5, 0.2, ch.group.position.z + Math.cos(yaw) * 6.5);
-          window.setTimeout(() => {
-            if (this.disposed) return;
+          this.scheduler.schedule(0.42, () => {
             this.vfx.spawnThrown(from, to, 0.95, (p) => this.triggerExplosionAt(p));
-          }, 420);
+          });
         }
       }
     } else if (ev.type === "vehicle_move") {
@@ -613,15 +763,14 @@ export class MotionEngine {
         if (withAudioAndVfx) {
           const muzzle = ch.getMuzzleWorld();
           for (let b = 0; b < 3; b++) {
-            window.setTimeout(() => {
-              if (this.disposed) return;
+            this.scheduler.schedule(b * 0.16, () => {
               this.audio.playGunshot(false);
               this.vfx.spawnTracer(
                 muzzle,
-                target.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.5, (Math.random() - 0.5) * 0.4)),
+                target.clone().add(new THREE.Vector3(randRange(-0.2, 0.2), 0.5, randRange(-0.2, 0.2))),
                 () => this.vfx.spawnSmoke(target, 0xd8c4a4, 0.55, 0.6, new THREE.Vector3(0, 0.7, 0)),
               );
-            }, b * 160);
+            });
           }
         }
       } else if (vh && VEHICLES[vh.assetId].armed) {
@@ -631,32 +780,29 @@ export class MotionEngine {
           const muzzle = vh.getMuzzleWorld();
           if (weapon === "autocannon") {
             for (let b = 0; b < 5; b++) {
-              window.setTimeout(() => {
-                if (this.disposed) return;
+              this.scheduler.schedule(b * 0.14, () => {
                 vh.triggerRecoil();
                 this.audio.playGunshot(true);
                 this.vfx.spawnTracer(
                   vh.getMuzzleWorld(),
-                  target.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.2, (Math.random() - 0.5) * 0.8)),
+                  target.clone().add(new THREE.Vector3(randRange(-0.4, 0.4), 0.2, randRange(-0.4, 0.4))),
                   () => {
                     this.vfx.spawnSmoke(target, 0xffaa48, 0.7, 0.5, new THREE.Vector3(0, 0.8, 0));
                   },
                 );
-              }, b * 140);
+              });
             }
           } else if (weapon === "rocket_salvo") {
-            const count = 4;
-            for (let r = 0; r < count; r++) {
-              window.setTimeout(() => {
-                if (this.disposed) return;
+            for (let r = 0; r < 4; r++) {
+              this.scheduler.schedule(r * 0.26, () => {
                 this.audio.playMissileLaunch(1.1);
-                const spread = target.clone().add(
-                  new THREE.Vector3((Math.random() - 0.5) * 2.2, 0, (Math.random() - 0.5) * 2.2),
-                );
+                const spread = target
+                  .clone()
+                  .add(new THREE.Vector3(randRange(-1.1, 1.1), 0, randRange(-1.1, 1.1)));
                 this.vfx.spawnMissile(vh.getMuzzleWorld(), spread, 1.15, 4.6, (pos) => {
                   this.triggerExplosionAt(pos);
                 });
-              }, r * 260);
+              });
             }
           } else if (weapon === "missile") {
             this.audio.playMissileLaunch(ev.dur ?? 1.25);
@@ -715,6 +861,7 @@ export class MotionEngine {
         this.characters.get(ev.actor)?.setClip("talk", false);
       }
     } else if (ev.type === "music") {
+      this.activeMusic = ev.track;
       if (withAudioAndVfx) {
         this.audio.setMusic(ev.track, ev.volume ?? 0.45, ev.fade ?? 1.2);
       }
@@ -749,74 +896,67 @@ export class MotionEngine {
     }
   }
 
-  private updateActiveKinematics(dt: number, timeSec: number, emitVfx: boolean) {
-    // Active locomotion moves (characters & vehicles)
-    for (const [id, mv] of [...this.moves.entries()]) {
-      const u = THREE.MathUtils.clamp((this.time - mv.start) / Math.max(0.05, mv.dur), 0, 1);
-      // Smooth ease-in-out
-      const w = Math.max(0.02, Math.min(0.45, physicsNow().moveEaseWindow));
-      const raw = u < w ? (u / w) * (u / w) * w : u > 1 - w ? 1 - ((1 - u) / w) ** 2 * w : u;
-      const e = THREE.MathUtils.lerp(u, raw, THREE.MathUtils.clamp(physicsNow().moveEase, 0, 1));
-      if (mv.kind === "character") {
-        const ch = this.characters.get(id);
-        if (ch) {
-          ch.group.position.lerpVectors(mv.from, mv.to, e);
-          const dir = mv.to.clone().sub(mv.from);
-          dir.y = 0;
-          if (dir.lengthSq() > 0.001) {
-            const targetYaw = Math.atan2(dir.x, dir.z);
-            let diff = targetYaw - ch.group.rotation.y;
-            while (diff > Math.PI) diff -= Math.PI * 2;
-            while (diff < -Math.PI) diff += Math.PI * 2;
-            ch.group.rotation.y += diff * Math.min(1, dt * physicsNow().turnSmoothing);
-          }
-          if (u >= 1) {
-            this.moves.delete(id);
-            if (!this.actions.has(id)) ch.setClip("idle", false);
-          }
-        }
-      } else {
-        const vh = this.vehicles.get(id);
-        if (vh) {
-          vh.group.position.lerpVectors(mv.from, mv.to, e);
-          const dir = mv.to.clone().sub(mv.from);
-          dir.y = 0;
-          if (dir.lengthSq() > 0.001) {
-            const targetYaw = Math.atan2(dir.x, dir.z);
-            let diff = targetYaw - vh.group.rotation.y;
-            while (diff > Math.PI) diff -= Math.PI * 2;
-            while (diff < -Math.PI) diff += Math.PI * 2;
-            vh.group.rotation.y += diff * Math.min(1, dt * physicsNow().vehicleTurnSmoothing);
-          }
-          if (emitVfx && !vh.flying && Math.random() < dt * 9) {
-            this.vfx.spawnSmoke(
-              vh.group.position.clone().setY(0.28),
-              0xbca98e,
-              0.85,
-              1.1,
-              new THREE.Vector3(0, 0.5, 0),
-              0.9,
-            );
-          }
-          if (u >= 1) this.moves.delete(id);
-        }
-      }
+  /**
+   * يحسب موضع حركة واحدة عند زمن معيّن ويطبّقه.
+   * تستخدمه الحلقة الحيّة والقفز في الخط الزمني معًا، فالمعاينة والقفز
+   * يعطيان الموضع نفسه تمامًا — وكان القفز سابقًا يعيد محاكاة كل إطار.
+   * `turnDt` زمن الالتفات: إطار عادي في التشغيل، وخطوة كبيرة عند القفز.
+   */
+  private applyMoveSample(mv: ActiveMove, atTime: number, turnDt: number, emitVfx: boolean) {
+    const u = THREE.MathUtils.clamp((atTime - mv.start) / Math.max(0.05, mv.dur), 0, 1);
+    const physics = physicsNow();
+    const e = moveProgress(u, physics.moveEase, physics.moveEaseWindow);
+    const target = mv.kind === "character" ? this.characters.get(mv.id)?.group : this.vehicles.get(mv.id)?.group;
+    if (!target) {
+      this.moves.delete(mv.id);
+      return;
+    }
+    target.position.lerpVectors(mv.from, mv.to, e);
+    this.scratchDir.copy(mv.to).sub(mv.from);
+    this.scratchDir.y = 0;
+    if (this.scratchDir.lengthSq() > 0.001) {
+      const targetYaw = Math.atan2(this.scratchDir.x, this.scratchDir.z);
+      const lambda = mv.kind === "character" ? physics.turnSmoothing : physics.vehicleTurnSmoothing;
+      target.rotation.y = smoothAngle(target.rotation.y, targetYaw, lambda, turnDt);
     }
 
-    // Active character actions (lookAt tracking & auto-return to idle)
-    for (const [id, act] of [...this.actions.entries()]) {
+    if (mv.kind === "character") {
+      if (u >= 1) {
+        this.moves.delete(mv.id);
+        if (!this.actions.has(mv.id)) this.characters.get(mv.id)?.setClip("idle", false);
+      }
+      return;
+    }
+
+    const vh = this.vehicles.get(mv.id);
+    if (emitVfx && vh && !vh.flying && rand() < turnDt * 9) {
+      this.vfx.spawnSmoke(
+        this.scratchVec.copy(vh.group.position).setY(0.28),
+        0xbca98e,
+        0.85,
+        1.1,
+        new THREE.Vector3(0, 0.5, 0),
+        0.9,
+      );
+    }
+    if (u >= 1) this.moves.delete(mv.id);
+  }
+
+  private updateActiveKinematics(dt: number, timeSec: number, emitVfx: boolean) {
+    // حركة الجهات النشطة (شخصيات وآليات): تُقرأ مباشرة من ساعة المشهد.
+    for (const mv of this.moves.values()) {
+      this.applyMoveSample(mv, this.time, dt, emitVfx);
+    }
+
+    // نظرة الحركات النشطة نحو هدفها، والعودة التلقائية للوقوف.
+    for (const [id, act] of this.actions) {
       const ch = this.characters.get(id);
       if (!ch) continue;
       if (act.lookAt) {
         const otherPos = this.getActorPosition(act.lookAt);
         if (otherPos) {
-          const dirX = otherPos.x - ch.group.position.x;
-          const dirZ = otherPos.z - ch.group.position.z;
-          const targetYaw = Math.atan2(dirX, dirZ);
-          let diff = targetYaw - ch.group.rotation.y;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          ch.group.rotation.y += diff * Math.min(1, dt * 8);
+          const targetYaw = Math.atan2(otherPos.x - ch.group.position.x, otherPos.z - ch.group.position.z);
+          ch.group.rotation.y = smoothAngle(ch.group.rotation.y, targetYaw, 8, dt);
         }
       }
       if (this.time >= act.until && act.anim !== "fall" && act.anim !== "crouch") {
@@ -887,9 +1027,10 @@ export class MotionEngine {
     );
     const e = u * u * (3 - 2 * u);
     const desiredPos = new THREE.Vector3();
-    const desiredLook = focus.clone();
+    const desiredLook = this.scratchVec.copy(focus);
     let roll = 0;
-    let fov = 46;
+    // الزاوية الافتراضية تأتي من إعدادات العدسة في تبويب «المشهد»، لا من رقم ثابت.
+    let fov = renderNow().fov;
 
     switch (this.cameraMode) {
       case "free_orbit": {
@@ -1010,18 +1151,35 @@ export class MotionEngine {
     }
 
     if (this.shake > 0.005) {
-      desiredPos.x += (Math.random() - 0.5) * this.shake * 1.1;
-      desiredPos.y += (Math.random() - 0.5) * this.shake * 0.9;
-      desiredPos.z += (Math.random() - 0.5) * this.shake * 1.1;
+      // عشوائية مبذورة: الارتجاف نفسه في المعاينة والتصدير.
+      desiredPos.x += (rand() - 0.5) * this.shake * 1.1;
+      desiredPos.y += (rand() - 0.5) * this.shake * 0.9;
+      desiredPos.z += (rand() - 0.5) * this.shake * 1.1;
     }
 
+    const smoothing = physicsNow().cameraSmoothing;
     if (instant || this.cameraMode === "free_orbit") {
       this.camera.position.copy(desiredPos);
     } else {
-      this.camera.position.lerp(desiredPos, 1 - Math.exp(-physicsNow().cameraSmoothing * dt));
+      this.camera.position.lerp(desiredPos, 1 - Math.exp(-smoothing * dt));
     }
-    this.camera.lookAt(desiredLook);
-    if (roll !== 0) this.camera.rotation.z += roll;
+
+    // نظر الكاميرا يُنعَّم هو الآخر: كانت تقفز إلى الجهة فورًا فيلاحظ المشاهد
+    // قفزة عند تبديل الهدف، بينما الموضع كان ينزلق بسلاسة.
+    if (instant || !this.lookReady) {
+      this.lookTarget.copy(desiredLook);
+      this.lookReady = true;
+    } else {
+      this.lookTarget.x = damp(this.lookTarget.x, desiredLook.x, smoothing * 1.6, dt);
+      this.lookTarget.y = damp(this.lookTarget.y, desiredLook.y, smoothing * 1.6, dt);
+      this.lookTarget.z = damp(this.lookTarget.z, desiredLook.z, smoothing * 1.6, dt);
+    }
+    this.camera.lookAt(this.lookTarget);
+
+    // الميل يُنعَّم بدل أن يظهر ويختفي فجأة عند تغيير الوضعية.
+    this.camRoll = instant ? roll : damp(this.camRoll, roll, 7, dt);
+    if (Math.abs(this.camRoll) > 0.0005) this.camera.rotation.z += this.camRoll;
+
     if (Math.abs(this.camera.fov - fov) > 0.05) {
       this.camera.fov += (fov - this.camera.fov) * (instant ? 1 : Math.min(1, dt * 4));
       this.camera.updateProjectionMatrix();
@@ -1031,6 +1189,8 @@ export class MotionEngine {
   private step(dt: number, wallTime: number) {
     this.shake = Math.max(0, this.shake - dt * physicsNow().shakeDecay);
     this.env?.update(dt, wallTime);
+    // المؤجَّلات تسير بساعة المشهد: تتوقف مع الإيقاف وتُمسح مع القفز والإغلاق.
+    this.scheduler.tick(dt * (this.playing ? this.speed : 1));
 
     if (this.playing && this.scenario) {
       this.time += dt * this.speed;
@@ -1058,9 +1218,14 @@ export class MotionEngine {
   }
 
   private emit() {
-    const activeCaption =
-      this.captions.filter((c) => c.until >= this.time).at(-1)?.text ?? null;
-    this.onSnapshot({
+    let activeCaption: string | null = null;
+    for (let i = this.captions.length - 1; i >= 0; i--) {
+      if (this.captions[i].until >= this.time) {
+        activeCaption = this.captions[i].text;
+        break;
+      }
+    }
+    const snap: EngineSnapshot = {
       time: this.time,
       duration: this.duration,
       playing: this.playing,
@@ -1072,13 +1237,39 @@ export class MotionEngine {
         this.recordingVideo && this.duration > 0
           ? Math.min(99, Math.round((this.time / this.duration) * 100))
           : 0,
-    });
+      fps: this.perf.fps,
+      quality: this.perf.quality,
+    };
+    // لا نُعيد رسم الواجهة إن لم يتغيّر شيء: المشهد المتوقف كان يرسل لقطة
+    // كل 85 مللي ثانية فتستهلك الهاتف بلا سبب.
+    const prev = this.lastSnapshot;
+    if (
+      prev &&
+      prev.time === snap.time &&
+      prev.duration === snap.duration &&
+      prev.playing === snap.playing &&
+      prev.caption === snap.caption &&
+      prev.cameraMode === snap.cameraMode &&
+      prev.selectedId === snap.selectedId &&
+      prev.recordingVideo === snap.recordingVideo &&
+      prev.exportProgress === snap.exportProgress &&
+      prev.fps === snap.fps &&
+      prev.quality === snap.quality
+    ) {
+      return;
+    }
+    this.lastSnapshot = snap;
+    this.onSnapshot(snap);
   }
 
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
+    document.removeEventListener("visibilitychange", this.visibilityHandler);
+    this.renderer.domElement.removeEventListener("webglcontextlost", this.contextLostHandler);
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.contextRestoredHandler);
+    this.scheduler.clear();
     this.audio.dispose();
     this.clearStage();
     this.env?.dispose();

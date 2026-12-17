@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { ENVIRONMENTS, type EnvironmentId, type TimeOfDayId, type WeatherId } from "./catalog";
 import type { TextureBundle } from "./textures";
 import { cloneModel, loadModel, measure, prepareModel } from "./assets3d";
-import { RENDER } from "./config/physics";
+import { renderNow } from "./config/overrides";
 import { userAssetUrl } from "./user-assets";
 import { assetUrl, assets } from "./assets/loader";
 
@@ -397,7 +397,7 @@ export function buildEnvironment(
   ground.userData.isGround = true;
   group.add(ground);
 
-  const count = Math.round({ clear: 150, rain: 460, dust: 340, snow: 400, fog: 0 }[wx] * RENDER.weatherParticles);
+  const count = Math.round({ clear: 150, rain: 460, dust: 340, snow: 400, fog: 0 }[wx] * renderNow().weatherParticles);
   let particles: THREE.Points | null = null;
   if (count > 0) {
     const positions = new Float32Array(count * 3);

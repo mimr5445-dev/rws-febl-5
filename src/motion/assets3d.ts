@@ -79,6 +79,11 @@ export function cloneModel(source: THREE.Object3D): THREE.Group {
     fixes.push({ mesh, bones });
   });
   for (const { mesh, bones } of fixes) mesh.bind(new THREE.Skeleton(bones), new THREE.Matrix4());
+  // هندسة وخامات النسخة مشتركة مع الملف الأصلي المحفوظ في الذاكرة،
+  // فلا تُحرَّر عند إزالة الجهة من المشهد (انظر `core/disposal.ts`).
+  clone.traverse((node) => {
+    node.userData.sharedAsset = true;
+  });
   return clone as THREE.Group;
 }
 

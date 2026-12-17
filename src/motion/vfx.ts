@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { physicsNow, renderNow } from "./config/overrides";
+import { rand } from "./core/random";
 import type { TextureBundle } from "./textures";
 
 interface Updatable {
@@ -155,9 +156,9 @@ class PhysicsShard implements Updatable {
     this.vel = vel;
     this.life = life;
     this.spin = new THREE.Vector3(
-      (Math.random() - 0.5) * 14,
-      (Math.random() - 0.5) * 14,
-      (Math.random() - 0.5) * 14,
+      (rand() - 0.5) * 14,
+      (rand() - 0.5) * 14,
+      (rand() - 0.5) * 14,
     );
     this.mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat);
     this.mesh.position.copy(origin);
@@ -358,11 +359,11 @@ class FireLoop implements Updatable {
     this.acc += dt;
     while (this.acc >= 0.07) {
       this.acc -= 0.07;
-      const p = new THREE.Vector3(this.at.x + (Math.random() - 0.5) * 0.7, 0.25, this.at.z + (Math.random() - 0.5) * 0.7);
-      this.vfx.spawnSmoke(p, Math.random() > 0.4 ? 0xff9a3a : 0xffd070, 0.7, 0.55, new THREE.Vector3(0, 2.1, 0), 0.5);
-      if (Math.random() > 0.6) this.vfx.spawnSmoke(p.clone().setY(1.3), 0x2c2a28, 0.9, 2.2, new THREE.Vector3(0.2, 1.3, 0), 0.7);
+      const p = new THREE.Vector3(this.at.x + (rand() - 0.5) * 0.7, 0.25, this.at.z + (rand() - 0.5) * 0.7);
+      this.vfx.spawnSmoke(p, rand() > 0.4 ? 0xff9a3a : 0xffd070, 0.7, 0.55, new THREE.Vector3(0, 2.1, 0), 0.5);
+      if (rand() > 0.6) this.vfx.spawnSmoke(p.clone().setY(1.3), 0x2c2a28, 0.9, 2.2, new THREE.Vector3(0.2, 1.3, 0), 0.7);
     }
-    this.light.intensity = (20 + Math.random() * 12) * Math.min(1, this.life / 1.2);
+    this.light.intensity = (20 + rand() * 12) * Math.min(1, this.life / 1.2);
     return true;
   }
 
@@ -391,7 +392,7 @@ class Flare implements Updatable {
     }
     this.orb.position.y = this.age < 1.3 ? 0.5 + (this.age / 1.3) * 9.5 : 10 - (this.age - 1.3) * 0.9;
     this.light.position.copy(this.orb.position);
-    this.light.intensity = 60 * Math.min(1, (7.5 - this.age) / 1.5) * (0.85 + Math.random() * 0.3);
+    this.light.intensity = 60 * Math.min(1, (7.5 - this.age) / 1.5) * (0.85 + rand() * 0.3);
     return true;
   }
 
@@ -488,7 +489,7 @@ export class VfxSystem {
       0xbba688,
       running ? 0.55 : 0.32,
       running ? 0.65 : 0.42,
-      new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.35, (Math.random() - 0.5) * 0.4),
+      new THREE.Vector3((rand() - 0.5) * 0.4, 0.35, (rand() - 0.5) * 0.4),
       0.9,
     );
   }
@@ -521,22 +522,22 @@ export class VfxSystem {
     // 2. Fiery core + fireball puffs
     for (let i = 0; i < 8; i++) {
       this.spawnSmoke(
-        at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.9, 0.5 + i * 0.25, (Math.random() - 0.5) * 0.9)),
+        at.clone().add(new THREE.Vector3((rand() - 0.5) * 0.9, 0.5 + i * 0.25, (rand() - 0.5) * 0.9)),
         i < 4 ? 0xffc864 : 0xff5a1f,
-        1.5 + Math.random() * 0.8,
-        0.55 + Math.random() * 0.45,
-        new THREE.Vector3((Math.random() - 0.5) * 2.4, 2.2 + Math.random() * 2.6, (Math.random() - 0.5) * 2.4),
+        1.5 + rand() * 0.8,
+        0.55 + rand() * 0.45,
+        new THREE.Vector3((rand() - 0.5) * 2.4, 2.2 + rand() * 2.6, (rand() - 0.5) * 2.4),
         1.4,
       );
     }
     // 3. Lingering dark smoke plume
     for (let i = 0; i < 9; i++) {
       this.spawnSmoke(
-        at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.1, 0.6 + i * 0.35, (Math.random() - 0.5) * 1.1)),
+        at.clone().add(new THREE.Vector3((rand() - 0.5) * 1.1, 0.6 + i * 0.35, (rand() - 0.5) * 1.1)),
         0x36322e,
-        1.4 + Math.random() * 1.1,
-        2.6 + Math.random() * 1.8,
-        new THREE.Vector3((Math.random() - 0.5) * 0.9, 1.3 + Math.random() * 1.1, (Math.random() - 0.5) * 0.9),
+        1.4 + rand() * 1.1,
+        2.6 + rand() * 1.8,
+        new THREE.Vector3((rand() - 0.5) * 0.9, 1.3 + rand() * 1.1, (rand() - 0.5) * 0.9),
         0.75,
       );
     }
@@ -544,14 +545,14 @@ export class VfxSystem {
     this.items.push(new ShockwaveRing(this.scene, at));
     // 5. Flying burning debris chunks
     for (let i = 0; i < 16; i++) {
-      const angle = (i / 16) * Math.PI * 2 + Math.random() * 0.3;
-      const spd = 2.8 + Math.random() * 5.2;
+      const angle = (i / 16) * Math.PI * 2 + rand() * 0.3;
+      const spd = 2.8 + rand() * 5.2;
       this.items.push(
         new PhysicsShard(
           this.scene,
           at.clone().setY(0.5),
-          new THREE.Vector3(Math.cos(angle) * spd, 4.5 + Math.random() * 5.5, Math.sin(angle) * spd),
-          [0.14 + Math.random() * 0.16, 0.12 + Math.random() * 0.14, 0.18 + Math.random() * 0.16],
+          new THREE.Vector3(Math.cos(angle) * spd, 4.5 + rand() * 5.5, Math.sin(angle) * spd),
+          [0.14 + rand() * 0.16, 0.12 + rand() * 0.14, 0.18 + rand() * 0.16],
           this.emberMat,
           2.6,
         ),
@@ -576,14 +577,14 @@ export class VfxSystem {
   spawnGlassShatter(at: THREE.Vector3) {
     this.items.push(new DynamicFlash(this.scene, at.clone().setY(1.2), 0xd4f2ff, 22, 6, 0.16));
     for (let i = 0; i < 24; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 1.6 + Math.random() * 4.4;
+      const ang = rand() * Math.PI * 2;
+      const spd = 1.6 + rand() * 4.4;
       this.items.push(
         new PhysicsShard(
           this.scene,
-          at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.4, 0.5 + Math.random() * 1.6, (Math.random() - 0.5) * 0.3)),
-          new THREE.Vector3(Math.cos(ang) * spd, 2.2 + Math.random() * 3.8, Math.sin(ang) * spd),
-          [0.14 + Math.random() * 0.2, 0.16 + Math.random() * 0.22, 0.03],
+          at.clone().add(new THREE.Vector3((rand() - 0.5) * 1.4, 0.5 + rand() * 1.6, (rand() - 0.5) * 0.3)),
+          new THREE.Vector3(Math.cos(ang) * spd, 2.2 + rand() * 3.8, Math.sin(ang) * spd),
+          [0.14 + rand() * 0.2, 0.16 + rand() * 0.22, 0.03],
           this.glassMat,
           2.8,
         ),
@@ -594,13 +595,13 @@ export class VfxSystem {
   spawnCrateSmash(at: THREE.Vector3) {
     this.spawnSmoke(at.clone().setY(0.6), 0xaa9272, 1.4, 1.4, new THREE.Vector3(0, 0.8, 0), 1.0);
     for (let i = 0; i < 14; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 1.8 + Math.random() * 3.8;
+      const ang = rand() * Math.PI * 2;
+      const spd = 1.8 + rand() * 3.8;
       this.items.push(
         new PhysicsShard(
           this.scene,
           at.clone().setY(0.55),
-          new THREE.Vector3(Math.cos(ang) * spd, 3.0 + Math.random() * 3.8, Math.sin(ang) * spd),
+          new THREE.Vector3(Math.cos(ang) * spd, 3.0 + rand() * 3.8, Math.sin(ang) * spd),
           [0.42, 0.1, 0.14],
           this.woodMat,
           2.6,
@@ -612,11 +613,11 @@ export class VfxSystem {
   spawnSmokeScreen(at: THREE.Vector3) {
     for (let i = 0; i < 16; i++) {
       this.spawnSmoke(
-        at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4.4, 0.4 + Math.random(), (Math.random() - 0.5) * 4.4)),
+        at.clone().add(new THREE.Vector3((rand() - 0.5) * 4.4, 0.4 + rand(), (rand() - 0.5) * 4.4)),
         0xb9b4aa,
-        2.2 + Math.random(),
-        6 + Math.random() * 3,
-        new THREE.Vector3((Math.random() - 0.5) * 0.5, 0.25, (Math.random() - 0.5) * 0.5),
+        2.2 + rand(),
+        6 + rand() * 3,
+        new THREE.Vector3((rand() - 0.5) * 0.5, 0.25, (rand() - 0.5) * 0.5),
         0.28,
       );
     }
@@ -633,13 +634,13 @@ export class VfxSystem {
   spawnSparks(at: THREE.Vector3) {
     this.items.push(new DynamicFlash(this.scene, at.clone().setY(1), 0xffe2a0, 40, 7, 0.18));
     for (let i = 0; i < 20; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 1.5 + Math.random() * 3.5;
+      const ang = rand() * Math.PI * 2;
+      const spd = 1.5 + rand() * 3.5;
       this.items.push(
         new PhysicsShard(
           this.scene,
           at.clone().setY(0.9),
-          new THREE.Vector3(Math.cos(ang) * spd, 3 + Math.random() * 3, Math.sin(ang) * spd),
+          new THREE.Vector3(Math.cos(ang) * spd, 3 + rand() * 3, Math.sin(ang) * spd),
           [0.04, 0.04, 0.1],
           this.emberMat,
           1.1,

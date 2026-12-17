@@ -35,25 +35,27 @@ const RENDER_ROWS: { key: keyof RenderSettings; label: string; hint: string; min
  * تبويب الفيزياء داخل «المشهد»: يعدّل الأرقام ويُطبّقها فورًا على المحرك.
  * الأرقام الافتراضية في `config/physics.ts`، وتعديلك هنا يُحفظ لهذا الجهاز فقط.
  */
-export function PhysicsPanel({ onApplied }: { onApplied: () => void }) {
+export function PhysicsPanel({ onApplied }: { onApplied: (needsRebuild: boolean) => void }) {
   const [physics, setPhysics] = useState<MotionPhysics>(physicsNow);
   const [render, setRender] = useState<RenderSettings>(renderNow);
 
   const applyPhysics = (key: keyof MotionPhysics, value: number) => {
     setPhysics((p) => ({ ...p, [key]: value }));
     setPhysicsValue(key, value);
-    onApplied();
+    // الحركة والفيزياء تُقرأ من المحرك في كل إطار: لا حاجة لإعادة بناء المشهد.
+    onApplied(false);
   };
   const applyRender = (key: keyof RenderSettings, value: number) => {
     setRender((p) => ({ ...p, [key]: value }));
     setRenderValue(key, value);
-    onApplied();
+    // كثافة المطر والغبار تُبنى مع البيئة، فتحتاج إعادة تركيب المشهد.
+    onApplied(key === "weatherParticles");
   };
   const resetAll = () => {
     clearOverrides();
     setPhysics({ ...PHYSICS });
     setRender({ ...RENDER });
-    onApplied();
+    onApplied(true);
   };
 
   return (
@@ -87,6 +89,10 @@ export function PhysicsPanel({ onApplied }: { onApplied: () => void }) {
       </div>
       <div className="ms-box">
         <h3>الرسوم والجودة</h3>
+        <p className="ms-hint">
+          المحرك يقيس الإطارات ويُنزل الجودة تلقائيًا إن تعثّر الهاتف، ثم يعيدها عند التحسّن.
+          الشريحة أعلى المسرح تُظهر <span className="latin">FPS</span> والمستوى الحالي. الأرقام هنا سقف لا يُتجاوز.
+        </p>
         {RENDER_ROWS.map((row) => (
           <label className="phys-row" key={row.key}>
             <span>
